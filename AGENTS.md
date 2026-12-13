@@ -43,6 +43,14 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 主题新增:`themes.ts` 加 `pattern`/`tint`;底纹是 SVG data-URI,经 `--pattern/--pattern-size/--wash` 写到 `<html>`,`body` 读取。
 - 网络相关代码**必须有超时**(同步 `makeFetch/timed`、SW `fetchT`、`checkForUpdate`),不要再写没有超时的 await 外部请求。
 
+## 宠物图标 / 主页快捷区(M10)
+- 宠物涂鸦在 `src/lib/doodlesPets.tsx`(`PETS`,查找顺序最后一位);选择器分组 `pet` 写在 `doodles.tsx` 的 `DOODLE_GROUPS`
+  (pets 文件 import 了 doodles,**不能反向 import**,否则循环依赖)。猫/狗/鱼/鸟/爪印也归到了 `pet` 组。emoji 也新增 `pet` 组。
+- 新建活动时编辑器顶部有宠物模板 chips(`src/lib/petPresets.ts`),点一下填名称/图标/颜色/频率。
+- 主页 `TodayCard` → `components/QuickTiles.tsx`:最多 `QUICK_ROWS`(3)行;活动数超过 行数×列数 时,前 N-1 个按「最近点过」(logs 的 updatedAt)显示,
+  最后一格是「更多」,点开弹层显示全部并可直接打卡。排序只在进入页面/关闭弹层/活动增删时刷新(点击后不跳位)。
+- 图标预览法:esbuild 把入口 bundle 到 /app/.pv(用完删掉),`renderToStaticMarkup` 拼成 SVG,sharp 转 PNG 后 read_file 查看。
+
 ## 部署
 - 沙箱/Node:`npm run build && npm start`,`/api/health` 返回 ok。
 - **Cloudflare Worker**:`wrangler.jsonc` 使用静态资源 `./out`;其 `build.command` 为 `STATIC_EXPORT=1 npx next build`

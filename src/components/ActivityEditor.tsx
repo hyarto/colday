@@ -4,6 +4,7 @@ import { useStore } from "@/lib/store";
 import { COLORS, DOODLE_KEYS, EMOJI_GROUPS } from "@/lib/consts";
 import { DOODLE_GROUPS } from "@/lib/doodles";
 import { WEEK_CN } from "@/lib/date";
+import { PET_PRESETS, type Preset } from "@/lib/petPresets";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
@@ -105,6 +106,19 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
     }
   };
 
+  const applyPreset = (p: Preset) => {
+    setName(p.name);
+    setColor(p.color);
+    setIcon(p.icon);
+    setTab("doodle");
+    if (p.icon.t === "doodle") {
+      const v = p.icon.v;
+      setDg(Math.max(0, DOODLE_GROUPS.findIndex((g) => g.keys.includes(v))));
+    }
+    const sc = p.schedule;
+    setKind(sc?.kind ?? "free");
+  };
+
   const save = () => {
     saveActivity({ id: editing?.id, name: name.trim() || "新活动", color, icon, schedule: buildSchedule() });
     toast("已保存", "🎉");
@@ -133,6 +147,25 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
         />
         <RoundBtn icon="x" color="#ffd9d4" onClick={onClose} label="关闭" />
       </div>
+
+      {/* 宠物模板(仅新建) */}
+      {!editing && (
+        <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+          {PET_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applyPreset(p)}
+              className="doodle-sm press flex shrink-0 items-center gap-1.5 bg-white py-1 pr-2.5 pl-1.5"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: p.color + "30" }}>
+                <ActivityIcon icon={p.icon} color={p.color} size={26} />
+              </span>
+              <span className="text-[13px] font-extrabold whitespace-nowrap">{p.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* 图标 */}
       <Seg<IconTab>

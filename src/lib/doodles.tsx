@@ -492,7 +492,8 @@ export const DOODLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: "health", label: "💊", keys: ["pill", "drop", "tooth", "bed", "apple", "salad", "glass", "shower", "scale", "heartbeat", "heart", "moon", "sun"] },
   { id: "home", label: "🏠", keys: ["pot", "broom", "washer", "dish", "trash", "cart", "home", "lamp", "key", "bag", "gift", "camera"] },
   { id: "food", label: "🍰", keys: ["coffee", "tea", "pizza", "cake", "icecream", "burger", "bread"] },
-  { id: "nature", label: "🌳", keys: ["plant", "leaf", "flower", "tree", "paw", "cat", "dog", "fish", "bird", "umbrella", "rainbow", "snow", "star", "sparkle"] },
+  { id: "nature", label: "🌳", keys: ["plant", "leaf", "flower", "tree", "umbrella", "rainbow", "snow", "star", "sparkle"] },
+  { id: "pet", label: "🐾", keys: ["petbrush", "catbrush", "dogbrush", "petbath", "yarn", "bone", "frisbee", "leash", "bowl", "litter", "comb", "clipper", "vet", "paw", "cat", "dog", "fish", "bird"] },
   { id: "fun", label: "🎮", keys: ["game", "movie", "headphones", "guitar", "dice", "puzzle", "balloon", "mic"] },
   { id: "go", label: "✈️", keys: ["plane", "car", "bus", "tent", "suitcase", "coin", "wallet", "piggy"] },
 ];

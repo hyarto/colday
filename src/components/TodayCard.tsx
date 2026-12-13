@@ -3,15 +3,14 @@ import { useUI } from "@/lib/uiCtx";
 import { countOn, isDue } from "@/lib/stats";
 import { dom, weekdayLabel } from "@/lib/date";
 import { cn } from "@/utils/cn";
-import { ActivityTile } from "./ActivityTile";
+import { QuickTiles } from "./QuickTiles";
 import { Icon } from "./Icon";
 
 export function TodayCard() {
-  const { idx, today, currency, layout } = useStore();
+  const { idx, today, currency } = useStore();
   const ui = useUI();
   const spend = idx.spendByDate.get(today) ?? 0;
   const todo = idx.acts.filter((a) => isDue(idx, a, today));
-  const wide = layout === "wide";
 
   return (
     <section className="doodle overflow-hidden !p-0">
@@ -66,21 +65,7 @@ export function TodayCard() {
         </button>
       </div>
 
-      <div className={cn("grid gap-3 p-4 pt-4", wide ? "grid-cols-3 xl:grid-cols-4" : "grid-cols-3")}>
-        {idx.acts.map((a) => (
-          <ActivityTile key={a.id} act={a} date={today} />
-        ))}
-        {idx.acts.length === 0 && (
-          <button
-            type="button"
-            onClick={() => ui.setTab("settings")}
-            aria-label="设置"
-            className="press col-span-3 flex min-h-[92px] items-center justify-center rounded-[20px] border-[2.5px] border-dashed border-ink/35 text-ink/45 xl:col-span-4"
-          >
-            <Icon n="gear" size={30} />
-          </button>
-        )}
-      </div>
+      <QuickTiles date={today} />
     </section>
   );
 }
