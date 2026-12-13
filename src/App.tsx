@@ -7,14 +7,12 @@ import { THEMES, themeOf } from "@/lib/themes";
 import { applyUpdate, useUpdate } from "@/lib/pwa";
 import type { Tab } from "@/types";
 import { cn } from "@/utils/cn";
-import Home from "@/views/Home";
 import Records from "@/views/Records";
 import Trends from "@/views/Trends";
 import Settings from "@/views/Settings";
 
 const TABS: { id: Tab; icon: IconName; color: string; label: string }[] = [
-  { id: "home", icon: "home", color: "#ffd23f", label: "今日" },
-  { id: "log", icon: "grid", color: "#4ed8a8", label: "记录" },
+  { id: "log", icon: "home", color: "#ffd23f", label: "主页" },
   { id: "trend", icon: "trend", color: "#55b8ff", label: "趋势" },
   { id: "settings", icon: "gear", color: "#ff8fc7", label: "设置" },
 ];
@@ -167,8 +165,7 @@ function Shell() {
   const { layout, toasts, prefs, idx } = useStore();
   const ui = useUI();
   const wide = layout === "wide";
-  const page =
-    ui.tab === "home" ? <Home /> : ui.tab === "log" ? <Records /> : ui.tab === "trend" ? <Trends /> : <Settings />;
+  const page = ui.tab === "log" ? <Records /> : ui.tab === "trend" ? <Trends /> : <Settings />;
   const showWelcome = !prefs.welcomed && idx.all.length === 0;
 
   return (

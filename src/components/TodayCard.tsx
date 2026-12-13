@@ -70,14 +70,16 @@ export function TodayCard() {
         {idx.acts.map((a) => (
           <ActivityTile key={a.id} act={a} date={today} />
         ))}
-        <button
-          type="button"
-          onClick={() => ui.openEditor("new")}
-          aria-label="新活动"
-          className="press flex min-h-[92px] items-center justify-center rounded-[20px] border-[2.5px] border-dashed border-ink/35 text-ink/45 active:bg-cream"
-        >
-          <Icon n="plus" size={30} />
-        </button>
+        {idx.acts.length === 0 && (
+          <button
+            type="button"
+            onClick={() => ui.setTab("settings")}
+            aria-label="设置"
+            className="press col-span-3 flex min-h-[92px] items-center justify-center rounded-[20px] border-[2.5px] border-dashed border-ink/35 text-ink/45 xl:col-span-4"
+          >
+            <Icon n="gear" size={30} />
+          </button>
+        )}
       </div>
     </section>
   );

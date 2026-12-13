@@ -7,7 +7,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 活动类型可自定义(图标:涂鸦 doodle / emoji / 上传 PNG 半透明图)
 - 活动有日程:每天/每周几/每月几号/每隔 N 天/自由;**每天只有"做了/没做"两种状态**(不再多次计数)
 - 记账绑定**每日卡片**,与活动无关
-- 页面:今日(主页) / 记录(周·月视图+日历) / 趋势 / 设置
+- 页面:**主页**(原「记录」页:今日卡片打卡+记账、提醒、整体追踪、活动日历) / 趋势 / 设置。已移除「今日」页与日期条;**新增活动只能在设置里**(主页/日详情无 + 入口,无活动时只显示去设置的齿轮)
 - 主页提醒:频率高于/低于历史、今天该做什么
 - 多主题动态背景(设置里切换)
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
@@ -15,7 +15,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 ## 技术栈 / 结构
 - Next.js 16 App Router,**纯客户端 SPA**(`src/app/page.tsx` 动态加载 `src/App.tsx`, ssr:false)
 - Tailwind v4(`src/app/globals.css` 含 @theme 与自定义 doodle 样式)
-- `src/views/*` 四个分页(注意:不要叫 `src/pages`,会被 Next 当 Pages Router)
+- `src/views/*` 三个分页(Records=主页、Trends、Settings;Tab 类型为 log|trend|settings)(注意:不要叫 `src/pages`,会被 Next 当 Pages Router)
 - `src/lib/store.tsx` 全局状态;`stats.ts` 统计/预测/提醒;`sync.ts` HF 同步;`pwa.ts` + `public/sw.js`
 - `src/db`、drizzle 是沙箱模板遗留,应用不使用 Postgres。
 

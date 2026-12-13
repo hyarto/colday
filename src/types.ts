@@ -83,4 +83,4 @@ export interface Prefs {
   sync: SyncConfig;
 }
 
-export type Tab = "home" | "log" | "trend" | "settings";
+export type Tab = "log" | "trend" | "settings";

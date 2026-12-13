@@ -57,6 +57,11 @@
       ball 改沙滩球,tennis/sun(带笑脸)/snow/dog/bird/tent/car/broom/guitar 重画
 - 预览图标的办法:esbuild 打包 ActivityIcon + `react-dom/server` 渲染成 SVG,再用 sharp 转 PNG 看(见 AGENTS)
 
+## ✅ M9 — 主页合并(移除「今日」页)
+- [x] 删除 `views/Home.tsx` 与「今日」标签;原「记录」页成为主页(默认标签 `log`,图标 home,名称「主页」)
+- [x] 去掉日期条;主页 = 提醒 + 今日卡片(打卡/记账) + 整体追踪 + 日历(含活动筛选)
+- [x] 今日卡片去掉「+」新活动;日详情空状态改为跳设置;新增活动统一在设置页
+
 ## 🔲 下一步候选
 - [ ] 继续精修其余图标(cat/fish/pot/key/scale/flower 等)、新增 walk/dance/meditate
 - [ ] 真机(国内网络)验证:部署到 CF 后用自定义域名(workers.dev 在部分地区不稳)

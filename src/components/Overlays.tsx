@@ -6,7 +6,7 @@ import { ExpensePad } from "./ExpensePad";
 import { ActivityEditor } from "./ActivityEditor";
 
 export function UIProvider({ children }: { children: ReactNode }) {
-  const [tab, setTabState] = useState<Tab>("home");
+  const [tab, setTabState] = useState<Tab>("log");
   const [anchor, setAnchor] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [exp, setExp] = useState<{ date: string; id?: string } | null>(null);

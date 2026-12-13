@@ -77,8 +77,8 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
 
       {/* 活动 */}
       {idx.acts.length === 0 ? (
-        <button type="button" onClick={() => ui.openEditor("new")} className="doodle press mb-4 flex w-full items-center justify-center gap-2 bg-sun py-4 font-black">
-          <Icon n="plus" size={22} sw={3} />
+        <button type="button" onClick={() => { onClose(); ui.setTab("settings"); }} className="doodle press mb-4 flex w-full items-center justify-center gap-2 bg-sun py-4 font-black">
+          <Icon n="gear" size={24} />
         </button>
       ) : (
         <div className="mb-4 grid grid-cols-3 gap-3 px-1 pt-2 sm:grid-cols-4">

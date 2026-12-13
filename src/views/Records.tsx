@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { useUI } from "@/lib/uiCtx";
-import { addDays, diffDays, dom, fmtMD, WEEK_CN, wd, weekdayLabel } from "@/lib/date";
+import { diffDays } from "@/lib/date";
 import { countOn, paceOf, streakOf } from "@/lib/stats";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
-import { ActivityTile } from "@/components/ActivityTile";
 import { CalendarView } from "@/components/CalendarView";
 import { Icon, type IconName } from "@/components/Icon";
-import { RoundBtn } from "@/components/ui";
+import { Reminders, TrackCard } from "@/components/Reminders";
+import { TodayCard } from "@/components/TodayCard";
 
 function Stat({ icon, value, color }: { icon: IconName; value: string; color: string }) {
   return (
@@ -19,23 +18,13 @@ function Stat({ icon, value, color }: { icon: IconName; value: string; color: st
   );
 }
 
+/** 主页:每日卡片(打卡 + 记账) + 提醒 + 整体追踪 + 活动日历。新增活动在「设置」里完成。 */
 export default function Records() {
-  const { idx, today, currency, layout } = useStore();
-  const ui = useUI();
-  const [date, setDate] = useState(today);
+  const { idx, today, layout } = useStore();
   const [filter, setFilter] = useState<string | null>(null);
-  const strip = useRef<HTMLDivElement>(null);
   const wide = layout === "wide";
 
-  const days = Array.from({ length: 28 }, (_, i) => addDays(today, i - 24));
-  useEffect(() => {
-    const el = strip.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, [wide]);
-
-  const spend = idx.spendByDate.get(date) ?? 0;
   const act = filter ? idx.byId.get(filter) : undefined;
-
   let stats: { total: number; streak: number; avg: string; last: string } | null = null;
   if (act) {
     const ds = idx.datesByAct.get(act.id) ?? [];
@@ -50,71 +39,7 @@ export default function Records() {
     };
   }
 
-  const left = (
-    <div className="space-y-4">
-      {/* 日期条 */}
-      <div ref={strip} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-2">
-        {days.map((d) => {
-          const on = d === date;
-          const has = (idx.logsByDate.get(d)?.length ?? 0) > 0;
-          return (
-            <button
-              key={d}
-              type="button"
-              onClick={() => setDate(d)}
-              className={cn(
-                "doodle-sm press flex w-12 shrink-0 flex-col items-center gap-0.5 py-1.5",
-                on ? "!bg-sun" : d === today ? "!bg-cream" : ""
-              )}
-            >
-              <span className="text-[10px] font-bold text-ink-soft">{WEEK_CN[wd(d)]}</span>
-              <span className="text-lg leading-none font-black">{dom(d)}</span>
-              <span className={cn("h-1.5 w-1.5 rounded-full", has ? "bg-coral" : "bg-transparent")} />
-            </button>
-          );
-        })}
-      </div>
-
-      <section className="doodle p-3">
-        <div className="mb-3 flex items-center gap-2">
-          <div className="flex-1 text-lg font-black">
-            {date === today ? "今天" : fmtMD(date)}
-            <span className="ml-2 text-xs font-bold text-ink-soft">{weekdayLabel(date)}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => ui.openExpense(date)}
-            className="doodle-sm press flex items-center gap-1 bg-white py-1 pr-1 pl-2"
-          >
-            <Icon n="coin" size={18} />
-            <span className="text-sm font-black tabular-nums">
-              {currency}
-              {Math.round(spend)}
-            </span>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink bg-mint">
-              <Icon n="plus" size={13} sw={3.2} />
-            </span>
-          </button>
-          <RoundBtn icon="edit" size={34} onClick={() => ui.openDay(date)} label="详情" />
-        </div>
-        <div className={cn("grid gap-3 px-1 pt-2 pb-1", wide ? "grid-cols-3 xl:grid-cols-4" : "grid-cols-3")}>
-          {idx.acts.map((a) => (
-            <ActivityTile key={a.id} act={a} date={date} />
-          ))}
-          <button
-            type="button"
-            onClick={() => ui.openEditor("new")}
-            aria-label="新活动"
-            className="press flex min-h-[92px] items-center justify-center rounded-[20px] border-[2.5px] border-dashed border-ink/35 text-ink/45"
-          >
-            <Icon n="plus" size={30} />
-          </button>
-        </div>
-      </section>
-    </div>
-  );
-
-  const right = (
+  const calendar = (
     <div className="space-y-3">
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-2">
         <button
@@ -149,17 +74,27 @@ export default function Records() {
   );
 
   if (wide) {
+    // 横版:左栏 每日卡片 + 追踪;右栏 提醒 + 日历
     return (
       <div className="grid h-full grid-cols-[minmax(290px,38%)_minmax(0,1fr)] gap-4 p-4 xl:gap-5 xl:p-5">
-        <div className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">{left}</div>
-        <div className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">{right}</div>
+        <div className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">
+          <TodayCard />
+          <TrackCard />
+        </div>
+        <div className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">
+          <Reminders grid />
+          {calendar}
+        </div>
       </div>
     );
   }
+
   return (
-    <div className="space-y-5 p-4">
-      {left}
-      {right}
+    <div className="space-y-4 p-4">
+      <Reminders />
+      <TodayCard />
+      <TrackCard />
+      {calendar}
     </div>
   );
 }
