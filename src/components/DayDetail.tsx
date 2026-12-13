@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { addDays, fmtMD, weekdayLabel } from "@/lib/date";
@@ -22,12 +22,32 @@ function NoteInput({
 }) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
+  // BUG-01:输入即防抖保存 + 卸载(Esc/遮罩关闭)时兜底保存,不再只靠 blur
+  const latest = useRef({ v, value, onSave });
+  latest.current = { v, value, onSave };
+  const saved = useRef(value); // 最近一次已提交的值
+  useEffect(() => {
+    saved.current = value;
+  }, [value]);
+  const flush = () => {
+    const c = latest.current;
+    if (c.v !== saved.current) {
+      saved.current = c.v;
+      c.onSave(c.v);
+    }
+  };
+  useEffect(() => {
+    if (v === saved.current) return;
+    const t = setTimeout(flush, 500);
+    return () => clearTimeout(t);
+  }, [v]);
+  useEffect(() => flush, []);
   const common = {
     className: "field !py-1.5 !text-sm",
     placeholder,
     value: v,
     onChange: (e: { target: { value: string } }) => setV(e.target.value),
-    onBlur: () => v !== value && onSave(v),
+    onBlur: flush,
   };
   return multiline ? <textarea rows={2} {...common} /> : <input maxLength={60} {...common} />;
 }
@@ -99,7 +119,10 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
                   <ActivityIcon icon={a.icon} color={a.color} size={28} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-black">{a.name}</div>
+                  <div className="flex items-center gap-1.5 text-sm font-black">
+                    <span className="truncate">{a.name}</span>
+                    {a.archived && <span className="shrink-0 rounded-full border border-ink/40 bg-white/70 px-1.5 text-[10px] font-bold text-ink-soft">已归档</span>}
+                  </div>
                   <NoteInput value={l.note ?? ""} placeholder="✏️" onSave={(v) => s.setLog(a.id, date, { note: v })} />
                 </div>
               </div>

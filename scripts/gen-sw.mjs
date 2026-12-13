@@ -56,8 +56,18 @@ if (staticExport) {
     if (skip(url)) continue;
     files.push({ url, abs, hashed: false });
   }
-  shellHtml = join(next, "server", "app", "index.html");
-  if (!existsSync(shellHtml)) throw new Error("gen-sw: 找不到 .next/server/app/index.html（首页不是静态预渲染？）");
+  // BUG-14:探测首页预渲染产物,不再硬编码 index.html
+  const appDir = join(next, "server", "app");
+  const candidates = ["index.html", "page.html", "index.body", "page.body"].map((n) => join(appDir, n));
+  shellHtml = candidates.find((p) => existsSync(p));
+  if (!shellHtml) {
+    const listing = existsSync(appDir) ? readdirSync(appDir).join(", ") : "(目录不存在)";
+    throw new Error(
+      `gen-sw: 在 ${relative(root, appDir)} 下找不到首页预渲染产物(试过: ${candidates.map((p) => p.split(sep).pop()).join(", ")})。\n` +
+        `目录内容: ${listing}\n` +
+        "提示:首页是不是变成动态渲染了?SPA 壳需要静态预渲染;检查 src/app/page.tsx 是否用了 cookies()/headers()/dynamic='force-dynamic'。"
+    );
+  }
 }
 
 files.sort((a, b) => (a.url < b.url ? -1 : 1));

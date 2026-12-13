@@ -90,7 +90,10 @@ self.addEventListener("message", (e) => {
 
 async function fromCache(req) {
   const c = await caches.open(CACHE);
-  return (await c.match(req)) || (await c.match(req, { ignoreSearch: true })) || (await caches.match(req));
+  const own = (await c.match(req)) || (await c.match(req, { ignoreSearch: true }));
+  if (own) return own;
+  // BUG-15:跨版本兜底只允许内容哈希的不可变文件;favicon/icon/manifest 等非哈希文件只认本版本缓存,否则走网络
+  return isImmutable(new URL(req.url).pathname) ? caches.match(req) : undefined;
 }
 
 self.addEventListener("fetch", (e) => {

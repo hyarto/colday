@@ -16,7 +16,8 @@ import {
 
 export interface Index {
   all: Activity[]; // 未删除（含归档）
-  acts: Activity[]; // 可见（未归档），按 order
+  acts: Activity[]; // 可见（未归档），按 order —— 交互视图用(快捷卡/待办/筛选/编辑器)
+  histActs: Activity[]; // 未归档 + 有历史打卡的归档活动 —— 历史视图用(日历/日详情/趋势)
   byId: Map<string, Activity>;
   logsByDate: Map<string, Log[]>;
   datesByAct: Map<string, string[]>; // 升序
@@ -59,7 +60,10 @@ export function buildIndex(db: DB): Index {
   for (const d of Object.values(db.days)) if (!d.deleted) days.set(d.date, d);
   return {
     all,
+    // 规则(BUG-03):交互视图(快捷卡/待办/筛选 chips/编辑器)用 acts(不含归档);
+    // 历史视图(日历、日详情明细、趋势图表)用 histActs(含归档)。
     acts: all.filter((a) => !a.archived),
+    histActs: all.filter((a) => !a.archived || (datesByAct.get(a.id)?.length ?? 0) > 0),
     byId,
     logsByDate,
     datesByAct,
@@ -245,11 +249,7 @@ function median(xs: number[]) {
 
 export function buildReminders(idx: Index, today: string, overall: Overall): Reminder[] {
   const out: Reminder[] = [];
-  const seen = new Set<string>();
-  const push = (r: Reminder) => {
-    out.push(r);
-    seen.add(r.act.id + r.kind);
-  };
+  const push = (r: Reminder) => out.push(r);
   for (const p of overall.behind) push({ id: `low-${p.act.id}`, kind: "low", act: p.act, n: Math.max(1, Math.round(p.expectedY - p.actualY)) });
 
   for (const a of idx.acts) {
@@ -287,7 +287,12 @@ export function buildReminders(idx: Index, today: string, overall: Overall): Rem
   for (const p of overall.ahead) push({ id: `high-${p.act.id}`, kind: "high", act: p.act, n: Math.max(1, Math.round(p.actual - p.expected)) });
 
   const order: Record<ReminderKind, number> = { low: 0, due: 1, high: 2, gap: 3 };
-  return out.sort((a, b) => order[a.kind] - order[b.kind]).slice(0, 8);
+  // BUG-20:同一活动最多一条提醒,按 low < due < high < gap 的优先级先到先得
+  const seen = new Set<string>();
+  return out
+    .sort((a, b) => order[a.kind] - order[b.kind])
+    .filter((r) => (seen.has(r.act.id) ? false : (seen.add(r.act.id), true)))
+    .slice(0, 8);
 }
 
 /* ───────── 趋势预测 ───────── */

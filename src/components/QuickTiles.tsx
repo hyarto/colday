@@ -2,7 +2,6 @@ import { useState, useSyncExternalStore } from "react";
 import type { Activity } from "@/types";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
-import { cn } from "@/utils/cn";
 import { ActivityTile } from "./ActivityTile";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
@@ -17,8 +16,8 @@ const subscribeXL = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 
-/** 与原来的 grid-cols-3 / xl:grid-cols-4 保持一致 */
-function useCols(wide: boolean) {
+/** 快捷区与「更多」弹层共用的列数(BUG-02):宽屏且 ≥1280px 为 4 列,否则 3 列 */
+export function useQuickCols(wide: boolean) {
   const xl = useSyncExternalStore(
     subscribeXL,
     () => window.matchMedia(XL).matches,
@@ -55,7 +54,7 @@ export function QuickTiles({ date }: { date: string }) {
   const ui = useUI();
   const [more, setMore] = useState(false);
   const [epoch, setEpoch] = useState(0);
-  const cols = useCols(layout === "wide");
+  const cols = useQuickCols(layout === "wide");
   const slots = cols * QUICK_ROWS;
   const order = useRecentOrder(idx.acts, epoch);
 
@@ -115,7 +114,7 @@ export function QuickTiles({ date }: { date: string }) {
           <span className="flex-1 text-lg font-black">全部 · {idx.acts.length}</span>
           <RoundBtn icon="x" color="#ffd9d4" onClick={close} label="关闭" />
         </div>
-        <div className={cn("grid gap-3 pt-2 pb-2")} style={{ gridTemplateColumns: `repeat(${layout === "wide" ? 4 : 3}, minmax(0, 1fr))` }}>
+        <div className="grid gap-3 pt-2 pb-2" style={gridStyle}>
           {idx.acts.map((a) => (
             <ActivityTile key={a.id} act={a} date={date} />
           ))}

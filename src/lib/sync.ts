@@ -75,6 +75,8 @@ export function makeFetch(cfg: SyncConfig, base = ""): typeof fetch {
     const res = await p;
     if (res.headers.get("x-colday-relay")) {
       if (res.status === 502) throw new SyncError("network", "服务器访问 Hugging Face 失败（中转所在机房也连不上）");
+      if (res.status === 504) throw new SyncError("network", "中转访问 Hugging Face 超时");
+      if (res.status === 429) throw new SyncError("network", "同步请求太频繁,请稍后再试");
       return res;
     }
     // 没带标识：多半是静态托管里没有 /api/hf

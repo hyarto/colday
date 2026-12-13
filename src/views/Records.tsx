@@ -49,12 +49,12 @@ export default function Records() {
         >
           <Icon n="grid" size={22} />
         </button>
-        {idx.acts.map((a) => (
+        {idx.histActs.map((a) => (
           <button
             key={a.id}
             type="button"
             onClick={() => setFilter(a.id === filter ? null : a.id)}
-            className="doodle-sm press flex h-11 w-11 shrink-0 items-center justify-center"
+            className={cn("doodle-sm press flex h-11 w-11 shrink-0 items-center justify-center", a.archived && "opacity-60")}
             style={{ background: filter === a.id ? a.color : "#fff" }}
           >
             <ActivityIcon icon={a.icon} color={a.color} size={30} />

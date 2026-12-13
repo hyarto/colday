@@ -1,9 +1,11 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import { useStore } from "@/lib/store";
 import { Icon, type IconName } from "./Icon";
 
 /* ───── 弹层 ───── */
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const sheetStack: string[] = []; // 打开中的弹层栈,Esc 只关最上层
 export function Sheet({
   open,
   onClose,
@@ -18,12 +20,56 @@ export function Sheet({
   maxW?: number;
 }) {
   const { layout } = useStore();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const uid = useId();
   useEffect(() => {
     if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const prev = document.activeElement as HTMLElement | null;
+    sheetStack.push(uid);
+    const box = boxRef.current;
+    const focusables = () =>
+      Array.from(box?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    // 打开时把焦点移进弹层(优先内容区的第一个控件,没有则弹层本身)
+    (focusables()[0] ?? box)?.focus({ preventScroll: true });
+    const h = (e: KeyboardEvent) => {
+      if (sheetStack[sheetStack.length - 1] !== uid) return; // 只有最上层弹层响应
+      if (e.key === "Escape") {
+        // BUG-01:先让输入框失焦(触发 onBlur 落盘),再关闭
+        (document.activeElement as HTMLElement | null)?.blur?.();
+        closeRef.current();
+      } else if (e.key === "Tab" && box) {
+        const list = focusables();
+        if (list.length === 0) {
+          e.preventDefault();
+          box.focus();
+          return;
+        }
+        const first = list[0];
+        const last = list[list.length - 1];
+        const cur = document.activeElement;
+        if (e.shiftKey && (cur === first || cur === box)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && cur === last) {
+          e.preventDefault();
+          first.focus();
+        } else if (!box.contains(cur)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
     window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener("keydown", h);
+      const i = sheetStack.lastIndexOf(uid);
+      if (i >= 0) sheetStack.splice(i, 1);
+      // 关闭后把焦点还给触发元素(如果它还在页面上)
+      if (prev && prev.isConnected && typeof prev.focus === "function") prev.focus({ preventScroll: true });
+    };
+  }, [open, uid]);
   if (!open) return null;
   const wide = layout === "wide";
   return (
@@ -34,13 +80,17 @@ export function Sheet({
       <div className="absolute inset-0 animate-fade bg-ink/45" onClick={onClose} />
       <div
         className={cn(
-          "relative flex w-full animate-sheet flex-col border-[2.5px] border-ink bg-paper",
+          "relative flex w-full animate-sheet flex-col border-[2.5px] border-ink bg-paper outline-none",
           wide
             ? "max-h-full rounded-[28px] shadow-hard-lg"
             : "max-h-[93dvh] rounded-t-[28px] border-b-0 shadow-[0_-4px_0_0_#2b2a33]"
         )}
         style={{ maxWidth: wide ? maxW : undefined }}
         role="dialog"
+        aria-modal="true"
+        aria-label="弹层"
+        tabIndex={-1}
+        ref={boxRef}
       >
         {!wide && <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-ink/25" />}
         <div className="overflow-y-auto overscroll-contain px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">

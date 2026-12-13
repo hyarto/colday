@@ -19,7 +19,16 @@ function applyTheme(t: Theme) {
   st.setProperty("--pattern", pt.image);
   st.setProperty("--pattern-size", `${pt.size}px`);
   st.setProperty("--wash", `linear-gradient(180deg, ${t.paper} 0%, ${t.paper} 35%, ${t.tint} 100%)`);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bar);
+  // BUG-04:同时更新所有 theme-color meta(含带 media 的),不存在就新建,PWA 标题栏随主题变化
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  if (metas.length === 0) {
+    const m = document.createElement("meta");
+    m.name = "theme-color";
+    m.content = t.bar;
+    document.head.appendChild(m);
+  } else {
+    metas.forEach((m) => m.setAttribute("content", t.bar));
+  }
 }
 
 function SceneArt({ scene, theme }: { scene: Theme["scene"]; theme: Theme }) {

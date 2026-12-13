@@ -74,3 +74,11 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 不要重新引入示例数据功能(已按需求移除)。
 - 修改后跑:`npx next typegen && npx tsc --noEmit && npm run build`;每个里程碑收尾必须 `build_and_start` 过一次。
 - **一个 commit 里必须同时有代码 + `TODO.md` + `AGENTS.md` + `feat/*` 的状态更新**,不允许「只推代码不推文档」——那是跨对话丢进度的主要来源。
+
+## M11 经验(Bug 修复批)
+- **BUG-10(缩放)已否决**:不要再提「去掉 userScalable:false」,放大是设备端的事。
+- 弹层 `Sheet`(`components/ui.tsx`)现在自带焦点管理:打开聚焦、Tab 循环、关闭还焦点、`sheetStack` 保证 Esc 只关最上层;Esc 会先 `blur()` 当前输入框再关。
+- 备注输入 `NoteInput`:500ms 防抖保存 + blur + 卸载兜底。新增自由输入类组件照这个模式,别只靠 `onBlur`。
+- `Index.acts` = 交互视图(快捷卡/待办/筛选/编辑器);`Index.histActs` = 历史视图(日历 chips/日详情/趋势,含有记录的归档活动)。
+- `/api/hf/*` 中转现在有:方法白名单、同源校验(curl 无 Origin 会 403;测试请带 `-H 'Origin: <站点>'` 或 `Sec-Fetch-Site: same-origin`)、每 IP 240/分钟限流、上游 60s 超时。
+- SW 的跨版本缓存兜底仅限 `/_next/static/`;gen-sw 会自己探测首页产物文件。

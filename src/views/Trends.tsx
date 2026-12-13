@@ -118,7 +118,7 @@ export default function Trends() {
 
   /* ───── 活动频率 + 预测 ───── */
   const actData = useMemo(() => {
-    return idx.acts.map((a) => {
+    return idx.histActs.map((a) => {
       const first = idx.datesByAct.get(a.id)?.[0] ?? null;
       const { vals, skip } = seriesFor(starts, first, g, (f, t) => rangeCount(idx, a.id, f, t));
       const completed = vals.slice(skip, N - 1);
@@ -151,7 +151,7 @@ export default function Trends() {
   ];
   const nextTotal = shown.reduce((s, d) => s + d.fc[0], 0);
   const lastTotal = shown.reduce((s, d) => s + (d.completed.length ? d.completed[d.completed.length - 1] : 0), 0);
-  const hasFreq = idx.acts.length > 0 && actData.some((d) => d.vals.some((v) => v > 0));
+  const hasFreq = idx.histActs.length > 0 && actData.some((d) => d.vals.some((v) => v > 0));
 
   /* ───── 支出 + 预测 ───── */
   const spend = useMemo(() => {
@@ -230,7 +230,7 @@ export default function Trends() {
         {hasFreq ? (
           <>
             <div className="no-scrollbar -mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 py-1">
-              {idx.acts.map((a) => (
+              {idx.histActs.map((a) => (
                 <button
                   key={a.id}
                   type="button"
