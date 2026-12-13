@@ -70,8 +70,25 @@
 - [x] M10.5 验证(typegen/tsc/build/build_and_start)+ 更新 AGENTS.md,push
 - 实现:`src/lib/doodlesPets.tsx`(PETS)、`src/lib/petPresets.ts`、`src/components/QuickTiles.tsx`(`QUICK_ROWS=3`;列数 3,宽屏 xl 为 4)
 
-## 🔲 下一步候选
+## 🔲 M11 — feat/ 落地第一批(数据安全 + 审查修复)
+> 来源:`feat/BUGS.md`、`feat/FEATURES.md`(M10 之后新增的提案与缺陷台账)。开工前先读 `feat/README.md` 的状态表。
+- [ ] M11.1 数据安全:`F-01` 本地自动快照/恢复 + `F-02` 同步合并结果可见 + `F-04` 存储健康检查 + `BUG-18`
+- [ ] M11.2 审查修复(小改动高收益):`BUG-01`(Esc 丢备注) + `BUG-02`(快捷区列数不一致) + `BUG-03`&`F-12`(归档活动历史) + `BUG-04`&`F-16`(主题色联动)
+- [ ] M11.3 中转/平台加固:`BUG-05`&`F-05`(公开代理限流) + `BUG-06`(中转无超时) + `BUG-07`&`F-17`(iOS 安装入口)
+- [ ] M11.4 可回归:`F-07` Playwright 冒烟脚本入库 + `F-08` 架构 lint(禁裸 localStorage / 禁无超时 fetch)
+- [ ] M11.5 验证(typegen/tsc/build/build_and_start)+ 更新 AGENTS/TODO/feat 状态表 + push
+
+## 🔲 M12 候选(体验)
+- [ ] `F-09` 打卡正反馈(完成环/贴纸/音效开关)
+- [ ] `F-10` 活动分组标签 + `F-11` 图标选择器搜索
+- [ ] `F-18` 版本变更日志面板
+
+## 🔲 M13 候选(记账与主题)
+- [ ] `F-13` 月预算与超支提醒 + `F-14` 记账键盘输入
+- [ ] `F-15` 自定义主题
+
+## 🔲 更早的候选(未排期)
 - [ ] 继续精修其余图标(cat/fish/pot/key/scale/flower 等)、新增 walk/dance/meditate
 - [ ] 真机(国内网络)验证:部署到 CF 后用自定义域名(workers.dev 在部分地区不稳)
 - [ ] 日卡片/周月视图细节打磨、提醒文案
-- [ ] 更多主题 / 自定义主题色
+- [ ] 更多主题 / 自定义主题色(已拆为 `F-15`)

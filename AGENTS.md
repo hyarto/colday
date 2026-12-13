@@ -12,6 +12,13 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 多主题动态背景(设置里切换)
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
 
+## feat/ 提案与缺陷台账(跨对话工作台,优先读)
+- **新对话开始的读取顺序**:`AGENTS.md`(本文件) → `TODO.md` → `feat/README.md` → 需要时再进 `feat/BUGS.md` / `feat/FEATURES.md` / `feat/AUDIT.md`。
+- `feat/` 只放**还没写成代码的东西**:`BUGS.md`(缺陷台账 BUG-xx)、`FEATURES.md`(功能提案 F-xx)、`AUDIT.md`(审查覆盖清单)、`README.md`(状态总览 + 从提案到里程碑的流转规则)。
+- 编号永不复用;状态只有 `[]` 待处理 / `[~]` 进行中 / `[x]` 已完成(回填里程碑与 commit)/ `[-]` 已否决(**必须写理由**,否则下个对话会重复提)。
+- `feat/README.md` 的「当前状态总览」是**唯一权威进度表**,改了 BUGS/FEATURES 里的状态必须同步改它(以后 `F-08` 的架构 lint 会校验这个一致性)。
+- 排期方式:在 `TODO.md` 新开 `## 🔲 Mxx`,把要做的 `F-xx`/`BUG-xx` 全列成子项,再开工。
+
 ## 技术栈 / 结构
 - Next.js 16 App Router,**纯客户端 SPA**(`src/app/page.tsx` 动态加载 `src/App.tsx`, ssr:false)
 - Tailwind v4(`src/app/globals.css` 含 @theme 与自定义 doodle 样式)
@@ -65,4 +72,5 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 沙箱工作目录 /app 已 `git init` 并指向 origin;每个里程碑 commit 后立刻 push。
 - 数据结构带 `updatedAt` + 墓碑 `deleted`,同步按条目 last-write-wins;改结构要保持向后兼容(loadDB 里迁移)。
 - 不要重新引入示例数据功能(已按需求移除)。
-- 修改后跑:`npx next typegen && npx tsc --noEmit && npm run build`。
+- 修改后跑:`npx next typegen && npx tsc --noEmit && npm run build`;每个里程碑收尾必须 `build_and_start` 过一次。
+- **一个 commit 里必须同时有代码 + `TODO.md` + `AGENTS.md` + `feat/*` 的状态更新**,不允许「只推代码不推文档」——那是跨对话丢进度的主要来源。
