@@ -16,7 +16,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - **新对话开始的读取顺序**:`AGENTS.md`(本文件) → `TODO.md` → `feat/README.md` → 需要时再进 `feat/BUGS.md` / `feat/FEATURES.md` / `feat/AUDIT.md`。
 - `feat/` 只放**还没写成代码的东西**:`BUGS.md`(缺陷台账 BUG-xx)、`FEATURES.md`(功能提案 F-xx)、`AUDIT.md`(审查覆盖清单)、`README.md`(状态总览 + 从提案到里程碑的流转规则)。
 - 编号永不复用;状态只有 `[]` 待处理 / `[~]` 进行中 / `[x]` 已完成(回填里程碑与 commit)/ `[-]` 已否决(**必须写理由**,否则下个对话会重复提)。
-- `feat/README.md` 的「当前状态总览」是**唯一权威进度表**,改了 BUGS/FEATURES 里的状态必须同步改它(以后 `F-08` 的架构 lint 会校验这个一致性)。
+- `feat/README.md` 的「当前状态总览」是**唯一权威进度表**,改了 BUGS/FEATURES 里的状态必须同步改它(计划由提案 `F-08` 的架构 lint 自动校验;在那之前手工核对 `grep -c "^### BUG-"` 之类的计数)。
 - 排期方式:在 `TODO.md` 新开 `## 🔲 Mxx`,把要做的 `F-xx`/`BUG-xx` 全列成子项,再开工。
 
 ## 技术栈 / 结构
