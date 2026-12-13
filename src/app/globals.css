@@ -134,6 +134,38 @@ button {
   .field:focus {
     box-shadow: 0 0 0 3px #ffd23f;
   }
+  /* 调色板滑条(M17):轨道背景由内联渐变提供,这里只画滑块 */
+  .tone-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 18px;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+  .tone-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2.5px solid var(--color-ink);
+    box-shadow: var(--shadow-hard-sm);
+  }
+  .tone-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2.5px solid var(--color-ink);
+    box-shadow: var(--shadow-hard-sm);
+  }
+  .tone-range:focus-visible {
+    box-shadow: 0 0 0 3px #ffd23f;
+  }
   .checker {
     background-color: #fff;
     background-image: linear-gradient(45deg, #e9e4d6 25%, transparent 25%),

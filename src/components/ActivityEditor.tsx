@@ -1,13 +1,15 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { IconSpec, Schedule } from "@/types";
 import { useStore } from "@/lib/store";
-import { COLORS, DOODLE_KEYS, EMOJI_GROUPS } from "@/lib/consts";
+import { DOODLE_KEYS, EMOJI_GROUPS } from "@/lib/consts";
+import { DEFAULT_COLOR, PALETTE, addCustomColor, normHex, pickUnusedColor, usedColors } from "@/lib/palette";
 import { DOODLE_GROUPS } from "@/lib/doodles";
 import { WEEK_CN } from "@/lib/date";
 import { PET_PRESETS, type Preset } from "@/lib/petPresets";
 import { LEISURE_PRESETS } from "@/lib/leisurePresets";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
+import { ColorPicker } from "./ColorPicker";
 import { Icon } from "./Icon";
 import { Btn, RoundBtn, Seg, Sheet } from "./ui";
 
@@ -51,13 +53,21 @@ function GroupChips({ items, value, onChange }: { items: { id: string; label: st
 }
 
 export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: () => void }) {
-  const { db, idx, today, saveActivity, deleteActivity, setArchived, toast } = useStore();
+  const { db, idx, today, prefs, setPrefs, saveActivity, deleteActivity, setArchived, toast } = useStore();
   const editing = id !== "new" ? db.activities[id] : undefined;
   const n = idx.all.length;
 
   const [pt, setPt] = useState<PresetTab>("leisure");
   const [name, setName] = useState(editing?.name ?? "");
-  const [color, setColor] = useState(editing?.color ?? COLORS[n % COLORS.length]);
+  // M17:被其它活动占用的颜色;新建时自动分配一个「没用过」的随机色(编辑已有活动保持原色)
+  const used = useMemo(() => usedColors(db.activities, editing?.id), [db.activities, editing?.id]);
+  const [color, setColor] = useState(() => (editing ? normHex(editing.color) ?? DEFAULT_COLOR : pickUnusedColor(used)));
+  // 用户手动选过/重新随机过颜色后,选模板不再覆盖颜色
+  const colorTouched = useRef(!!editing);
+  const chooseColor = (c: string) => {
+    colorTouched.current = true;
+    setColor(c);
+  };
   const [icon, setIcon] = useState<IconSpec>(editing?.icon ?? { t: "doodle", v: DOODLE_KEYS[(n * 3) % DOODLE_KEYS.length] });
   const [tab, setTab] = useState<IconTab>(editing?.icon.t === "emoji" ? "emoji" : editing?.icon.t === "img" ? "img" : "doodle");
   const es = editing?.schedule;
@@ -121,7 +131,8 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
 
   const applyPreset = (p: Preset) => {
     setName(p.name);
-    setColor(p.color);
+    // M17:没手动选过色、且模板色没被占用时,才采用模板自带的颜色;否则保留当前(自动分配的)颜色
+    if (!colorTouched.current && !used.has(p.color)) setColor(p.color);
     setIcon(p.icon);
     setTab("doodle");
     if (p.icon.t === "doodle") {
@@ -138,6 +149,11 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
 
   const save = () => {
     saveActivity({ id: editing?.id, name: name.trim() || "新活动", color, icon, schedule: buildSchedule() });
+    // 自定义色自动收藏到「我的颜色」(预设色不收藏)
+    if (!PALETTE.includes(color)) {
+      const next = addCustomColor(prefs.customColors ?? [], color);
+      if (next !== prefs.customColors) setPrefs({ customColors: next });
+    }
     toast("已保存", "🎉");
     onClose();
   };
@@ -299,24 +315,14 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
         </div>
       )}
 
-      {/* 颜色 */}
-      <div className="mb-4 flex flex-wrap gap-2.5">
-        {COLORS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-label={c}
-            onClick={() => setColor(c)}
-            className={cn(
-              "h-9 w-9 rounded-full border-2 border-ink transition-transform",
-              color === c ? "scale-115 shadow-hard-sm" : ""
-            )}
-            style={{ background: c }}
-          >
-            {color === c && <Icon n="check" size={18} sw={3.4} className="mx-auto" />}
-          </button>
-        ))}
-      </div>
+      {/* 颜色:默认折叠,点圆点展开调色板;🎲 重新随机一个没用过的颜色 */}
+      <ColorPicker
+        value={color}
+        onChange={chooseColor}
+        used={used}
+        custom={prefs.customColors ?? []}
+        onClearCustom={() => setPrefs({ customColors: [] })}
+      />
 
       {/* 频率 */}
       <div className="doodle mb-4 space-y-3 p-3">
