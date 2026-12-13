@@ -3,6 +3,7 @@ import type { IconSpec } from "@/types";
 import { MORE } from "@/lib/doodles";
 import { REFINED } from "@/lib/doodles2";
 import { PETS } from "@/lib/doodlesPets";
+import { LEISURE } from "@/lib/doodlesLeisure";
 
 const INK = "#2b2a33";
 
@@ -207,7 +208,7 @@ export function ActivityIcon({ icon, color, size = 40 }: { icon: IconSpec; color
       </span>
     );
   }
-  const draw = REFINED[icon.v] ?? D[icon.v] ?? MORE[icon.v] ?? PETS[icon.v] ?? D.star;
+  const draw = REFINED[icon.v] ?? D[icon.v] ?? MORE[icon.v] ?? PETS[icon.v] ?? LEISURE[icon.v] ?? D.star;
   return (
     <svg
       width={size}

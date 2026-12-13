@@ -40,4 +40,4 @@ export const EMOJI_GROUPS: { id: string; label: string; list: string[] }[] = [
 ];
 export const EMOJIS = EMOJI_GROUPS.flatMap((g) => g.list);
 
-export const DOODLE_KEYS = DOODLE_GROUPS.flatMap((g) => g.keys);
+export const DOODLE_KEYS = [...new Set(DOODLE_GROUPS.flatMap((g) => g.keys))];

@@ -9,3 +9,5 @@ next-env.d.ts
 .dev.vars
 .DS_Store
 public/sw.js
+.preview
+.pv

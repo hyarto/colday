@@ -58,6 +58,11 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   最后一格是「更多」,点开弹层显示全部并可直接打卡。排序只在进入页面/关闭弹层/活动增删时刷新(点击后不跳位)。
 - 图标预览法:esbuild 把入口 bundle 到 /app/.pv(用完删掉),`renderToStaticMarkup` 拼成 SVG,sharp 转 PNG 后 read_file 查看。
 
+## 休闲娱乐图标(M12,进行中)
+- 新涂鸦在 `src/lib/doodlesLeisure.tsx`(`LEISURE`,查找链最后一位:REFINED → D → MORE → PETS → LEISURE);选择器分组 `travel/shop/leisure` 写在 `doodles.tsx` 的 `DOODLE_GROUPS`
+  (本文件不 import 其它图标库)。`DOODLE_KEYS` 已去重(同一图标可出现在多个分组)。
+- 预览:`node scripts/preview-icons.mjs group:travel .preview/x.png`(或逗号分隔 key 列表),输出必须在项目目录内才能被 read_file 读取;`.preview/`、`.pv/` 已 gitignore。
+
 ## 部署
 - 沙箱/Node:`npm run build && npm start`,`/api/health` 返回 ok。
 - **Cloudflare Worker**:`wrangler.jsonc` 使用静态资源 `./out`;其 `build.command` 为 `STATIC_EXPORT=1 npx next build`
