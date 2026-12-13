@@ -70,13 +70,14 @@
 - [x] M10.5 验证(typegen/tsc/build/build_and_start)+ 更新 AGENTS.md,push
 - 实现:`src/lib/doodlesPets.tsx`(PETS)、`src/lib/petPresets.ts`、`src/components/QuickTiles.tsx`(`QUICK_ROWS=3`;列数 3,宽屏 xl 为 4)
 
-## 🔲 M11 — Bug 台账清零(`feat/BUGS.md`,除 BUG-10)
+## ✅ M11 — Bug 台账清零(`feat/BUGS.md`,除 BUG-10)
 > 用户指示:先把已知 bug 修掉;**BUG-10(缩放/userScalable)不做**——放大是设备端的事,本项目是 App(已在台账标 `[-]` 并写明理由)。
 - [x] M11.1 审查修复第一批:`BUG-01` Esc 丢备注 · `BUG-02` 快捷区列数 · `BUG-03` 归档活动历史 · `BUG-04` 主题色 meta · `BUG-05` 中转限流/同源/方法白名单 ·
       `BUG-06` 中转超时 · `BUG-11` 嵌套按钮 · `BUG-12` 弹层焦点 · `BUG-13` manifest 路径 · `BUG-14` gen-sw 探测 · `BUG-15` SW 跨缓存兜底 · `BUG-20` 提醒去重
-- [ ] M11.2 编辑器与设置页:`BUG-07`&`BUG-16` iOS 安装入口 + 设置页格子 · `BUG-08` emoji 输入 · `BUG-09` 宠物模板 schedule
-- [ ] M11.3 数据层:`BUG-17` storage 封装/SSR 守卫 · `BUG-18` 清空可撤销 + 墓碑瘦身 · `BUG-19` 同步覆盖可见
-- [ ] M11.4 验证(typegen/tsc/build/build_and_start)+ 更新 AGENTS/TODO/feat 状态表 + push
+- [x] M11.2 编辑器与设置页:`BUG-07`&`BUG-16` iOS 安装入口 + 设置页格子 · `BUG-08` emoji 输入 · `BUG-09` 宠物模板 schedule
+- [x] M11.3 数据层:`BUG-17` storage 封装/SSR 守卫 · `BUG-18` 清空可撤销 + 墓碑瘦身 · `BUG-19` 同步覆盖可见
+- [x] M11.4 验证(typegen/tsc/build/build_and_start 全过;中转 curl 实测:无 Origin/异源 403、DELETE 405、第 241 次起 429、同源转发 200)+ 文档 + push
+- 结果:台账 20 条 → 19 修复 + 1 否决(BUG-10),0 待处理。
 
 ## 🔲 M12 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查

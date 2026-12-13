@@ -288,7 +288,40 @@ export function syncWithTimeout(cfg: SyncConfig, local: DB, ms = SYNC_TIMEOUT) {
   return Promise.race([syncOnce(cfg, local), guard]).finally(() => clearTimeout(t));
 }
 
-export async function syncOnce(cfg: SyncConfig, local: DB): Promise<{ merged: DB; pushed: boolean }> {
+/** 一次同步的结果摘要(BUG-19:合并不再静默) */
+export interface SyncStats {
+  pulled: number; // 云端较新、被采用的条目数
+  pushed: number; // 本地较新、需上传的条目数
+  /** 本地有「上次同步之后」的改动、却被云端更新的版本覆盖了的条目(给人看的名称) */
+  overwritten: string[];
+}
+
+type AnyMap = Record<string, Stamped & { deleted?: boolean }>;
+
+/** 对比本地与云端,统计谁赢了;lastSync 之后的本地改动被云端覆盖才算「被覆盖」 */
+export function diffStats(local: DB, remote: DB | null, lastSync = 0): SyncStats {
+  const st: SyncStats = { pulled: 0, pushed: 0, overwritten: [] };
+  const actName = (id: string) => (local.activities[id] as { name?: string } | undefined)?.name || "";
+  const cols: { key: keyof Omit<DB, "v">; label: (x: Record<string, unknown>) => string }[] = [
+    { key: "activities", label: (x) => `活动 ${x.name ?? ""}`.trim() },
+    { key: "logs", label: (x) => `${x.date} ${actName(String(x.activityId))}`.trim() },
+    { key: "expenses", label: (x) => `${x.date} 记账 ${x.amount ?? ""}`.trim() },
+    { key: "days", label: (x) => `${x.date} 日记` },
+  ];
+  for (const { key, label } of cols) {
+    const l = local[key] as unknown as AnyMap;
+    const r = (remote?.[key] ?? {}) as unknown as AnyMap;
+    for (const k in l) if (!r[k] || r[k].updatedAt < l[k].updatedAt) st.pushed++;
+    for (const k in r) {
+      if (l[k] && l[k].updatedAt >= r[k].updatedAt) continue;
+      st.pulled++;
+      if (lastSync > 0 && l[k] && l[k].updatedAt > lastSync && !l[k].deleted) st.overwritten.push(label(l[k] as unknown as Record<string, unknown>));
+    }
+  }
+  return st;
+}
+
+export async function syncOnce(cfg: SyncConfig, local: DB): Promise<{ merged: DB; pushed: boolean; stats: SyncStats }> {
   const remote = await pull(cfg);
   const merged = remote ? mergeDB(local, remote) : local;
   const need =
@@ -297,8 +330,9 @@ export async function syncOnce(cfg: SyncConfig, local: DB): Promise<{ merged: DB
     newerThan(remote.logs, merged.logs) ||
     newerThan(remote.expenses, merged.expenses) ||
     newerThan(remote.days, merged.days);
+  const stats = diffStats(local, remote, cfg.lastSync ?? 0);
   if (need) await push(cfg, merged);
-  return { merged, pushed: need };
+  return { merged, pushed: need, stats };
 }
 
 /* ───────── 连接诊断 ───────── */

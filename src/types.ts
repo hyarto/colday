@@ -80,6 +80,8 @@ export interface Prefs {
   welcomed: boolean;
   theme: string;
   bgAnim: boolean;
+  /** 最近一次「清空」的时间戳;24h 内可在设置页撤销(BUG-18) */
+  wipedAt?: number;
   sync: SyncConfig;
 }
 

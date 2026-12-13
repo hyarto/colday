@@ -11,6 +11,7 @@ export const QUICK_ROWS = 3;
 
 const XL = "(min-width: 1280px)";
 const subscribeXL = (cb: () => void) => {
+  if (typeof window === "undefined") return () => {};
   const m = window.matchMedia(XL);
   m.addEventListener("change", cb);
   return () => m.removeEventListener("change", cb);
@@ -20,7 +21,7 @@ const subscribeXL = (cb: () => void) => {
 export function useQuickCols(wide: boolean) {
   const xl = useSyncExternalStore(
     subscribeXL,
-    () => window.matchMedia(XL).matches,
+    () => typeof window !== "undefined" && window.matchMedia(XL).matches,
     () => false
   );
   return wide && xl ? 4 : 3;

@@ -12,6 +12,12 @@ import { Btn, RoundBtn, Seg, Sheet } from "./ui";
 
 type IconTab = "doodle" | "emoji" | "img";
 
+/** 按「用户感知的字符」(字形簇)切分,组合表情(👨‍👩‍👧、🏳️‍🌈)不会被截成半个 */
+function graphemes(v: string): string[] {
+  const Seg = (Intl as unknown as { Segmenter?: new (l?: string, o?: { granularity: string }) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;
+  return Seg ? Array.from(new Seg(undefined, { granularity: "grapheme" }).segment(v), (x) => x.segment) : [...v];
+}
+
 function Stepper({ value, onChange, min = 1, max = 60 }: { value: number; onChange: (n: number) => void; min?: number; max?: number }) {
   return (
     <div className="flex items-center gap-2">
@@ -64,6 +70,10 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
     const i = icon.t === "emoji" ? EMOJI_GROUPS.findIndex((g) => g.list.includes(icon.v)) : 0;
     return Math.max(0, i);
   });
+  // BUG-08:自定义表情输入框受控;初始值 = 当前图标是分组里没有的自定义表情
+  const [custom, setCustom] = useState(() =>
+    editing?.icon.t === "emoji" && !EMOJI_GROUPS.some((g) => g.list.includes(editing.icon.v)) ? editing.icon.v : ""
+  );
   const [confirmDel, setConfirmDel] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -115,8 +125,12 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
       const v = p.icon.v;
       setDg(Math.max(0, DOODLE_GROUPS.findIndex((g) => g.keys.includes(v))));
     }
+    // BUG-09:模板的 schedule 要完整搬运,缺省的字段沿用当前值
     const sc = p.schedule;
     setKind(sc?.kind ?? "free");
+    if (sc?.kind === "weekly") setDays(sc.days.length ? [...sc.days] : [0]);
+    if (sc?.kind === "monthly") setDates(sc.dates.length ? [...sc.dates] : [1]);
+    if (sc?.kind === "interval") setEvery(sc.every);
   };
 
   const save = () => {
@@ -211,7 +225,10 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
                 <button
                   key={e}
                   type="button"
-                  onClick={() => setIcon({ t: "emoji", v: e })}
+                  onClick={() => {
+                    setIcon({ t: "emoji", v: e });
+                    setCustom("");
+                  }}
                   className={cn(
                     "flex aspect-square items-center justify-center rounded-xl border-2 bg-white text-2xl",
                     on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
@@ -223,10 +240,16 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
             })}
           </div>
           <input
-            className="field mt-2 !py-1.5 text-center"
+            className={cn("field mt-2 !py-1.5 text-center", custom && icon.t === "emoji" && icon.v === custom && "!border-ink !bg-sun/40")}
             placeholder="😎 ＋ 任意表情"
-            maxLength={4}
-            onChange={(e) => e.target.value.trim() && setIcon({ t: "emoji", v: e.target.value.trim() })}
+            value={custom}
+            onChange={(e) => {
+              // 只保留最后输入的一个字形簇:新表情直接替换旧的
+              const gs = graphemes(e.target.value.trim());
+              const v = gs.length ? gs[gs.length - 1] : "";
+              setCustom(v);
+              if (v) setIcon({ t: "emoji", v });
+            }}
           />
         </div>
       )}

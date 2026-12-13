@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { KEYS, safeGet, safeSet } from "@/lib/storage";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { addDays, addMonths, dom, fmtYM, monthStart, weekStart, WEEK_CN } from "@/lib/date";
@@ -10,13 +11,12 @@ import { Icon } from "./Icon";
 import { RoundBtn, Seg } from "./ui";
 
 type Mode = "week" | "month";
-const MODE_KEY = "colday:calmode";
 const md = (s: string) => `${Number(s.slice(5, 7))}/${dom(s)}`;
 
 export function CalendarView({ filterId }: { filterId?: string | null }) {
   const { idx, today, currency } = useStore();
   const ui = useUI();
-  const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === "month" ? "month" : "week"));
+  const [mode, setModeState] = useState<Mode>(() => (safeGet(KEYS.calMode) === "month" ? "month" : "week"));
   const [cursor, setCursor] = useState(today);
   const box = useRef<HTMLElement>(null);
   const [w, setW] = useState(0);
@@ -34,7 +34,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
 
   const setMode = (m: Mode) => {
     setModeState(m);
-    localStorage.setItem(MODE_KEY, m);
+    safeSet(KEYS.calMode, m);
   };
 
   const ws = weekStart(cursor);

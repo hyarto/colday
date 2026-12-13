@@ -1,6 +1,7 @@
 /* PWA：Service Worker、清单兜底、安装提示、更新与离线状态 */
 
 import { useSyncExternalStore } from "react";
+import { KEYS, safeGet, safeSet } from "./storage";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -8,6 +9,17 @@ let deferred: BIPEvent | null = null;
 const listeners = new Set<() => void>();
 
 export const canInstall = () => !!deferred;
+
+/** iOS/iPadOS 从不触发 beforeinstallprompt,只能手动「分享 → 添加到主屏幕」(BUG-07) */
+export function isIOS(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+/** 已经以独立 App 方式运行(已安装) */
+export function isStandalone(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
 export const onInstallChange = (fn: () => void) => {
   listeners.add(fn);
   return () => {
@@ -98,7 +110,6 @@ export interface UpdateState {
   error?: string;
 }
 
-const CHECKED_KEY = "colday:update-checked:v1";
 const supported = () => typeof navigator !== "undefined" && "serviceWorker" in navigator && location.protocol !== "file:";
 
 let state: UpdateState = {
@@ -217,7 +228,7 @@ async function setupUpdates() {
   window.addEventListener("offline", () => emit({ online: false }));
 
   try {
-    const t = Number(localStorage.getItem(CHECKED_KEY));
+    const t = Number(safeGet(KEYS.updateChecked));
     if (t) emit({ checkedAt: t });
   } catch {
     /* ignore */
@@ -302,7 +313,7 @@ export async function checkForUpdate(auto = false): Promise<void> {
     }
     const now = Date.now();
     try {
-      localStorage.setItem(CHECKED_KEY, String(now));
+      safeSet(KEYS.updateChecked, String(now));
     } catch {
       /* ignore */
     }

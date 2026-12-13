@@ -1,0 +1,65 @@
+/**
+ * localStorage 的唯一入口(BUG-17):
+ * - SSR / 隐私模式 / 配额满 都不会抛异常,统一返回默认值 / false
+ * - key 集中在 KEYS,方便快照、清理与审计
+ * 组件和视图里禁止裸 `localStorage.`(F-08 的架构 lint 会检查)。
+ */
+
+export const KEYS = {
+  db: "colday:db:v1",
+  prefs: "colday:prefs:v1",
+  snap: "colday:snap:v1", // 清空前的快照(撤销用)
+  dismiss: "colday:dismiss",
+  calMode: "colday:calmode",
+  updateChecked: "colday:update-checked:v1",
+} as const;
+
+const ok = () => {
+  try {
+    return typeof localStorage !== "undefined";
+  } catch {
+    return false;
+  }
+};
+
+export function safeGet(key: string): string | null {
+  if (!ok()) return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function safeSet(key: string, value: string): boolean {
+  if (!ok()) return false;
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false; // 配额满等
+  }
+}
+
+export function safeRemove(key: string): void {
+  if (!ok()) return;
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function readJSON<T>(key: string, fallback: T): T {
+  const raw = safeGet(key);
+  if (raw == null) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJSON(key: string, value: unknown): boolean {
+  return safeSet(key, JSON.stringify(value));
+}

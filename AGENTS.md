@@ -82,3 +82,8 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - `Index.acts` = 交互视图(快捷卡/待办/筛选/编辑器);`Index.histActs` = 历史视图(日历 chips/日详情/趋势,含有记录的归档活动)。
 - `/api/hf/*` 中转现在有:方法白名单、同源校验(curl 无 Origin 会 403;测试请带 `-H 'Origin: <站点>'` 或 `Sec-Fetch-Site: same-origin`)、每 IP 240/分钟限流、上游 60s 超时。
 - SW 的跨版本缓存兜底仅限 `/_next/static/`;gen-sw 会自己探测首页产物文件。
+- `src/lib/storage.ts` 是 localStorage 唯一入口(`safeGet/safeSet/readJSON/writeJSON` + `KEYS`);组件/视图里**不要**再写裸 `localStorage.`。
+- 清空 = 先写快照 `colday:snap:v1` + 瘦墓碑 + `prefs.wipedAt`,设置页 24h 内可撤销(`undoWipe`)。墓碑可能缺 name/icon 等字段:读取已删除条目时别假设字段存在。
+- 同步:`syncOnce` 返回 `stats{pulled,pushed,overwritten}`,store 里 `syncInfo` 暴露给设置页;覆盖判定 = 本地 `updatedAt > lastSync` 且云端更新。
+- iOS 没有 `beforeinstallprompt`:设置页用 `isIOS()` 显示两步图解弹层。
+- 待办的下一批是 `TODO.md` 的 M12(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。

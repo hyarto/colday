@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DB, EndpointKind } from "@/types";
-import { useStore } from "@/lib/store";
+import { useStore, wipeSnapshotAt } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { scheduleShort } from "@/lib/stats";
 import { whoami, errText, diagnose, type DiagStep } from "@/lib/sync";
-import { applyUpdate, canInstall, checkForUpdate, onInstallChange, promptInstall, useUpdate } from "@/lib/pwa";
+import { applyUpdate, canInstall, checkForUpdate, isIOS, isStandalone, onInstallChange, promptInstall, useUpdate } from "@/lib/pwa";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
-import { Btn, RoundBtn, Seg, Toggle } from "@/components/ui";
+import { Btn, RoundBtn, Seg, Sheet, Toggle } from "@/components/ui";
 import { THEMES, themeOf } from "@/lib/themes";
 
 function Panel({ icon, color, title, right, children, id }: { icon: IconName; color: string; title: string; right?: ReactNode; children: ReactNode; id?: string }) {
@@ -27,13 +27,18 @@ function Panel({ icon, color, title, right, children, id }: { icon: IconName; co
 export default function Settings() {
   const s = useStore();
   const ui = useUI();
-  const { idx, prefs, sync, replaceDB, db, toast, layout } = s;
+  const { idx, prefs, sync, replaceDB, db, toast, layout, syncInfo } = s;
   const cfg = prefs.sync;
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [showTok, setShowTok] = useState(false);
   const [wipeAsk, setWipeAsk] = useState(false);
   const [installable, setInstallable] = useState(canInstall());
+  const [iosGuide, setIosGuide] = useState(false);
+  const [showOver, setShowOver] = useState(false);
+  const canUndoWipe = !!prefs.wipedAt && wipeSnapshotAt() != null;
+  const ios = isIOS();
+  const standalone = isStandalone();
   const fileRef = useRef<HTMLInputElement>(null);
   const syncRef = useRef<HTMLDivElement>(null);
   const updRef = useRef<HTMLDivElement>(null);
@@ -303,6 +308,31 @@ export default function Settings() {
               </div>
             )}
 
+            {bound && syncInfo && (
+              <div className="rounded-xl border-2 border-ink/25 bg-white px-3 py-1.5 text-xs font-bold text-ink-soft">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="tabular-nums">
+                    ⬆ {syncInfo.pushed} · ⬇ {syncInfo.pulled} · ⚠️ {syncInfo.overwritten.length}
+                  </span>
+                  {syncInfo.overwritten.length > 0 && (
+                    <button type="button" className="font-black text-ink underline" onClick={() => setShowOver((v) => !v)}>
+                      {showOver ? "−" : "+"}
+                    </button>
+                  )}
+                </div>
+                {showOver && (
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink">
+                    {syncInfo.overwritten.slice(0, 30).map((t, i) => (
+                      <li key={i} className="break-words">
+                        {t}
+                      </li>
+                    ))}
+                    {syncInfo.overwritten.length > 30 && <li>…+{syncInfo.overwritten.length - 30}</li>}
+                  </ul>
+                )}
+              </div>
+            )}
+
             <div className="flex gap-2">
               {bound && (
                 <RoundBtn
@@ -476,28 +506,22 @@ export default function Settings() {
             </Btn>
             <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void importJSON(e.target.files?.[0]); e.target.value = ""; }} />
           </div>
+          {/* BUG-07/16:固定两个等宽格子 —— 左「安装 / 添加到主屏幕」,右「清空」 */}
           <div className="grid grid-cols-2 gap-2">
             {installable ? (
               <Btn color="#ffd23f" onClick={() => void promptInstall()}>
                 <Icon n="download" size={20} /> App
               </Btn>
+            ) : ios && !standalone ? (
+              <Btn color="#ffd23f" onClick={() => setIosGuide(true)}>
+                <Icon n="download" size={20} /> App
+              </Btn>
             ) : (
-              <Btn
-                color={wipeAsk ? "#ff7a70" : "#ffe1dd"}
-                onClick={() => {
-                  if (!wipeAsk) return setWipeAsk(true);
-                  s.wipe();
-                  setWipeAsk(false);
-                  toast("已清空", "🧹");
-                }}
-              >
-                <Icon n="trash" size={20} />
+              <Btn color="#fff" disabled>
+                <Icon n={standalone ? "check" : "download"} size={20} /> App
               </Btn>
             )}
-          </div>
-          {installable && (
             <Btn
-              className="w-full"
               color={wipeAsk ? "#ff7a70" : "#ffe1dd"}
               onClick={() => {
                 if (!wipeAsk) return setWipeAsk(true);
@@ -508,7 +532,45 @@ export default function Settings() {
             >
               <Icon n="trash" size={20} />
             </Btn>
+          </div>
+          {canUndoWipe && (
+            <Btn
+              className="w-full"
+              color="#d8f6ea"
+              onClick={() => {
+                if (s.undoWipe()) toast("已恢复", "↩️");
+                else toast("快照已过期", "⌛");
+              }}
+            >
+              <Icon n="refresh" size={20} /> ↩ 24h
+            </Btn>
           )}
+          <Sheet open={iosGuide} onClose={() => setIosGuide(false)} z={70} maxW={420}>
+            <div className="mb-3 flex items-center gap-2">
+              <Icon n="download" size={24} />
+              <span className="flex-1 text-lg font-black">ColDay → 主屏幕</span>
+              <RoundBtn icon="x" color="#ffd9d4" onClick={() => setIosGuide(false)} label="关闭" />
+            </div>
+            <ol className="space-y-3 pb-2">
+              <li className="doodle-sm flex items-center gap-3 bg-white p-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun text-xl font-black">1</span>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M12 15V3" />
+                  <path d="M8 7l4-4 4 4" />
+                  <path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
+                </svg>
+                <span className="flex-1 text-sm font-bold">Safari 底部「分享」</span>
+              </li>
+              <li className="doodle-sm flex items-center gap-3 bg-white p-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mint text-xl font-black">2</span>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+                  <path d="M12 8v8M8 12h8" />
+                </svg>
+                <span className="flex-1 text-sm font-bold">「添加到主屏幕」→「添加」</span>
+              </li>
+            </ol>
+          </Sheet>
         </div>
       </Panel>
     </>

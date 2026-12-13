@@ -5,17 +5,13 @@ import { scheduleShort, type ReminderKind } from "@/lib/stats";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon, type IconName } from "./Icon";
+import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { Ring } from "./Charts";
 import { RoundBtn } from "./ui";
 
-const KEY = "colday:dismiss";
 function loadDismiss(today: string): string[] {
-  try {
-    const o = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    return o.date === today ? o.ids : [];
-  } catch {
-    return [];
-  }
+  const o = readJSON<{ date?: string; ids?: string[] }>(KEYS.dismiss, {});
+  return o.date === today && Array.isArray(o.ids) ? o.ids : [];
 }
 
 const TONE: Record<ReminderKind, { bg: string; badge: string; icon: IconName }> = {
@@ -33,7 +29,7 @@ export function Reminders({ grid }: { grid?: boolean }) {
   const dismiss = (id: string) => {
     const ids = [...hidden, id];
     setHidden(ids);
-    localStorage.setItem(KEY, JSON.stringify({ date: today, ids }));
+    writeJSON(KEYS.dismiss, { date: today, ids });
   };
 
   const list = reminders.filter((r) => !hidden.includes(r.id));

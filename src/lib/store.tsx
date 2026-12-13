@@ -12,10 +12,27 @@ import type { Activity, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/t
 import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
 import { emptyDB } from "./seed";
-import { errText, mergeDB, syncWithTimeout } from "./sync";
+import { errText, mergeDB, syncWithTimeout, type SyncStats } from "./sync";
+import { KEYS, readJSON, safeGet, safeRemove, safeSet, writeJSON } from "./storage";
 
-const DB_KEY = "colday:db:v1";
-const PREF_KEY = "colday:prefs:v1";
+const WIPE_UNDO_MS = 24 * 3600 * 1000;
+
+/** 清空前的快照(撤销用) */
+interface Snapshot {
+  at: number;
+  db: DB;
+}
+export function wipeSnapshotAt(): number | null {
+  const snap = readJSON<Snapshot | null>(KEYS.snap, null);
+  return snap && typeof snap.at === "number" && Date.now() - snap.at < WIPE_UNDO_MS ? snap.at : null;
+}
+
+/** 清空用的瘦墓碑(BUG-18):只保留同步所需的 id/updatedAt/deleted 与少量索引字段,去掉 name/icon/note 等大字段 */
+function tomb<T extends { updatedAt: number }>(x: T, keep: string[], now: number): T {
+  const o: Record<string, unknown> = { deleted: true, updatedAt: now };
+  for (const k of keep) if (k in x) o[k] = (x as Record<string, unknown>)[k];
+  return o as unknown as T;
+}
 
 const defaultPrefs = (): Prefs => ({
   layout: "auto",
@@ -37,7 +54,7 @@ const defaultPrefs = (): Prefs => ({
 
 function loadDB(): DB {
   try {
-    const raw = localStorage.getItem(DB_KEY);
+    const raw = safeGet(KEYS.db);
     if (raw) {
       const o = JSON.parse(raw) as Partial<DB>;
       const db: DB = { ...emptyDB(), ...o, v: 1 };
@@ -57,7 +74,7 @@ function loadDB(): DB {
 
 function loadPrefs(): Prefs {
   try {
-    const raw = localStorage.getItem(PREF_KEY);
+    const raw = safeGet(KEYS.prefs);
     if (raw) {
       const o = JSON.parse(raw) as Partial<Prefs>;
       const d = defaultPrefs();
@@ -102,6 +119,10 @@ export interface Store {
   setDay: (date: string, patch: Partial<Pick<DayMeta, "mood" | "note">>) => void;
   replaceDB: (db: DB) => void;
   wipe: () => void;
+  /** 24h 内撤销最近一次清空;返回是否成功 */
+  undoWipe: () => boolean;
+  /** 最近一次同步的摘要(上传/下载/被云端覆盖) */
+  syncInfo: (SyncStats & { at: number }) | null;
   sync: { status: SyncStatus; error?: string; run: () => Promise<void> };
   toast: (text: string, emoji?: string) => void;
   toasts: Toast[];
@@ -118,10 +139,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [db, setDB] = useState<DB>(loadDB);
   const [prefs, setPrefsState] = useState<Prefs>(loadPrefs);
   const [today, setToday] = useState(todayStr());
-  const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
+  const [vp, setVp] = useState(() => ({ w: typeof window === "undefined" ? 1024 : window.innerWidth, h: typeof window === "undefined" ? 768 : window.innerHeight }));
   const [rev, setRev] = useState(0);
   const [syncSt, setSyncSt] = useState<{ status: SyncStatus; error?: string }>({ status: "idle" });
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [syncInfo, setSyncInfo] = useState<(SyncStats & { at: number }) | null>(null);
 
   const dbRef = useRef(db);
   dbRef.current = db;
@@ -130,18 +152,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   /* 持久化 */
   useEffect(() => {
-    try {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-    } catch {
-      /* quota */
-    }
+    writeJSON(KEYS.db, db); // 配额满时静默失败,内存里的数据照常可用
   }, [db]);
   useEffect(() => {
-    try {
-      localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
-    } catch {
-      /* quota */
-    }
+    writeJSON(KEYS.prefs, prefs);
   }, [prefs]);
 
   /* 日期滚动 + 视口 */
@@ -233,7 +247,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       mutate((d, now) => {
         const prev = d.activities[id];
         const order =
-          prev?.order ?? Object.values(d.activities).reduce((m, x) => Math.max(m, x.order), -1) + 1;
+          prev?.order ?? Object.values(d.activities).reduce((m, x) => Math.max(m, x.order ?? -1), -1) + 1;
         d.activities[id] = {
           ...prev,
           ...a,
@@ -343,15 +357,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const wipe = useCallback(() => {
+    // BUG-18:① 先把当前数据存成快照 ② 墓碑瘦身 ③ 记录 wipedAt,24h 内可撤销
+    const saved = writeJSON(KEYS.snap, { at: Date.now(), db: dbRef.current } satisfies Snapshot);
     mutate((d, now) => {
+      const keep = {
+        activities: ["id", "order", "createdAt"],
+        logs: ["id", "date", "activityId", "count"],
+        expenses: ["id", "date"],
+        days: ["id", "date"],
+      } as const;
       for (const k of ["activities", "logs", "expenses", "days"] as const) {
         const m = d[k] as Record<string, { deleted?: boolean; updatedAt: number }>;
-        for (const id in m) m[id] = { ...m[id], deleted: true, updatedAt: now };
+        for (const id in m) m[id] = tomb(m[id], [...keep[k]], now);
       }
     });
+    setPrefsState((p) => ({ ...p, wipedAt: saved ? Date.now() : undefined }));
+    if (!saved) safeRemove(KEYS.snap);
   }, [mutate]);
 
+  const undoWipe = useCallback(() => {
+    const snap = readJSON<Snapshot | null>(KEYS.snap, null);
+    if (!snap || Date.now() - snap.at >= WIPE_UNDO_MS) return false;
+    replaceDB(snap.db); // 快照条目按「现在」重新盖章,压过清空时的墓碑;清空之后新建的数据保留
+    safeRemove(KEYS.snap);
+    setPrefsState((p) => ({ ...p, wipedAt: undefined }));
+    return true;
+  }, [replaceDB]);
+
+  // 过期的清空快照直接丢掉,释放存储
+  useEffect(() => {
+    if (!wipeSnapshotAt()) safeRemove(KEYS.snap);
+  }, []);
+
   /* ───── 同步 ───── */
+  const toastRef = useRef<(text: string, emoji?: string) => void>(() => {});
   const busy = useRef(false);
   const again = useRef(false);
   const lastRun = useRef(0);
@@ -374,8 +413,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // 后台自动同步不转圈（已有状态保持不变）；手动点击或首次/出错后才显示「同步中」
     setSyncSt((cur) => (manual || cur.status !== "ok" ? { status: "syncing" } : cur));
     try {
-      const { merged } = await syncWithTimeout(c, dbRef.current);
+      const { merged, stats } = await syncWithTimeout(c, dbRef.current);
       setDB((cur) => mergeDB(cur, merged));
+      setSyncInfo({ ...stats, at: Date.now() });
+      // BUG-19:本地未同步的改动被云端较新的版本覆盖时,明确告诉用户
+      if (stats.overwritten.length > 0) toastRef.current(`${stats.overwritten.length} 条改动被云端更新覆盖(设置 → 同步可查看)`, "⚠️");
       setPrefsState((s) => ({ ...s, sync: { ...s.sync, lastSync: Date.now() } }));
       setSyncSt({ status: "ok" });
     } catch (e) {
@@ -424,6 +466,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setToasts((t) => [...t.slice(-2), { id, text, emoji }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2200);
   }, []);
+  toastRef.current = toast;
 
   const value: Store = {
     db,
@@ -448,6 +491,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setDay,
     replaceDB,
     wipe,
+    undoWipe,
+    syncInfo,
     sync: { status: syncOn ? syncSt.status : "off", error: syncSt.error, run: runManual },
     toast,
     toasts,
