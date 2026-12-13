@@ -143,6 +143,97 @@ const TRAVEL: Record<string, Draw> = {
   ),
 };
 
+/* ───────────── 逛街 ───────────── */
+const SHOP: Record<string, Draw> = {
+  /** 购物袋：提手 + 笑脸 */
+  shopbag: (c) => (
+    <>
+      <path d="M17 17v-5a7 7 0 0 1 14 0v5" />
+      <path d="M9 16h30l3 27H6z" fill={c} />
+      <path d="M18 29c3 4 9 4 12 0" stroke={W} />
+      <circle cx="18" cy="24" r="1.2" fill={INK} />
+      <circle cx="30" cy="24" r="1.2" fill={INK} />
+    </>
+  ),
+
+  /** 商场 / 店铺：扇形遮阳篷 */
+  mall: (c) => (
+    <>
+      <rect x="7" y="20" width="34" height="23" fill={W} />
+      <rect x="11" y="27" width="8" height="8" rx="1" fill={SKY} />
+      <rect x="21" y="28" width="10" height="15" rx="1" fill={c} />
+      <path d="M6 43h36" />
+      <path d="M7 7h34l4 11a5.25 5.25 0 0 1-10.5 0 5.25 5.25 0 0 1-10.5 0 5.25 5.25 0 0 1-10.5 0 5.25 5.25 0 0 1-10.5 0z" fill={c} />
+      <path d="M17 7l-2.5 11M24 7v11M31 7l2.5 11" stroke={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 手提包 */
+  handbag: (c) => (
+    <>
+      <path d="M16 20v-6a8 8 0 0 1 16 0v6" />
+      <path d="M7 20h34l-3 23H10z" fill={c} />
+      <path d="M8 27h32" />
+      <circle cx="24" cy="27" r="2.8" fill={SUN} />
+    </>
+  ),
+
+  /** 连衣裙 */
+  dress: (c) => (
+    <>
+      <path d="M17 5l7 7 7-7 3 11-4 6 9 21H8l9-21-4-6z" fill={c} />
+      <path d="M17 22h13" />
+      <circle cx="19" cy="33" r="1.6" fill={W} stroke="none" />
+      <circle cx="27" cy="30" r="1.6" fill={W} stroke="none" />
+      <circle cx="30" cy="37" r="1.6" fill={W} stroke="none" />
+      <circle cx="22" cy="39" r="1.6" fill={W} stroke="none" />
+    </>
+  ),
+
+  /** 折扣价签 */
+  tag: (c) => (
+    <>
+      <path d="M24 5h16a3 3 0 0 1 3 3v16a3 3 0 0 1-1 2L26 42a3 3 0 0 1-4 0L6 26a3 3 0 0 1 0-4L22 6a3 3 0 0 1 2-1z" fill={c} />
+      <circle cx="35" cy="13" r="3" fill={W} />
+      <path d="M19 30l10-10" stroke={W} />
+      <circle cx="20" cy="21" r="2.4" fill={W} strokeWidth="2" />
+      <circle cx="28" cy="29" r="2.4" fill={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 口红（美妆） */
+  lipstick: (c) => (
+    <>
+      <path d="M19 24V15l8-9v18z" fill="#ff6b9a" />
+      <rect x="17" y="24" width="14" height="10" rx="1.5" fill={SUN} />
+      <rect x="15" y="34" width="18" height="9" rx="2" fill={c} />
+      <path d="M23 8l2 3" stroke={W} strokeWidth="1.8" />
+    </>
+  ),
+
+  /** 墨镜 */
+  sunglasses: (c) => (
+    <>
+      <path d="M5 18h17v6c0 5-3 9-8.5 9S5 29 5 24z" fill={c} />
+      <path d="M26 18h17v6c0 5-3 9-8.5 9S26 29 26 24z" fill={c} />
+      <path d="M22 21c1-1.6 3-1.6 4 0M5 18 3 14M43 18l2-4" />
+      <path d="M9 24l3-3M30 24l3-3" stroke={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 逛街：并排两个购物袋 + 小爱心 */
+  shopping: (c) => (
+    <>
+      <path d="M8 18v-4a5 5 0 0 1 10 0v4" />
+      <path d="M3 17h20l2 26H1z" fill={SUN} />
+      <path d="M31 14v-4a6 6 0 0 1 12 0v4" transform="translate(-4 4)" />
+      <path d="M20 22h24l2 21H18z" fill={c} />
+      <path d="M32 36c-4-2-4-6-1-6 1 0 1 1 1 1 0-1 1-1 1-1 3 0 3 4-1 6z" fill={W} strokeWidth="1.8" transform="translate(0 -1)" />
+    </>
+  ),
+};
+
 export const LEISURE: Record<string, Draw> = {
   ...TRAVEL,
+  ...SHOP,
 };
