@@ -1,15 +1,8 @@
-export const COLORS = [
-  "#ff7a70", // coral
-  "#ff9f43", // tang
-  "#ffd23f", // sun
-  "#4ed8a8", // mint
-  "#55b8ff", // sky
-  "#a78bfa", // grape
-  "#ff8fc7", // bubble
-  "#8bd450", // lime
-  "#2fc7c7", // teal
-  "#b48a6a", // cocoa
-];
+import { BASE_COLORS, PALETTE } from "./palette";
+
+/** @deprecated 旧的 10 色;新代码用 palette.ts 的 PALETTE */
+export const COLORS = BASE_COLORS;
+export { PALETTE };
 
 export const CATS = [
   { id: "food", emoji: "🍜", color: "#ff9f43", name: "餐饮" },

@@ -1,4 +1,5 @@
 import type { DB, Stamped, SyncConfig } from "@/types";
+import { fixActivityColors } from "./palette";
 
 export const HUB_DIRECT = "https://huggingface.co";
 export const HUB_MIRROR = "https://hf-mirror.com";
@@ -270,7 +271,7 @@ export function mergeDB(a: DB, b: DB): DB {
   const [expenses, c3] = mergeMap(a.expenses, b.expenses);
   const [days, c4] = mergeMap(a.days, b.days);
   if (!(c1 || c2 || c3 || c4)) return a;
-  return { v: 1, activities, logs, expenses, days };
+  return { v: 1, activities: fixActivityColors(activities), logs, expenses, days };
 }
 
 function newerThan(remote: Record<string, Stamped>, merged: Record<string, Stamped>) {

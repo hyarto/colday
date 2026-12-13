@@ -13,6 +13,7 @@ import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
 import { emptyDB } from "./seed";
 import { errText, mergeDB, syncWithTimeout, type SyncStats } from "./sync";
+import { fixActivityColors, sanitizeCustomColors } from "./palette";
 import { KEYS, readJSON, safeGet, safeRemove, safeSet, writeJSON } from "./storage";
 
 const WIPE_UNDO_MS = 24 * 3600 * 1000;
@@ -40,6 +41,7 @@ const defaultPrefs = (): Prefs => ({
   welcomed: false,
   theme: "candy",
   bgAnim: true,
+  customColors: [],
   sync: {
     enabled: false,
     token: "",
@@ -58,6 +60,7 @@ function loadDB(): DB {
     if (raw) {
       const o = JSON.parse(raw) as Partial<DB>;
       const db: DB = { ...emptyDB(), ...o, v: 1 };
+      db.activities = fixActivityColors(db.activities ?? {}); // M17:颜色统一成 #rrggbb(旧数据/外来数据防御)
       // 清理过期墓碑
       const cutoff = Date.now() - 120 * 864e5;
       for (const k of ["activities", "logs", "expenses", "days"] as const) {
@@ -81,7 +84,7 @@ function loadPrefs(): Prefs {
       const sync = { ...d.sync, ...(o.sync ?? {}) };
       // 旧版默认是直连；从没成功同步过的，迁移到更稳的「中转」
       if (sync.endpoint === "direct" && !sync.lastSync) sync.endpoint = "relay";
-      return { ...d, ...o, sync };
+      return { ...d, ...o, customColors: sanitizeCustomColors(o.customColors), sync };
     }
   } catch {
     /* ignore */

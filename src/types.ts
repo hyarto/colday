@@ -80,6 +80,8 @@ export interface Prefs {
   welcomed: boolean;
   theme: string;
   bgAnim: boolean;
+  /** 收藏的自定义活动颜色(#rrggbb,最多 12 个)。M17 新增,可选:旧数据没有该字段 */
+  customColors?: string[];
   /** 最近一次「清空」的时间戳;24h 内可在设置页撤销(BUG-18) */
   wipedAt?: number;
   sync: SyncConfig;
