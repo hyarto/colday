@@ -26,7 +26,7 @@ const defaultPrefs = (): Prefs => ({
   sync: {
     enabled: false,
     token: "",
-    endpoint: "direct",
+    endpoint: "relay",
     customUrl: "",
     writeDirect: false,
     owner: "",
@@ -61,7 +61,10 @@ function loadPrefs(): Prefs {
     if (raw) {
       const o = JSON.parse(raw) as Partial<Prefs>;
       const d = defaultPrefs();
-      return { ...d, ...o, sync: { ...d.sync, ...(o.sync ?? {}) } };
+      const sync = { ...d.sync, ...(o.sync ?? {}) };
+      // 旧版默认是直连；从没成功同步过的，迁移到更稳的「中转」
+      if (sync.endpoint === "direct" && !sync.lastSync) sync.endpoint = "relay";
+      return { ...d, ...o, sync };
     }
   } catch {
     /* ignore */

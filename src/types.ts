@@ -60,7 +60,7 @@ export interface DB {
   days: Record<string, DayMeta>;
 }
 
-export type EndpointKind = "direct" | "mirror" | "custom";
+export type EndpointKind = "relay" | "direct" | "mirror" | "custom";
 
 export interface SyncConfig {
   enabled: boolean;

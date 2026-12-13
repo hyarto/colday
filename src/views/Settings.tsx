@@ -3,7 +3,7 @@ import type { DB, EndpointKind } from "@/types";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { scheduleShort } from "@/lib/stats";
-import { whoami, errText } from "@/lib/sync";
+import { whoami, errText, diagnose, type DiagStep } from "@/lib/sync";
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
@@ -56,6 +56,22 @@ export default function Settings() {
       setMsg(errText(e));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const [diag, setDiag] = useState<{ steps: DiagStep[]; usedDirect: boolean } | null>(null);
+  const [diagBusy, setDiagBusy] = useState(false);
+  const runDiag = async () => {
+    if (!cfg.token.trim()) return setMsg("Token?");
+    setDiagBusy(true);
+    setMsg(null);
+    setDiag(null);
+    try {
+      setDiag(await diagnose({ ...cfg, token: cfg.token.trim() }));
+    } catch (e) {
+      setMsg(errText(e));
+    } finally {
+      setDiagBusy(false);
     }
   };
 
@@ -236,6 +252,7 @@ export default function Settings() {
               value={cfg.endpoint}
               onChange={(v) => s.setSyncCfg({ endpoint: v })}
               options={[
+                { v: "relay", label: "🚀 中转" },
                 { v: "direct", label: "🌐 直连" },
                 { v: "mirror", label: "🪞 镜像" },
                 { v: "custom", label: "✏️" },
@@ -249,6 +266,9 @@ export default function Settings() {
                 onChange={(e) => s.setSyncCfg({ customUrl: e.target.value.trim() })}
               />
             )}
+            {cfg.endpoint === "mirror" && cfg.kind === "bucket" && (
+              <div className="rounded-xl bg-cream px-3 py-2 text-sm font-black">⚠️ 🪞 ✗ 🪣 → 🚀</div>
+            )}
             {cfg.endpoint === "mirror" && (
               <div className="flex items-center justify-between rounded-xl bg-cream px-3 py-2">
                 <span className="flex items-center gap-2 text-sm font-black">
@@ -256,6 +276,21 @@ export default function Settings() {
                   <span>写入走直连</span>
                 </span>
                 <Toggle on={cfg.writeDirect} onChange={(v) => s.setSyncCfg({ writeDirect: v })} />
+              </div>
+            )}
+
+            {diag && (
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-cream p-2 text-xs font-black">
+                {diag.steps.map((st) => (
+                  <div
+                    key={st.id}
+                    className={cn("flex items-center gap-1.5 rounded-lg border-2 border-ink px-2 py-1", st.ok ? "bg-mint" : "bg-[#ffe1dd]")}
+                  >
+                    <span className="text-base">{{ net: "🌐", token: "🔑", bucket: "🪣", read: "📥" }[st.id]}</span>
+                    <span className="min-w-0 break-words">{st.note}</span>
+                  </div>
+                ))}
+                {diag.usedDirect && <div className="col-span-2 text-center">🚀 ✗ → 🌐</div>}
               </div>
             )}
 
@@ -278,6 +313,7 @@ export default function Settings() {
                   }}
                 />
               )}
+              <RoundBtn icon="target" size={46} color="#fff" label="诊断" onClick={() => void runDiag()} />
               <button
                 type="button"
                 disabled={busy || sync.status === "syncing"}

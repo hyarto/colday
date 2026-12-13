@@ -5,7 +5,7 @@ export const HUB_MIRROR = "https://hf-mirror.com";
 export const REMOTE_FILE = "colday.json";
 
 export class SyncError extends Error {
-  code: "token" | "network" | "http" | "format";
+  code: "token" | "network" | "http" | "format" | "relay";
   constructor(code: SyncError["code"], message: string) {
     super(message);
     this.code = code;
@@ -14,9 +14,10 @@ export class SyncError extends Error {
 
 export function errText(e: unknown): string {
   if (e instanceof SyncError) return e.message;
-  if (e instanceof TypeError) return "网络不通";
+  if (e instanceof TypeError) return "网络不通（浏览器连不上，试试「中转」或检查网络）";
   if (e instanceof Error) {
-    const m = /status (\d{3})/.exec(e.message);
+    const sc = (e as { statusCode?: number }).statusCode;
+    const m = /status (\d{3})/.exec(e.message) ?? (sc ? [e.message, String(sc)] : null);
     if (m) {
       const c = Number(m[1]);
       if (c === 401 || c === 403) return "Token 没有写入权限";
@@ -29,9 +30,51 @@ export function errText(e: unknown): string {
   return "同步失败";
 }
 
+const HF_HOST = /^(?:[a-z0-9-]+\.)*(?:huggingface\.co|hf\.co)$/i;
+const RELAY = "/api/hf/";
+
+/**
+ * 统一的 fetch：中转模式下把所有 HF 域名（含 xet CAS / 下载桥）改写到同源 /api/hf/<host>/…，
+ * 并检查响应是否真的来自中转（静态托管没有中转时给出明确错误，而不是莫名其妙的 404）。
+ * `base` 仅用于 Node 测试（浏览器里留空即同源）。
+ */
+export function makeFetch(cfg: SyncConfig, base = ""): typeof fetch {
+  if (cfg.endpoint !== "relay") return (i, init) => fetch(i, init);
+  const rewrite = (u: string) => {
+    const m = /^https:\/\/([^/?#]+)(.*)$/i.exec(u);
+    return m && HF_HOST.test(m[1]) ? `${base}${RELAY}${m[1]}${m[2] || "/"}` : u;
+  };
+  const check = async (p: Promise<Response>) => {
+    const res = await p;
+    if (res.headers.get("x-colday-relay")) {
+      if (res.status === 502) throw new SyncError("network", "服务器访问 Hugging Face 失败（中转所在机房也连不上）");
+      return res;
+    }
+    // 没带标识：多半是静态托管里没有 /api/hf
+    if (res.url.includes(RELAY) && (res.status === 404 || res.status === 405 || res.headers.get("content-type")?.includes("text/html")))
+      throw new SyncError("relay", "当前部署没有同步中转（/api/hf）");
+    return res;
+  };
+  return (input, init) => {
+    if (typeof input === "string") return check(fetch(rewrite(input), init));
+    if (input instanceof URL) return check(fetch(rewrite(input.href), init));
+    return check(fetch(new Request(rewrite(input.url), input), init));
+  };
+}
+
+/** 中转不可用时自动退回直连 */
+async function withFallback<T>(cfg: SyncConfig, fn: (c: SyncConfig) => Promise<T>): Promise<T> {
+  try {
+    return await fn(cfg);
+  } catch (e) {
+    if (cfg.endpoint === "relay" && e instanceof SyncError && e.code === "relay") return fn({ ...cfg, endpoint: "direct" });
+    throw e;
+  }
+}
+
 export function hubs(cfg: SyncConfig) {
   const read =
-    cfg.endpoint === "direct"
+    cfg.endpoint === "direct" || cfg.endpoint === "relay"
       ? HUB_DIRECT
       : cfg.endpoint === "mirror"
         ? HUB_MIRROR
@@ -43,13 +86,18 @@ export function hubs(cfg: SyncConfig) {
 const auth = (cfg: SyncConfig) => ({ Authorization: `Bearer ${cfg.token}` });
 
 /** 用 token 查询持有者名，用于默认桶 `持有者/colday` */
-export async function whoami(cfg: SyncConfig): Promise<string> {
+export function whoami(cfg: SyncConfig): Promise<string> {
+  return withFallback(cfg, whoamiRaw);
+}
+
+async function whoamiRaw(cfg: SyncConfig): Promise<string> {
+  const f = makeFetch(cfg);
   const { read, write } = hubs(cfg);
   const urls = Array.from(new Set([write, read, HUB_DIRECT]));
   let lastErr: unknown = null;
   for (const u of urls) {
     try {
-      const r = await fetch(`${u}/api/whoami-v2`, { headers: auth(cfg), cache: "no-store" });
+      const r = await f(`${u}/api/whoami-v2`, { headers: auth(cfg), cache: "no-store" });
       if (r.status === 401 || r.status === 403) throw new SyncError("token", "Token 无效");
       if (!r.ok) continue;
       const j = await r.json();
@@ -76,13 +124,18 @@ function normalize(x: unknown): DB {
 
 const repoId = (cfg: SyncConfig) => `${cfg.owner}/${cfg.bucket}`;
 
-export async function pull(cfg: SyncConfig): Promise<DB | null> {
+export function pull(cfg: SyncConfig): Promise<DB | null> {
+  return withFallback(cfg, pullRaw);
+}
+
+async function pullRaw(cfg: SyncConfig): Promise<DB | null> {
+  const f = makeFetch(cfg);
   const { read } = hubs(cfg);
   const url =
     cfg.kind === "bucket"
       ? `${read}/buckets/${repoId(cfg)}/resolve/${REMOTE_FILE}`
       : `${read}/datasets/${repoId(cfg)}/resolve/main/${REMOTE_FILE}`;
-  const res = await fetch(url, { headers: auth(cfg), cache: "no-store" });
+  const res = await f(url, { headers: auth(cfg), cache: "no-store" });
   if (res.status === 404) return null;
   if (res.status === 401 || res.status === 403) throw new SyncError("token", "Token 无权访问");
   if (!res.ok) throw new SyncError("http", `读取失败 ${res.status}`);
@@ -101,6 +154,7 @@ const ensured = new Set<string>();
 async function ensureRepo(cfg: SyncConfig, write: string) {
   const key = `${write}|${cfg.kind}|${repoId(cfg)}`;
   if (ensured.has(key)) return;
+  const fetch = makeFetch(cfg);
   try {
     if (cfg.kind === "bucket") {
       await fetch(`${write}/api/buckets/${cfg.owner}/${cfg.bucket}`, {
@@ -128,7 +182,12 @@ function toBase64(text: string) {
   return btoa(bin);
 }
 
-export async function push(cfg: SyncConfig, db: DB): Promise<void> {
+export function push(cfg: SyncConfig, db: DB): Promise<void> {
+  return withFallback(cfg, pushRaw.bind(null, db));
+}
+
+async function pushRaw(db: DB, cfg: SyncConfig): Promise<void> {
+  const f = makeFetch(cfg);
   const { write } = hubs(cfg);
   await ensureRepo(cfg, write);
   const body = JSON.stringify(db);
@@ -138,6 +197,7 @@ export async function push(cfg: SyncConfig, db: DB): Promise<void> {
       repo: { type: "bucket", name: repoId(cfg) },
       accessToken: cfg.token,
       hubUrl: write,
+      fetch: f,
       title: "colday sync",
       operations: [
         { operation: "addOrUpdate", path: REMOTE_FILE, content: new Blob([body], { type: "application/json" }) },
@@ -149,7 +209,7 @@ export async function push(cfg: SyncConfig, db: DB): Promise<void> {
     JSON.stringify({ key: "header", value: { summary: "colday sync" } }) +
     "\n" +
     JSON.stringify({ key: "file", value: { content: toBase64(body), path: REMOTE_FILE, encoding: "base64" } });
-  const res = await fetch(`${write}/api/datasets/${repoId(cfg)}/commit/main`, {
+  const res = await f(`${write}/api/datasets/${repoId(cfg)}/commit/main`, {
     method: "POST",
     headers: { ...auth(cfg), "Content-Type": "application/x-ndjson" },
     body: lines,
@@ -200,4 +260,68 @@ export async function syncOnce(cfg: SyncConfig, local: DB): Promise<{ merged: DB
     newerThan(remote.days, merged.days);
   if (need) await push(cfg, merged);
   return { merged, pushed: need };
+}
+
+/* ───────── 连接诊断 ───────── */
+
+export interface DiagStep {
+  id: "net" | "token" | "bucket" | "read";
+  ok: boolean;
+  /** 简短说明（失败原因 / 结果） */
+  note: string;
+}
+
+async function probe(cfg: SyncConfig, base = ""): Promise<DiagStep[]> {
+  const f = makeFetch(cfg, base);
+  const { read } = hubs(cfg);
+  const steps: DiagStep[] = [];
+  let me = "";
+
+  try {
+    const r = await f(`${read}/api/whoami-v2`, { headers: auth(cfg), cache: "no-store" });
+    if (r.status === 401 || r.status === 403) {
+      steps.push({ id: "net", ok: true, note: "已连通" });
+      steps.push({ id: "token", ok: false, note: "Token 无效或没有权限" });
+      return steps;
+    }
+    if (!r.ok) {
+      steps.push({ id: "net", ok: false, note: `服务器返回 ${r.status}` });
+      return steps;
+    }
+    steps.push({ id: "net", ok: true, note: "已连通" });
+    me = String((await r.json())?.name ?? "");
+    steps.push({ id: "token", ok: !!me, note: me ? `账号 ${me}` : "无法识别账号" });
+  } catch (e) {
+    steps.push({ id: "net", ok: false, note: errText(e) });
+    return steps;
+  }
+
+  try {
+    const api = cfg.kind === "bucket" ? "buckets" : "datasets";
+    const r = await f(`${read}/api/${api}/${cfg.owner || me}/${cfg.bucket}`, { headers: auth(cfg), cache: "no-store" });
+    steps.push({
+      id: "bucket",
+      ok: r.ok,
+      note: r.ok ? `${cfg.owner || me}/${cfg.bucket}` : r.status === 404 ? "桶不存在（首次同步会自动创建）" : `服务器返回 ${r.status}`,
+    });
+  } catch (e) {
+    steps.push({ id: "bucket", ok: false, note: errText(e) });
+    return steps;
+  }
+
+  try {
+    const db = await pullRaw({ ...cfg, owner: cfg.owner || me });
+    steps.push({ id: "read", ok: true, note: db ? `云端有 ${Object.keys(db.activities).length} 个活动` : "云端还没有数据" });
+  } catch (e) {
+    steps.push({ id: "read", ok: false, note: errText(e) });
+  }
+  return steps;
+}
+
+/** 依次检查：网络 → Token → 桶 → 读取。中转不可用时自动换直连再测一次。 */
+export async function diagnose(cfg: SyncConfig, base = ""): Promise<{ steps: DiagStep[]; usedDirect: boolean }> {
+  const steps = await probe(cfg, base);
+  const relayDown = cfg.endpoint === "relay" && steps[0]?.id === "net" && !steps[0].ok && /中转/.test(steps[0].note);
+  if (relayDown) return { steps: await probe({ ...cfg, endpoint: "direct" }, base), usedDirect: true };
+  return { steps, usedDirect: false };
 }

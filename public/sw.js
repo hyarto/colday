@@ -1,5 +1,5 @@
 /* ColDay service worker：应用壳离线缓存，跨域（HF 同步）请求一律直连 */
-const VERSION = "colday-v2";
+const VERSION = "colday-v3";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -25,6 +25,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // 同步中转请求（/api/*）绝不缓存
+  if (url.pathname.startsWith("/api/")) return;
 
   // 页面导航：网络优先，离线回退缓存
   if (req.mode === "navigate") {

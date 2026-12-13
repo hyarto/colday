@@ -19,6 +19,14 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - `src/lib/store.tsx` 全局状态;`stats.ts` 统计/预测/提醒;`sync.ts` HF 同步;`pwa.ts` + `public/sw.js`
 - `src/db`、drizzle 是沙箱模板遗留,应用不使用 Postgres。
 
+## HF 同步(重要)
+- 端点:`relay`(默认,同源 `/api/hf/<host>/…` 中转)/ `direct` / `mirror` / `custom`。
+- **hf-mirror 不支持 Bucket 且会 308 回主站**;国内用户请用 relay。bucket 写入走 xet(CAS 另一个域名),所以必须把
+  *所有* HF 域名都经 `makeFetch` 改写,不能只改 hubUrl。
+- Node: `route.node.ts`(仅非静态构建);CF: `src/worker.ts`。二者共用 `src/lib/hfProxy.ts`。
+- 验证脚本思路:`next start` 后用 `node --experimental-strip-types` 跑 `syncOnce`(见 TODO M6),测完务必删掉写进用户 bucket 的测试数据。
+- 用户的 HF 账号/桶:owner 来自 token(whoami),默认桶 `owner/colday`,文件 `colday.json`。
+
 ## 部署
 - 沙箱/Node:`npm run build && npm start`,`/api/health` 返回 ok。
 - **Cloudflare Worker**:`wrangler.jsonc` 使用静态资源 `./out`;其 `build.command` 为 `STATIC_EXPORT=1 npx next build`

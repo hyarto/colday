@@ -6,6 +6,8 @@ const staticExport = process.env.STATIC_EXPORT === "1" || process.env.WORKERS_CI
 
 const nextConfig: NextConfig = {
   ...(staticExport ? { output: "export" as const } : {}),
+  // Node 模式额外启用 *.node.ts（HF 中转路由）；静态导出时由 src/worker.ts 提供同样的中转
+  pageExtensions: ["tsx", "ts", "jsx", "js", ...(staticExport ? [] : ["node.ts"])],
   images: { unoptimized: true },
   trailingSlash: false,
 };

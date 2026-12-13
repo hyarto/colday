@@ -1,12 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "colday",
+  "main": "src/worker.ts",
   "compatibility_date": "2025-09-01",
   "build": {
     "command": "STATIC_EXPORT=1 npx next build"
   },
   "assets": {
     "directory": "./out",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/hf/*"]
   }
 }
