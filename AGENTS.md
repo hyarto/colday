@@ -58,9 +58,10 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   最后一格是「更多」,点开弹层显示全部并可直接打卡。排序只在进入页面/关闭弹层/活动增删时刷新(点击后不跳位)。
 - 图标预览法:esbuild 把入口 bundle 到 /app/.pv(用完删掉),`renderToStaticMarkup` 拼成 SVG,sharp 转 PNG 后 read_file 查看。
 
-## 休闲娱乐图标(M12,进行中)
+## 休闲娱乐图标(M12,已完成)
 - 新涂鸦在 `src/lib/doodlesLeisure.tsx`(`LEISURE`,查找链最后一位:REFINED → D → MORE → PETS → LEISURE);选择器分组 `travel/shop/leisure` 写在 `doodles.tsx` 的 `DOODLE_GROUPS`
   (本文件不 import 其它图标库)。`DOODLE_KEYS` 已去重(同一图标可出现在多个分组)。
+- 新建活动编辑器顶部「🎡 休闲 / 🐾 宠物」分段切换模板 chips:休闲模板在 `src/lib/leisurePresets.ts`(类型复用 `petPresets.Preset`)。emoji 分组 travel/shop/leisure 在 `consts.ts`。
 - 预览:`node scripts/preview-icons.mjs group:travel .preview/x.png`(或逗号分隔 key 列表),输出必须在项目目录内才能被 read_file 读取;`.preview/`、`.pv/` 已 gitignore。
 
 ## 部署
@@ -91,4 +92,4 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 清空 = 先写快照 `colday:snap:v1` + 瘦墓碑 + `prefs.wipedAt`,设置页 24h 内可撤销(`undoWipe`)。墓碑可能缺 name/icon 等字段:读取已删除条目时别假设字段存在。
 - 同步:`syncOnce` 返回 `stats{pulled,pushed,overwritten}`,store 里 `syncInfo` 暴露给设置页;覆盖判定 = 本地 `updatedAt > lastSync` 且云端更新。
 - iOS 没有 `beforeinstallprompt`:设置页用 `isIOS()` 显示两步图解弹层。
-- 待办的下一批是 `TODO.md` 的 M13(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。
+- M12(休闲图标)已完成;待办的下一批是 `TODO.md` 的 M13(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。

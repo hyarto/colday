@@ -79,14 +79,16 @@
 - [x] M11.4 验证(typegen/tsc/build/build_and_start 全过;中转 curl 实测:无 Origin/异源 403、DELETE 405、第 241 次起 429、同源转发 200)+ 文档 + push
 - 结果:台账 20 条 → 19 修复 + 1 否决(BUG-10),0 待处理。
 
-## 🔲 M12 — 休闲娱乐图标(旅行 / 逛街 / 娱乐)
+## ✅ M12 — 休闲娱乐图标(旅行 / 逛街 / 娱乐)
 > 用户需求:增加娱乐休闲类 icon,像旅行、逛街等。每个子步骤做完立即 commit + push(防丢进度)。
 - [x] M12.1 旅行类涂鸦:护照/地图/地球/海滩/酒店/门票/火车/邮轮/篝火/博物馆/熊猫(动物园) → `src/lib/doodlesLeisure.tsx`
 - [x] M12.2 逛街类涂鸦:逛街(双购物袋)/购物袋/商场/手提包/连衣裙/价签/口红/墨镜 + `shop` 分组(复用 shoe/cart/gift/wallet)
 - [x] M12.3 娱乐类涂鸦:摩天轮/爆米花/保龄球/台球/街机/戏剧面具/风筝/温泉/烧烤/火锅/野餐/钓鱼 + `leisure` 分组(复用 movie/game/mic/guitar/dice)
 - [x] M12.4 选择器接入:`DOODLE_GROUPS` 新增 旅行/逛街/娱乐 三组(随 M12.1-3 落地)+ `ActivityIcon` 查找链加入 LEISURE + emoji 新增 旅行/逛街/休闲 三组
 - [x] M12.5 新建活动「休闲模板」20 个 chips(`src/lib/leisurePresets.ts`),与宠物模板用 🎡休闲 / 🐾宠物 分段切换
-- [ ] M12.6 验证(typegen/tsc/build/build_and_start)+ 图标预览截图检查 + 更新 AGENTS.md/feat/README,push
+- [x] M12.6 验证:typegen/tsc/build/build_and_start 全过;三组图标逐一渲染 PNG 目检;AGENTS.md / feat/README 已同步
+- 结果:新增 31 个涂鸦(旅行 11 + 逛街 8 + 娱乐 12)、3 个涂鸦分组、3 个 emoji 分组、20 个休闲模板。
+- 后续想法(未排期):旅行/逛街图标继续补充(行李牌、帐篷营地、冰淇淋店、美甲等);模板按用户常用排序。
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查
