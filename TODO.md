@@ -84,7 +84,7 @@
 - [x] M12.1 旅行类涂鸦:护照/地图/地球/海滩/酒店/门票/火车/邮轮/篝火/博物馆/熊猫(动物园) → `src/lib/doodlesLeisure.tsx`
 - [x] M12.2 逛街类涂鸦:逛街(双购物袋)/购物袋/商场/手提包/连衣裙/价签/口红/墨镜 + `shop` 分组(复用 shoe/cart/gift/wallet)
 - [x] M12.3 娱乐类涂鸦:摩天轮/爆米花/保龄球/台球/街机/戏剧面具/风筝/温泉/烧烤/火锅/野餐/钓鱼 + `leisure` 分组(复用 movie/game/mic/guitar/dice)
-- [ ] M12.4 选择器接入:`DOODLE_GROUPS` 新增 旅行/逛街/娱乐 三组 + `ActivityIcon` 查找链加入 LEISURE + emoji 新增分组
+- [x] M12.4 选择器接入:`DOODLE_GROUPS` 新增 旅行/逛街/娱乐 三组(随 M12.1-3 落地)+ `ActivityIcon` 查找链加入 LEISURE + emoji 新增 旅行/逛街/休闲 三组
 - [ ] M12.5 新建活动「休闲模板」chips(`src/lib/leisurePresets.ts`),与宠物模板用分段切换
 - [ ] M12.6 验证(typegen/tsc/build/build_and_start)+ 图标预览截图检查 + 更新 AGENTS.md/feat/README,push
 
