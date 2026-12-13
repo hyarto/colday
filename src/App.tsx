@@ -4,6 +4,7 @@ import { UIProvider } from "@/components/Overlays";
 import { Icon, type IconName } from "@/components/Icon";
 import { Backdrop } from "@/components/Backdrop";
 import { THEMES, themeOf } from "@/lib/themes";
+import { applyUpdate, useUpdate } from "@/lib/pwa";
 import type { Tab } from "@/types";
 import { cn } from "@/utils/cn";
 import Home from "@/views/Home";
@@ -40,6 +41,55 @@ function Logo({ compact }: { compact?: boolean }) {
       )}
     </div>
   );
+}
+
+/** 更新/离线状态：新版本下载中（转圈）、已就绪（点一下更新）、离线（📴） */
+function UpdateBtn({ size = 40 }: { size?: number }) {
+  const u = useUpdate();
+  const ui = useUI();
+  const { toast } = useStore();
+  if (u.phase === "ready") {
+    return (
+      <button
+        type="button"
+        aria-label="新版本"
+        onClick={() => {
+          toast("更新中…", "🚀");
+          if (!applyUpdate()) ui.setTab("settings", "update");
+        }}
+        className="doodle-sm press animate-floaty relative flex items-center justify-center rounded-full"
+        style={{ width: size, height: size, background: "#4ed8a8" }}
+      >
+        <Icon n="download" size={size * 0.5} />
+        <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-ink bg-coral" />
+      </button>
+    );
+  }
+  if (u.phase === "downloading") {
+    return (
+      <button
+        type="button"
+        aria-label="下载更新中"
+        onClick={() => ui.setTab("settings", "update")}
+        className="doodle-sm press flex items-center justify-center rounded-full bg-white"
+        style={{ width: size, height: size }}
+      >
+        <Icon n="refresh" size={size * 0.5} className="animate-[spin360_1s_linear_infinite]" />
+      </button>
+    );
+  }
+  if (!u.online) {
+    return (
+      <span
+        aria-label="离线"
+        className="flex items-center justify-center rounded-full border-2 border-ink/40 bg-white/70 text-base"
+        style={{ width: size * 0.8, height: size * 0.8 }}
+      >
+        📴
+      </span>
+    );
+  }
+  return null;
 }
 
 function SyncBtn({ size = 40 }: { size?: number }) {
@@ -153,12 +203,16 @@ function Shell() {
               );
             })}
           </div>
+          <UpdateBtn size={44} />
           <SyncBtn />
         </nav>
       ) : (
         <header className="flex shrink-0 items-center justify-between border-b-[2.5px] border-ink bg-sun px-4 py-2">
           <Logo />
-          <SyncBtn size={38} />
+          <div className="flex items-center gap-2">
+            <UpdateBtn size={38} />
+            <SyncBtn size={38} />
+          </div>
         </header>
       )}
 

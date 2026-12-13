@@ -4,7 +4,7 @@ import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { scheduleShort } from "@/lib/stats";
 import { whoami, errText, diagnose, type DiagStep } from "@/lib/sync";
-import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
+import { applyUpdate, canInstall, checkForUpdate, onInstallChange, promptInstall, useUpdate } from "@/lib/pwa";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
@@ -36,10 +36,13 @@ export default function Settings() {
   const [installable, setInstallable] = useState(canInstall());
   const fileRef = useRef<HTMLInputElement>(null);
   const syncRef = useRef<HTMLDivElement>(null);
+  const updRef = useRef<HTMLDivElement>(null);
+  const upd = useUpdate();
 
   useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
   useEffect(() => {
     if (ui.anchor === "sync") setTimeout(() => syncRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
+    if (ui.anchor === "update") setTimeout(() => updRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
   }, [ui.anchor]);
 
   const connect = async () => {
@@ -366,6 +369,72 @@ export default function Settings() {
           <Toggle on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
         </div>
       </Panel>
+
+      {/* 应用更新 / 离线 */}
+      <div ref={updRef}>
+        <Panel
+          id="update"
+          icon="download"
+          title="更新"
+          color={upd.phase === "ready" ? "#4ed8a8" : "#b8e8ff"}
+          right={
+            <span className="doodle-sm flex items-center gap-1 bg-white px-2 py-0.5 text-xs font-black">
+              {upd.online ? "🟢" : "📴"} {upd.current ?? "—"}
+            </span>
+          }
+        >
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <span className={cn("text-4xl", upd.phase === "downloading" && "animate-floaty")}>
+                {upd.phase === "ready" ? "🎁" : upd.phase === "downloading" ? "📦" : upd.phase === "checking" ? "🔎" : upd.phase === "error" ? "😴" : upd.phase === "unsupported" ? "🚫" : "✅"}
+              </span>
+              <div className="min-w-0 flex-1 text-sm font-bold text-ink-soft">
+                {upd.phase === "ready" && <span className="text-ink">新版本 {upd.next ?? ""}</span>}
+                {upd.phase === "downloading" && "下载中…"}
+                {upd.phase === "checking" && "检查中…"}
+                {upd.phase === "uptodate" && "已是最新"}
+                {upd.phase === "idle" && (upd.offlineReady ? "离线可用" : "…")}
+                {upd.phase === "error" && (upd.error ?? "失败")}
+                {upd.phase === "unsupported" && "当前环境不支持离线/更新"}
+                {upd.checkedAt && upd.phase !== "ready" && upd.phase !== "unsupported" && (
+                  <div className="text-xs font-semibold opacity-70">{new Date(upd.checkedAt).toLocaleString()}</div>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs font-black">
+              <span className={cn("doodle-sm px-2 py-1", upd.offlineReady ? "bg-mint" : "bg-white text-ink/50")}>
+                <Icon n={upd.offlineReady ? "check" : "cloudOff"} size={14} className="mr-1 inline" />
+                离线
+              </span>
+              {upd.persisted !== null && (
+                <span className={cn("doodle-sm px-2 py-1", upd.persisted ? "bg-mint" : "bg-white text-ink/50")}>
+                  <Icon n="lock" size={14} className="mr-1 inline" />
+                  {upd.persisted ? "已固定" : "未固定"}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Btn
+                color="#fff"
+                disabled={upd.phase === "checking" || upd.phase === "downloading" || upd.phase === "unsupported"}
+                onClick={() => void checkForUpdate(false)}
+              >
+                <Icon n="refresh" size={20} className={cn((upd.phase === "checking" || upd.phase === "downloading") && "animate-[spin360_1s_linear_infinite]")} />
+              </Btn>
+              <Btn
+                color="#4ed8a8"
+                disabled={upd.phase !== "ready"}
+                onClick={() => {
+                  toast("更新中…", "🚀");
+                  applyUpdate();
+                }}
+              >
+                <Icon n="download" size={20} />
+              </Btn>
+            </div>
+          </div>
+        </Panel>
+      </div>
 
       {/* 视图与数据 */}
       <Panel icon="gear" title="偏好与数据" color="#ffe28a">

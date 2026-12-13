@@ -150,6 +150,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const iv = setInterval(tick, 20000);
     const onVis = () => document.visibilityState === "visible" && tick();
     const onResize = () => setVp({ w: window.innerWidth, h: window.innerHeight });
+    const onOnline = () => void runSync();
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", onResize);
@@ -359,6 +360,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const runSync = useCallback(async () => {
     const c = prefsRef.current.sync;
     if (!c.enabled || !c.token || !c.owner || !c.bucket) return;
+    // 离线：本地数据照常保存，等网络恢复（online 事件）再同步，不报错
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setSyncSt({ status: "idle" });
+      return;
+    }
     if (busy.current) {
       again.current = true;
       return;
@@ -398,14 +404,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const onVis = () => {
       if (document.visibilityState === "visible" && Date.now() - lastRun.current > 20000) void runSync();
     };
+    const onOnline = () => void runSync();
     document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("online", onVis);
+    window.addEventListener("online", onOnline);
     const iv = setInterval(() => {
       if (document.visibilityState === "visible") void runSync();
     }, 120000);
     return () => {
       document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("online", onVis);
+      window.removeEventListener("online", onOnline);
       clearInterval(iv);
     };
   }, [syncOn, runSync]);

@@ -4,7 +4,7 @@
   "main": "src/worker.ts",
   "compatibility_date": "2025-09-01",
   "build": {
-    "command": "STATIC_EXPORT=1 npx next build"
+    "command": "STATIC_EXPORT=1 npm run build"
   },
   "assets": {
     "directory": "./out",

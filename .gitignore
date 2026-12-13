@@ -8,3 +8,4 @@ next-env.d.ts
 .wrangler
 .dev.vars
 .DS_Store
+public/sw.js

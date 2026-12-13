@@ -1,4 +1,6 @@
-/* PWA：Service Worker、清单兜底、安装提示 */
+/* PWA：Service Worker、清单兜底、安装提示、更新与离线状态 */
+
+import { useSyncExternalStore } from "react";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -21,7 +23,10 @@ export async function promptInstall() {
   return r.outcome === "accepted";
 }
 
+let started = false;
 export function setupPWA() {
+  if (started) return;
+  started = true;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferred = e as BIPEvent;
@@ -62,11 +67,217 @@ export function setupPWA() {
       link.href = url;
     });
 
-  if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        /* 预览环境可能不支持 */
-      });
-    });
+  void setupUpdates();
+}
+
+/* ───────────── 更新 / 离线 ─────────────
+ * 流程：SW 在后台下载新版本 → waiting（已完整缓存，断网也不会丢）→ 用户点「更新」→ skipWaiting → controllerchange → 刷新。
+ */
+
+export type UpdatePhase =
+  | "unsupported" // 浏览器/环境不支持（file://、预览 iframe 等）
+  | "idle" // 还没检查过
+  | "checking" // 正在检查
+  | "downloading" // 新版本下载中
+  | "ready" // 新版本已下载完，等待应用
+  | "uptodate" // 已是最新
+  | "error"; // 检查/下载失败（多半是断网），稍后自动重试
+
+export interface UpdateState {
+  phase: UpdatePhase;
+  /** 当前运行的版本（构建哈希） */
+  current: string | null;
+  /** 已下载、等待应用的版本 */
+  next: string | null;
+  /** 已完整缓存，断网可用 */
+  offlineReady: boolean;
+  /** 浏览器已授予持久存储（缓存不会被清理） */
+  persisted: boolean | null;
+  online: boolean;
+  checkedAt: number | null;
+  error?: string;
+}
+
+const CHECKED_KEY = "colday:update-checked:v1";
+const supported = () => typeof navigator !== "undefined" && "serviceWorker" in navigator && location.protocol !== "file:";
+
+let state: UpdateState = {
+  phase: "idle",
+  current: null,
+  next: null,
+  offlineReady: false,
+  persisted: null,
+  online: true,
+  checkedAt: null,
+};
+const subs = new Set<() => void>();
+const emit = (p: Partial<UpdateState>) => {
+  state = { ...state, ...p };
+  subs.forEach((f) => f());
+};
+const SERVER_STATE: UpdateState = state;
+
+export const getUpdateState = () => state;
+export const onUpdateChange = (fn: () => void) => {
+  subs.add(fn);
+  return () => {
+    subs.delete(fn);
+  };
+};
+export function useUpdate(): UpdateState {
+  return useSyncExternalStore(onUpdateChange, getUpdateState, () => SERVER_STATE);
+}
+
+let reg: ServiceWorkerRegistration | null = null;
+let hadController = false;
+let reloading = false;
+let lastAuto = 0;
+
+function askVersion(sw: ServiceWorker | null | undefined): Promise<string | null> {
+  if (!sw) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const ch = new MessageChannel();
+    const t = setTimeout(() => resolve(null), 2500);
+    ch.port1.onmessage = (e) => {
+      clearTimeout(t);
+      resolve((e.data as { build?: string })?.build ?? null);
+    };
+    try {
+      sw.postMessage({ type: "GET_VERSION" }, [ch.port2]);
+    } catch {
+      clearTimeout(t);
+      resolve(null);
+    }
+  });
+}
+
+async function refreshVersions() {
+  if (!reg) return;
+  const [cur, nxt] = await Promise.all([askVersion(navigator.serviceWorker.controller ?? reg.active), askVersion(reg.waiting)]);
+  emit({ current: cur ?? state.current, next: reg.waiting ? nxt : null, offlineReady: !!(reg.active || navigator.serviceWorker.controller) });
+}
+
+function track(sw: ServiceWorker) {
+  const onState = () => {
+    if (sw.state === "installing") emit({ phase: "downloading", error: undefined });
+    else if (sw.state === "installed") {
+      // 已有旧版本在跑 → 这是更新，等用户确认；否则是首次安装 → 离线就绪
+      if (navigator.serviceWorker.controller) emit({ phase: "ready", error: undefined });
+      void refreshVersions();
+    } else if (sw.state === "activated") {
+      void refreshVersions();
+    } else if (sw.state === "redundant" && state.phase === "downloading") {
+      // 安装失败（多半是下载一半断网）：旧版本不受影响，下载过的文件保留，下次接着补
+      emit({ phase: navigator.onLine ? "error" : "idle", error: navigator.onLine ? "下载失败，稍后重试" : undefined });
+    }
+  };
+  sw.addEventListener("statechange", onState);
+  onState();
+}
+
+async function setupUpdates() {
+  emit({ online: navigator.onLine });
+  window.addEventListener("online", () => {
+    emit({ online: true });
+    void checkForUpdate(true);
+  });
+  window.addEventListener("offline", () => emit({ online: false }));
+
+  try {
+    const t = Number(localStorage.getItem(CHECKED_KEY));
+    if (t) emit({ checkedAt: t });
+  } catch {
+    /* ignore */
   }
+
+  if (!supported()) {
+    emit({ phase: "unsupported" });
+    return;
+  }
+
+  // 请求持久存储，防止浏览器在空间紧张时清掉离线缓存
+  try {
+    if (navigator.storage?.persist) {
+      const already = await navigator.storage.persisted?.();
+      emit({ persisted: already || (await navigator.storage.persist()) });
+    }
+  } catch {
+    /* ignore */
+  }
+
+  hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    // 首次安装 claim 不刷新；真正换版本时所有窗口一起刷新，避免旧页面请求到已清理的旧文件
+    if (!hadController) {
+      hadController = true;
+      void refreshVersions();
+      return;
+    }
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
+
+  const register = async () => {
+    try {
+      reg = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+    } catch {
+      emit({ phase: "unsupported" });
+      return;
+    }
+    reg.addEventListener("updatefound", () => {
+      if (reg?.installing) track(reg.installing);
+    });
+    if (reg.waiting && navigator.serviceWorker.controller) emit({ phase: "ready" });
+    else if (reg.installing) track(reg.installing);
+    void refreshVersions();
+    void navigator.serviceWorker.ready.then(() => refreshVersions());
+
+    // 自动检查：启动后、回到前台、每 30 分钟（至少间隔 10 分钟）
+    setTimeout(() => void checkForUpdate(true), 3000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") void checkForUpdate(true);
+    });
+    setInterval(() => void checkForUpdate(true), 30 * 60 * 1000);
+  };
+
+  if (document.readyState === "complete") void register();
+  else window.addEventListener("load", () => void register(), { once: true });
+}
+
+/** 检查更新。auto=true 为后台自动检查（节流、静默）；手动检查会给出明确状态。 */
+export async function checkForUpdate(auto = false): Promise<void> {
+  if (!reg) return;
+  if (state.phase === "downloading" || state.phase === "checking") return;
+  if (auto && Date.now() - lastAuto < 10 * 60 * 1000) return;
+  if (!navigator.onLine) {
+    if (!auto) emit({ phase: state.phase === "ready" ? "ready" : "error", error: "离线中" });
+    return;
+  }
+  if (auto) lastAuto = Date.now();
+  const keep = state.phase === "ready";
+  if (!auto && !keep) emit({ phase: "checking", error: undefined });
+  try {
+    await reg.update();
+    const now = Date.now();
+    try {
+      localStorage.setItem(CHECKED_KEY, String(now));
+    } catch {
+      /* ignore */
+    }
+    if (reg.waiting && navigator.serviceWorker.controller) emit({ phase: "ready", checkedAt: now, error: undefined });
+    else if (reg.installing) emit({ phase: "downloading", checkedAt: now, error: undefined });
+    else emit({ phase: "uptodate", checkedAt: now, error: undefined });
+    await refreshVersions();
+  } catch {
+    if (!keep) emit({ phase: auto ? state.phase : "error", error: "网络不通" });
+  }
+}
+
+/** 应用已下载好的新版本（会刷新页面）。 */
+export function applyUpdate(): boolean {
+  const w = reg?.waiting;
+  if (!w) return false;
+  w.postMessage({ type: "SKIP_WAITING" });
+  return true;
 }
