@@ -111,7 +111,10 @@ let state: UpdateState = {
   checkedAt: null,
 };
 const subs = new Set<() => void>();
+let since = Date.now();
+const phaseSince = () => since;
 const emit = (p: Partial<UpdateState>) => {
+  if (p.phase && p.phase !== state.phase) since = Date.now();
   state = { ...state, ...p };
   subs.forEach((f) => f());
 };
@@ -157,22 +160,52 @@ async function refreshVersions() {
   emit({ current: cur ?? state.current, next: reg.waiting ? nxt : null, offlineReady: !!(reg.active || navigator.serviceWorker.controller) });
 }
 
-function track(sw: ServiceWorker) {
-  const onState = () => {
-    if (sw.state === "installing") emit({ phase: "downloading", error: undefined });
-    else if (sw.state === "installed") {
-      // 已有旧版本在跑 → 这是更新，等用户确认；否则是首次安装 → 离线就绪
-      if (navigator.serviceWorker.controller) emit({ phase: "ready", error: undefined });
-      void refreshVersions();
-    } else if (sw.state === "activated") {
-      void refreshVersions();
-    } else if (sw.state === "redundant" && state.phase === "downloading") {
-      // 安装失败（多半是下载一半断网）：旧版本不受影响，下载过的文件保留，下次接着补
-      emit({ phase: navigator.onLine ? "error" : "idle", error: navigator.onLine ? "下载失败，稍后重试" : undefined });
+/* 阶段永远从 registration 的真实状态推导，避免「事件漏了/顺序不对 → 一直停在下载中/检查中」 */
+const CHECK_TIMEOUT = 20000;
+const DOWNLOAD_TIMEOUT = 3 * 60 * 1000;
+let watchdog: ReturnType<typeof setTimeout> | null = null;
+const tracked = new WeakSet<ServiceWorker>();
+
+function armWatchdog() {
+  if (watchdog) clearTimeout(watchdog);
+  watchdog = setTimeout(() => {
+    watchdog = null;
+    if (state.phase === "downloading" || state.phase === "checking") {
+      emit({ phase: "error", error: "下载超时，稍后自动重试" });
     }
-  };
-  sw.addEventListener("statechange", onState);
-  onState();
+  }, DOWNLOAD_TIMEOUT);
+}
+function clearWatchdog() {
+  if (watchdog) clearTimeout(watchdog);
+  watchdog = null;
+}
+
+/** 按 registration 实际情况更新阶段。busyIsDone：检查已结束，若仍在 checking/downloading 但没有任何进行中的安装 → 视为已是最新 */
+function reconcile(failed = false) {
+  if (!reg) return;
+  const ctl = !!navigator.serviceWorker.controller;
+  if (reg.waiting && ctl) {
+    clearWatchdog();
+    emit({ phase: "ready", error: undefined });
+  } else if (reg.installing) {
+    watch(reg.installing);
+    if (state.phase !== "downloading") armWatchdog();
+    emit({ phase: "downloading", error: undefined });
+  } else if (state.phase === "downloading" || state.phase === "checking") {
+    clearWatchdog();
+    if (failed) emit({ phase: "error", error: navigator.onLine ? "下载失败，稍后重试" : "离线中" });
+    else emit({ phase: "uptodate", error: undefined });
+  }
+  void refreshVersions();
+}
+
+function watch(sw: ServiceWorker) {
+  if (tracked.has(sw)) return;
+  tracked.add(sw);
+  sw.addEventListener("statechange", () => {
+    // redundant = 安装失败（多半是下载一半断网）：旧版本不受影响，下载过的文件保留，下次接着补
+    reconcile(sw.state === "redundant" && !reg?.waiting);
+  });
 }
 
 async function setupUpdates() {
@@ -225,11 +258,8 @@ async function setupUpdates() {
       emit({ phase: "unsupported" });
       return;
     }
-    reg.addEventListener("updatefound", () => {
-      if (reg?.installing) track(reg.installing);
-    });
-    if (reg.waiting && navigator.serviceWorker.controller) emit({ phase: "ready" });
-    else if (reg.installing) track(reg.installing);
+    reg.addEventListener("updatefound", () => reconcile());
+    reconcile();
     void refreshVersions();
     void navigator.serviceWorker.ready.then(() => refreshVersions());
 
@@ -248,7 +278,10 @@ async function setupUpdates() {
 /** 检查更新。auto=true 为后台自动检查（节流、静默）；手动检查会给出明确状态。 */
 export async function checkForUpdate(auto = false): Promise<void> {
   if (!reg) return;
-  if (state.phase === "downloading" || state.phase === "checking") return;
+  const stale = Date.now() - phaseSince() > DOWNLOAD_TIMEOUT;
+  if (state.phase === "checking" && !stale) return;
+  // 正在下载（且 SW 确实还在 installing）时不重复检查；否则（卡住的假「下载中」）允许重新检查
+  if (state.phase === "downloading" && reg.installing && !stale) return;
   if (auto && Date.now() - lastAuto < 10 * 60 * 1000) return;
   if (!navigator.onLine) {
     if (!auto) emit({ phase: state.phase === "ready" ? "ready" : "error", error: "离线中" });
@@ -258,19 +291,29 @@ export async function checkForUpdate(auto = false): Promise<void> {
   const keep = state.phase === "ready";
   if (!auto && !keep) emit({ phase: "checking", error: undefined });
   try {
-    await reg.update();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, rej) => {
+      timer = setTimeout(() => rej(new Error("timeout")), CHECK_TIMEOUT);
+    });
+    try {
+      await Promise.race([reg.update(), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
     const now = Date.now();
     try {
       localStorage.setItem(CHECKED_KEY, String(now));
     } catch {
       /* ignore */
     }
-    if (reg.waiting && navigator.serviceWorker.controller) emit({ phase: "ready", checkedAt: now, error: undefined });
-    else if (reg.installing) emit({ phase: "downloading", checkedAt: now, error: undefined });
-    else emit({ phase: "uptodate", checkedAt: now, error: undefined });
-    await refreshVersions();
-  } catch {
-    if (!keep) emit({ phase: auto ? state.phase : "error", error: "网络不通" });
+    emit({ checkedAt: now });
+    // 以 registration 的真实状态收尾：有 waiting → ready；有 installing → downloading；否则 → 已是最新
+    if (state.phase === "checking") emit({ phase: "uptodate" });
+    reconcile();
+  } catch (e) {
+    const timedOut = e instanceof Error && e.message === "timeout";
+    if (!keep && (!auto || state.phase === "checking")) emit({ phase: auto ? "idle" : "error", error: timedOut ? "检查超时" : "网络不通" });
+    else if (state.phase === "checking") emit({ phase: "idle" });
   }
 }
 

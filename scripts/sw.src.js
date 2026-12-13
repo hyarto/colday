@@ -16,6 +16,20 @@ const READY_KEY = "/__colday_ready__";
 
 const isImmutable = (u) => u.startsWith(IMMUTABLE_PREFIX);
 
+// 带超时的下载：网络半死不活时让安装尽快失败（旧版本不受影响，已下载的文件保留，下次重试只补缺的），而不是一直卡在「下载中」
+async function fetchT(url, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { cache: "reload", credentials: "same-origin", signal: ctl.signal });
+    if (!r.ok) return r;
+    // 连 body 一起在超时内读完（防止响应头到了、body 卡住）
+    return new Response(await r.arrayBuffer(), { status: r.status, statusText: r.statusText, headers: r.headers });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 async function precache() {
   const cache = await caches.open(CACHE);
   const others = (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== CACHE);
@@ -37,7 +51,7 @@ async function precache() {
       if (await cache.match(url)) continue; // 上次中断时已下载好的，不重复下载
       let res = isImmutable(url) ? await reuse(url) : null;
       if (!res) {
-        res = await fetch(url, { cache: "reload", credentials: "same-origin" });
+        res = await fetchT(url, 45000);
         if (!res.ok) throw new Error("precache failed: " + url + " " + res.status);
       }
       await cache.put(url, res);

@@ -37,6 +37,12 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 测试经验:沙箱里 Chromium 缺系统库,可 `apt-get download` + `dpkg-deb -x` 到 /tmp/libs 后设 `LD_LIBRARY_PATH`;
   不要用 `pkill -f "next start"`(会杀掉自己的 shell),用 `ps -eo pid,args | awk '$2=="next-server"'`。
 
+## 图标 / 主题(M8)
+- 图标查找顺序:`doodles2.REFINED` → `ActivityIcon` 内置 `D` → `doodles.MORE`。改图标优先改 REFINED(同名覆盖)。
+- 预览:用 /app/node_modules/esbuild 把 ActivityIcon 打包到 /app 下临时目录(放 /tmp 会找不到 react),`renderToStaticMarkup` → sharp 转 PNG 后用 read_file 看图。
+- 主题新增:`themes.ts` 加 `pattern`/`tint`;底纹是 SVG data-URI,经 `--pattern/--pattern-size/--wash` 写到 `<html>`,`body` 读取。
+- 网络相关代码**必须有超时**(同步 `makeFetch/timed`、SW `fetchT`、`checkForUpdate`),不要再写没有超时的 await 外部请求。
+
 ## 部署
 - 沙箱/Node:`npm run build && npm start`,`/api/health` 返回 ok。
 - **Cloudflare Worker**:`wrangler.jsonc` 使用静态资源 `./out`;其 `build.command` 为 `STATIC_EXPORT=1 npx next build`

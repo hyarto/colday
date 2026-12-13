@@ -46,7 +46,19 @@
       重启浏览器后 v2 自动接管且离线可用(旧缓存才被清理)→页面开着断网点「更新」→刷新后为新版本,localStorage 数据保留
 - [x] M7.7 更新 AGENTS.md / TODO.md,push
 
+## ✅ M8 — 转圈修复 + 主题底纹 + 图标精修
+- [x] M8.1 HF 同步「一直转圈」:根因=fetch 无超时 → `busy` 永不释放。现在每个请求 30s 超时、整次同步 90s 总超时(`syncWithTimeout`);
+      后台自动同步不再显示转圈(仅手动/首次/出错后才转)
+- [x] M8.2 PWA 更新「一直转圈」:根因=阶段靠事件推断,首次安装/直接激活时停在 downloading,且 downloading 时不再重试。
+      改为 `reconcile()` 从 registration 真实状态推导;检查 20s 超时、下载 3 分钟看门狗;SW 预缓存每文件 45s 超时(含 body)
+- [x] M8.3 主题底纹各不相同(`themes.ts` `patternOf`):糖果=波点、海洋=波浪线、森林=叶子、晚霞=斜纹、樱花=小花、星夜=四角星;
+      每个主题另有上下渐变(`tint`),糖果加彩虹、樱花加花枝场景
+- [x] M8.4 图标精修(`src/lib/doodles2.tsx` 的 `REFINED`,优先级最高):run/swim/yoga/skip 改为小人(肤色头+主色上衣),
+      ball 改沙滩球,tennis/sun(带笑脸)/snow/dog/bird/tent/car/broom/guitar 重画
+- 预览图标的办法:esbuild 打包 ActivityIcon + `react-dom/server` 渲染成 SVG,再用 sharp 转 PNG 看(见 AGENTS)
+
 ## 🔲 下一步候选
+- [ ] 继续精修其余图标(cat/fish/pot/key/scale/flower 等)、新增 walk/dance/meditate
 - [ ] 真机(国内网络)验证:部署到 CF 后用自定义域名(workers.dev 在部分地区不稳)
 - [ ] 日卡片/周月视图细节打磨、提醒文案
 - [ ] 更多主题 / 自定义主题色
