@@ -51,8 +51,10 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 所有路径用根绝对路径(`/favicon.png`),不要用 `./`。
 
 ## 约定
-- 不要往仓库提交任何 token。GitHub 推送使用用户当次提供的 PAT,通过
-  `git push https://x-access-token:$GH_TOKEN@github.com/hyarto/colday.git main` 一次性使用,不写入 remote/文件。
+- 不要往仓库提交任何 token。GitHub 推送使用用户当次提供的 PAT,一次性使用,不写入 remote/文件。
+  `x-access-token:` URL 形式会被拒(Invalid username or token),**可用写法**:
+  `B=$(printf 'hyarto:%s' "$GH_TOKEN" | base64 -w0); git -c credential.helper= -c http.extraheader="Authorization: Basic $B" push https://github.com/hyarto/colday.git main`
+- 沙箱工作目录 /app 已 `git init` 并指向 origin;每个里程碑 commit 后立刻 push。
 - 数据结构带 `updatedAt` + 墓碑 `deleted`,同步按条目 last-write-wins;改结构要保持向后兼容(loadDB 里迁移)。
 - 不要重新引入示例数据功能(已按需求移除)。
 - 修改后跑:`npx next typegen && npx tsc --noEmit && npm run build`。
