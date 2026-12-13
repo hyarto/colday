@@ -5,7 +5,7 @@
  * - Node 模式（next start）：输出到 public/sw.js（已 gitignore，next start 启动时读取）
  * - 静态导出（STATIC_EXPORT / Workers Builds / Pages）：输出到 out/sw.js
  *
- * 版本号只由「文件清单 + 非哈希文件内容」决定：内容不变 → SW 字节不变 → 不会触发无意义的更新。
+ * 版本号 = 文件清单 + 非哈希文件内容 + 首页 HTML 的哈希。Next 每次构建的 buildId 不同，所以每次重新部署都会被视为一个新版本（这是有意的）。
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -25,7 +25,7 @@ const walk = (dir) => {
   return out;
 };
 const toUrl = (base, p) => "/" + relative(base, p).split(sep).join("/");
-const skip = (u) => u.endsWith(".map") || u === "/sw.js" || u === "/_headers" || u.endsWith(".txt") || u.includes("/__next");
+const skip = (u) => u.startsWith("/api/") || u.endsWith(".map") || u === "/sw.js" || u === "/_headers" || u.endsWith(".txt") || u.includes("/__next");
 
 let files = []; // { url, abs, hashed }
 let shellHtml;

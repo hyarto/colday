@@ -34,7 +34,7 @@
 - [x] 设置页:🚀 中转 选项 + 🎯 诊断按钮;SW 不再缓存 `/api/*`
 - [x] 实测(真实 token + bucket `kelinslovk/colday`):Node 与 wrangler dev 两条路径 读/写(xet)/读回 全通过,测试数据已清理
 
-## 🚧 M7 — 更新功能 + 离线可用(代码已完成,待浏览器验证)
+## ✅ M7 — 更新功能 + 离线可用
 目标:断网下 PWA 完全可用;更新下载后即使离线也不会回退/丢失已下载的新版本。
 - [x] M7.1 构建后生成预缓存清单(`scripts/gen-sw.mjs`,postbuild;Node=`public/sw.js`,静态导出=`out/sw.js`),版本号=内容哈希
 - [x] M7.2 新 SW:按版本分缓存、安装时原子预缓存(失败则旧版本继续用)、复用旧缓存里的哈希文件(增量)、
@@ -42,8 +42,9 @@
 - [x] M7.3 前端 `pwa.ts`:检测 waiting/installing/更新就绪状态、检查更新(定时+回前台+手动)、应用更新、`storage.persist()`
 - [x] M7.4 UI:顶栏「新版本」小图标/提示、设置页「更新」卡片(版本号、检查、立即更新)、离线状态指示
 - [x] M7.5 离线时同步不报错(排队,恢复网络自动同步)
-- [ ] M7.6 验证:next build + 浏览器离线模拟(新版本下载后断网重启仍是新版本)
-- [ ] M7.7 更新 AGENTS.md / TODO.md,push
+- [x] M7.6 验证(Playwright+Chromium,`next start`):v1 安装→部署 v2→后台下载为 waiting(两套缓存并存)→断网重载仍可用且保留 waiting→
+      重启浏览器后 v2 自动接管且离线可用(旧缓存才被清理)→页面开着断网点「更新」→刷新后为新版本,localStorage 数据保留
+- [x] M7.7 更新 AGENTS.md / TODO.md,push
 
 ## 🔲 下一步候选
 - [ ] 真机(国内网络)验证:部署到 CF 后用自定义域名(workers.dev 在部分地区不稳)

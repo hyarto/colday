@@ -27,6 +27,16 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 验证脚本思路:`next start` 后用 `node --experimental-strip-types` 跑 `syncOnce`(见 TODO M6),测完务必删掉写进用户 bucket 的测试数据。
 - 用户的 HF 账号/桶:owner 来自 token(whoami),默认桶 `owner/colday`,文件 `colday.json`。
 
+## PWA 更新 / 离线(M7,重要)
+- `public/sw.js` **不再手写、不入库**:`scripts/sw.src.js` 是模板,`postbuild`(`scripts/gen-sw.mjs`)注入预缓存清单和构建哈希,
+  Node 模式输出 `public/sw.js`,静态导出输出 `out/sw.js`。改 SW 逻辑只改模板。Wrangler 的 build 命令必须走 `npm run build`(否则不跑 postbuild)。
+- 每个构建一个缓存 `colday-<BUILD>`;安装时原子预缓存(失败则旧版本继续用,已下载文件保留,哈希文件从旧缓存复用);
+  **绝不自动 skipWaiting**,用户点更新(`applyUpdate()`)才切换;激活后才删旧缓存;导航永远返回本版本缓存的 `/` 壳。
+- 前端状态在 `src/lib/pwa.ts`(`useUpdate()`: phase/current/next/offlineReady/persisted/online),UI:`App.tsx` 的 `UpdateBtn` + 设置页「更新」面板。
+- `/api/*` 与跨域请求 SW 不拦截;离线时同步静默等待,`online` 事件后自动同步。
+- 测试经验:沙箱里 Chromium 缺系统库,可 `apt-get download` + `dpkg-deb -x` 到 /tmp/libs 后设 `LD_LIBRARY_PATH`;
+  不要用 `pkill -f "next start"`(会杀掉自己的 shell),用 `ps -eo pid,args | awk '$2=="next-server"'`。
+
 ## 部署
 - 沙箱/Node:`npm run build && npm start`,`/api/health` 返回 ok。
 - **Cloudflare Worker**:`wrangler.jsonc` 使用静态资源 `./out`;其 `build.command` 为 `STATIC_EXPORT=1 npx next build`
