@@ -97,7 +97,7 @@
 - [x] M16.3 验证(typegen/tsc/build/build_and_start)+ 更新 AGENTS.md(页面说明里「日详情无 + 入口」已过时)+ push
 - 注意:主页 TodayCard 的快捷区不变,「新建活动」仍只在设置里;这里的 + 只是"给这一天选已有活动打卡"。
 
-## 🔲 M17 — 活动颜色:调色板 + 自动分配没用过的颜色 + 点击重新随机
+## ✅ M17 — 活动颜色:调色板 + 自动分配没用过的颜色 + 点击重新随机
 > 用户需求:项目(活动)的主题色允许自定义(调色板),自定义区默认折叠,点颜色的彩色圆点后展开;新建活动自动分配「从没用过」的颜色,可再点一下重新随机;最好向前兼容。每个子步骤做完立即 commit + push。
 - [x] M17.1 排期 + 设计(本节)
   - 设计:颜色仍存 `Activity.color`(字符串,**数据结构不变**,旧数据/旧同步文件零迁移)。新增 `src/lib/palette.ts`(纯函数,无 React 依赖):
@@ -108,7 +108,12 @@
   - 新建活动:初始色 = 没用过的随机色;连续点 🎲 不会重复刚试过的颜色。宠物/休闲模板自带颜色:仅当用户还没手动选色、且模板色没被占用时才覆盖。
 - [x] M17.2 `palette.ts` + Prefs.customColors(向前/向后兼容读取) + 脚本级自测
 - [x] M17.3 编辑器 UI:折叠颜色行、调色板、自动分配、重新随机
-- [ ] M17.4 验证(typegen/tsc/build/build_and_start)+ 更新 AGENTS.md / feat/README + push
+- [x] M17.4 验证(typegen/tsc/build/build_and_start 全过)+ 更新 AGENTS.md / feat/README + push
+- 验证:`node --experimental-strip-types scripts/test-palette.mjs`(纯函数 40+ 断言);ColorPicker 用 jsdom+esbuild 做过交互测试(默认折叠/展开/🎲 不重复且避开已用色/滑条/十六进制/点色格,全部通过)。
+- 兼容性:`Activity.color` 仍是字符串、`DB.v` 仍为 1、同步文件格式不变;`Prefs.customColors` 可选(旧 prefs 读取时补 `[]`);
+  读取与合并时 `fixActivityColors` 把非 `#rrggbb` 的颜色规范化(正常数据返回同一引用,不触发保存)。旧版客户端读到新色只是普通 #rrggbb,无影响。
+- 交互说明:折叠行 = 色点(点它展开/收起)+ 🎲「换一个」(重新随机没用过的色)。新建活动一打开就已自动分配好没用过的颜色。
+- 后续想法(未排期):在设置页活动列表里直接改色;颜色色盲友好模式。
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查

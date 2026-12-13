@@ -4,7 +4,7 @@
 
 ## 项目是什么
 PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多视觉引导。移动竖屏 + 横版/宽屏两种布局。
-- 活动类型可自定义(图标:涂鸦 doodle / emoji / 上传 PNG 半透明图)
+- 活动类型可自定义(图标:涂鸦 doodle / emoji / 上传 PNG 半透明图;颜色:24 色预设 + 自定义调色板,新建自动分配没用过的色,见「活动颜色(M17)」)
 - 活动有日程:每天/每周几/每月几号/每隔 N 天/自由;**每天只有"做了/没做"两种状态**(不再多次计数)
 - 记账绑定**每日卡片**,与活动无关
 - 页面:**主页**(原「记录」页:今日卡片打卡+记账、提醒、整体追踪、活动日历) / 趋势 / 设置。已移除「今日」页与日期条;**新建活动只能在设置里**(主页无 + 入口,无活动时只显示去设置的齿轮);**日详情(点日历某一天)只显示当天做了什么**(已做活动列表+备注,每条带 ✕ 可取消),没有快捷卡片,列表末尾有虚线「+」,点 + 才弹出「选择活动」弹层(`DayDetail.tsx` 里的 `ActivityPicker`,z=60)再打卡——这个 + 只是给这一天选已有活动,不是新建活动(M16)
@@ -63,6 +63,16 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   (本文件不 import 其它图标库)。`DOODLE_KEYS` 已去重(同一图标可出现在多个分组)。
 - 新建活动编辑器顶部「🎡 休闲 / 🐾 宠物」分段切换模板 chips:休闲模板在 `src/lib/leisurePresets.ts`(类型复用 `petPresets.Preset`)。emoji 分组 travel/shop/leisure 在 `consts.ts`。
 - 预览:`node scripts/preview-icons.mjs group:travel .preview/x.png`(或逗号分隔 key 列表),输出必须在项目目录内才能被 read_file 读取;`.preview/`、`.pv/` 已 gitignore。
+
+## 活动颜色(M17,已完成)
+- 颜色仍存 `Activity.color`(字符串)。**必须是小写 `#rrggbb`**:全站有大量 `color + "30"` 这类拼透明度后缀的写法。`src/lib/palette.ts` 的 `normHex` 规范化;
+  `fixActivityColors` 在 `loadDB` 与 `mergeDB` 里兜底(正常数据返回同一引用)。不要在别处再造颜色格式。
+- `palette.ts` 是纯函数(无 React/DOM,可 `node --experimental-strip-types scripts/test-palette.mjs` 自测):`PALETTE`(原 10 色 `BASE_COLORS` 顺序不能动 + 14 个新色)、
+  `usedColors`(未删除活动,含归档)、`pickUnusedColor(used, avoid)`(先挑 PALETTE 里没用过且没试过的,用完后生成与已用色距离最大的新色)、`hexToHsl/hslToHex`、`addCustomColor/sanitizeCustomColors`。
+- `components/ColorPicker.tsx`:默认折叠(色点 + 色值 + 🎲 换一个),点色点展开调色板(预设 / ⭐我的颜色 / 色相饱和度明度滑条 / 十六进制 / 系统取色器)。
+  编辑器 `ActivityEditor`:新建时初始色 = `pickUnusedColor(used)`;用户手动选过色(`colorTouched`)后,宠物/休闲模板不再覆盖颜色;保存时非预设色自动收藏到 `prefs.customColors`(≤12,可选字段)。
+- 旧的 `consts.COLORS` 保留为 `BASE_COLORS` 的别名(已无引用,可删)。
+- 组件交互测试法:esbuild 把入口打成 esm 到 `/app/.pv`(用完删),`jsdom` 装在 /tmp/jt(**不要装进项目依赖**),入口末尾 `process.exit(0)` 否则进程不退出。
 
 ## 部署
 - 沙箱/Node:`npm run build && npm start`,`/api/health` 返回 ok。
