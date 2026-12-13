@@ -42,7 +42,7 @@ export function buildIndex(db: DB): Index {
     const ds = datesByAct.get(l.activityId) ?? [];
     ds.push(l.date);
     datesByAct.set(l.activityId, ds);
-    cnt.set(`${l.activityId}|${l.date}`, l.count);
+    cnt.set(`${l.activityId}|${l.date}`, 1);
   }
   for (const ds of datesByAct.values()) ds.sort(cmp);
   const expByDate = new Map<string, Expense[]>();
@@ -341,7 +341,7 @@ export function weekdayTotals(idx: Index, today: string, weeks = 12) {
   const out = Array(7).fill(0) as number[];
   for (const [d, ls] of idx.logsByDate) {
     if (d < from || d > today) continue;
-    out[wd(d)] += ls.reduce((s, l) => s + l.count, 0);
+    out[wd(d)] += ls.length;
   }
   return out;
 }

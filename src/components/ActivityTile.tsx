@@ -16,7 +16,7 @@ export function ActivityTile({
   compact?: boolean;
   showDue?: boolean;
 }) {
-  const { idx, tap, dec } = useStore();
+  const { idx, tap } = useStore();
   const n = countOn(idx, act.id, date);
   const done = n > 0;
   const due = showDue && !done && isDue(idx, act, date);
@@ -65,23 +65,13 @@ export function ActivityTile({
         <span
           className="animate-pop pointer-events-none absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-white px-1 text-[11px] font-black"
         >
-          {act.multi ? `×${n}` : <Icon n="check" size={14} sw={3.4} />}
+          <Icon n="check" size={14} sw={3.4} />
         </span>
       )}
       {due && (
         <span className="animate-floaty pointer-events-none absolute -top-2 -left-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink bg-sun">
           <Icon n="flag" size={13} sw={2.8} />
         </span>
-      )}
-      {done && act.multi && (
-        <button
-          type="button"
-          aria-label="减一"
-          onClick={() => dec(act.id, date)}
-          className="doodle-sm press absolute -right-2 -bottom-2 flex h-6 w-6 items-center justify-center rounded-full bg-white"
-        >
-          <Icon n="minus" size={13} sw={3.2} />
-        </button>
       )}
     </div>
   );

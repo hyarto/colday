@@ -121,7 +121,6 @@ export default function Settings() {
                   <span className="flex items-center gap-1 text-xs font-bold text-ink-soft">
                     <Icon n="calendar" size={12} />
                     {scheduleShort(a)}
-                    {a.multi && <span className="rounded-full border border-ink/40 px-1 text-[10px]">×N</span>}
                   </span>
                 </span>
               </button>
@@ -332,9 +331,6 @@ export default function Settings() {
             <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void importJSON(e.target.files?.[0]); e.target.value = ""; }} />
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Btn color="#d8f6ea" onClick={() => { s.loadDemo(); toast("示例已载入", "🎈"); }}>
-              🎈
-            </Btn>
             {installable ? (
               <Btn color="#ffd23f" onClick={() => void promptInstall()}>
                 <Icon n="download" size={20} /> App

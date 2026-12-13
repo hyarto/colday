@@ -102,13 +102,6 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
                   <div className="truncate text-sm font-black">{a.name}</div>
                   <NoteInput value={l.note ?? ""} placeholder="✏️" onSave={(v) => s.setLog(a.id, date, { note: v })} />
                 </div>
-                {a.multi && (
-                  <div className="flex items-center gap-1">
-                    <RoundBtn icon="minus" size={30} onClick={() => s.dec(a.id, date)} />
-                    <span className="w-6 text-center font-black tabular-nums">{l.count}</span>
-                    <RoundBtn icon="plus" size={30} onClick={() => s.tap(a.id, date)} />
-                  </div>
-                )}
               </div>
             );
           })}

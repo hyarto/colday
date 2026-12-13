@@ -11,7 +11,7 @@ import {
 import type { Activity, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/types";
 import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
-import { demoDB, emptyDB, starterActivities } from "./seed";
+import { emptyDB } from "./seed";
 import { errText, mergeDB, syncOnce } from "./sync";
 
 const DB_KEY = "colday:db:v1";
@@ -86,9 +86,8 @@ export interface Store {
   setPrefs: (p: Partial<Prefs>) => void;
   setSyncCfg: (p: Partial<SyncConfig>) => void;
   tap: (actId: string, date: string) => void;
-  dec: (actId: string, date: string) => void;
   setLog: (actId: string, date: string, patch: Partial<Pick<Log, "count" | "note">>) => void;
-  saveActivity: (a: Partial<Activity> & Pick<Activity, "name" | "color" | "icon" | "schedule" | "multi">) => string;
+  saveActivity: (a: Partial<Activity> & Pick<Activity, "name" | "color" | "icon" | "schedule">) => string;
   setArchived: (id: string, archived: boolean) => void;
   deleteActivity: (id: string) => void;
   moveActivity: (id: string, dir: -1 | 1) => void;
@@ -98,8 +97,6 @@ export interface Store {
   setDay: (date: string, patch: Partial<Pick<DayMeta, "mood" | "note">>) => void;
   replaceDB: (db: DB) => void;
   wipe: () => void;
-  loadDemo: () => void;
-  loadStarter: () => void;
   sync: { status: SyncStatus; error?: string; run: () => Promise<void> };
   toast: (text: string, emoji?: string) => void;
   toasts: Toast[];
@@ -196,28 +193,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (prev && !prev.deleted) d.logs[id] = { ...prev, count: 0, note: undefined, deleted: true, updatedAt: now };
       return;
     }
-    d.logs[id] = { id, date, activityId: actId, count: Math.max(count, 0), note, updatedAt: now };
+    d.logs[id] = { id, date, activityId: actId, count: count > 0 ? 1 : 0, note, updatedAt: now };
   };
 
+  /** 每天只有“做了 / 没做”：点击切换 */
   const tap = useCallback(
     (actId: string, date: string) =>
       mutate((d, now) => {
         const a = d.activities[actId];
         if (!a) return;
         const cur = d.logs[`${date}|${actId}`];
-        const c = cur && !cur.deleted ? cur.count : 0;
-        if (a.multi || c === 0) writeLog(d, now, actId, date, c + 1, cur && !cur.deleted ? cur.note : undefined);
-        else writeLog(d, now, actId, date, 0);
-      }),
-    [mutate]
-  );
-
-  const dec = useCallback(
-    (actId: string, date: string) =>
-      mutate((d, now) => {
-        const cur = d.logs[`${date}|${actId}`];
-        if (!cur || cur.deleted) return;
-        writeLog(d, now, actId, date, cur.count - 1, cur.count - 1 > 0 ? cur.note : undefined);
+        const done = !!cur && !cur.deleted && cur.count > 0;
+        if (done) writeLog(d, now, actId, date, 0);
+        else writeLog(d, now, actId, date, 1, cur && !cur.deleted ? cur.note : undefined);
       }),
     [mutate]
   );
@@ -227,7 +215,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       mutate((d, now) => {
         const cur = d.logs[`${date}|${actId}`];
         const base = cur && !cur.deleted ? cur : undefined;
-        const count = patch.count ?? base?.count ?? 1;
+        const count = patch.count !== undefined ? Math.min(patch.count, 1) : base?.count ?? 1;
         const note = "note" in patch ? patch.note || undefined : base?.note;
         writeLog(d, now, actId, date, count, note);
       }),
@@ -358,18 +346,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, [mutate]);
 
-  const loadDemo = useCallback(() => {
-    replaceDB(demoDB(todayStr()));
-    setPrefsState((s) => ({ ...s, welcomed: true }));
-  }, [replaceDB]);
-
-  const loadStarter = useCallback(() => {
-    const db0 = emptyDB();
-    for (const a of starterActivities(todayStr())) db0.activities[a.id] = a;
-    replaceDB(db0);
-    setPrefsState((s) => ({ ...s, welcomed: true }));
-  }, [replaceDB]);
-
   /* ───── 同步 ───── */
   const busy = useRef(false);
   const again = useRef(false);
@@ -447,7 +423,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setPrefs,
     setSyncCfg,
     tap,
-    dec,
     setLog,
     saveActivity,
     setArchived,
@@ -459,8 +434,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setDay,
     replaceDB,
     wipe,
-    loadDemo,
-    loadStarter,
     sync: { status: syncOn ? syncSt.status : "off", error: syncSt.error, run: runSync },
     toast,
     toasts,

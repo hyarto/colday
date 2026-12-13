@@ -73,15 +73,17 @@ function Welcome() {
           <Logo />
         </div>
         <div className="space-y-3">
-          <button type="button" onClick={s.loadDemo} className="doodle press flex w-full items-center gap-3 bg-sun p-3">
-            <span className="text-3xl">🎈</span>
-            <span className="flex-1 text-left text-lg font-black">示例数据</span>
-            <Icon n="right" size={22} />
-          </button>
-          <button type="button" onClick={s.loadStarter} className="doodle press flex w-full items-center gap-3 bg-mint p-3">
+          <button
+            type="button"
+            onClick={() => {
+              skip();
+              ui.openEditor("new");
+            }}
+            className="doodle press flex w-full items-center gap-3 bg-sun p-3"
+          >
             <span className="text-3xl">🌱</span>
-            <span className="flex-1 text-left text-lg font-black">空白开始</span>
-            <Icon n="right" size={22} />
+            <span className="flex-1 text-left text-lg font-black">新建活动</span>
+            <Icon n="plus" size={22} />
           </button>
           <button
             type="button"

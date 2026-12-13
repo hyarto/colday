@@ -6,7 +6,7 @@ import { WEEK_CN } from "@/lib/date";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
-import { Btn, RoundBtn, Seg, Sheet, Toggle } from "./ui";
+import { Btn, RoundBtn, Seg, Sheet } from "./ui";
 
 type IconTab = "doodle" | "emoji" | "img";
 
@@ -34,7 +34,6 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
   const [days, setDays] = useState<number[]>(es?.kind === "weekly" ? es.days : [0, 2, 4]);
   const [dates, setDates] = useState<number[]>(es?.kind === "monthly" ? es.dates : [1]);
   const [every, setEvery] = useState(es?.kind === "interval" ? es.every : 3);
-  const [multi, setMulti] = useState(editing?.multi ?? false);
   const [confirmDel, setConfirmDel] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -78,7 +77,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
   };
 
   const save = () => {
-    saveActivity({ id: editing?.id, name: name.trim() || "新活动", color, icon, schedule: buildSchedule(), multi });
+    saveActivity({ id: editing?.id, name: name.trim() || "新活动", color, icon, schedule: buildSchedule() });
     toast("已保存", "🎉");
     onClose();
   };
@@ -283,13 +282,6 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
             <span className="text-sm font-black">天</span>
           </div>
         )}
-        <div className="flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-3">
-          <span className="flex items-center gap-2 text-sm font-black">
-            <span className="rounded-full border-2 border-ink bg-white px-1.5 text-xs">×N</span>
-            一天多次
-          </span>
-          <Toggle on={multi} onChange={setMulti} />
-        </div>
       </div>
 
       {/* 操作 */}

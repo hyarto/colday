@@ -21,7 +21,8 @@ export interface Activity extends Stamped {
   color: string;
   icon: IconSpec;
   schedule: Schedule;
-  multi: boolean; // 一天可多次
+  /** @deprecated 已移除“一天多次”，仅为兼容旧数据/旧同步文件保留 */
+  multi?: boolean;
   order: number;
   archived?: boolean;
   createdAt: string; // YYYY-MM-DD
@@ -31,6 +32,7 @@ export interface Log extends Stamped {
   id: string; // `${date}|${activityId}`
   date: string;
   activityId: string;
+  /** 恒为 1(做了)；0 + note 表示仅有备注 */
   count: number;
   note?: string;
 }
