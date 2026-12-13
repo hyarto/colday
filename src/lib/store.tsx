@@ -21,6 +21,8 @@ const defaultPrefs = (): Prefs => ({
   layout: "auto",
   currency: "¥",
   welcomed: false,
+  theme: "candy",
+  bgAnim: true,
   sync: {
     enabled: false,
     token: "",

@@ -64,7 +64,7 @@ body {
   font-family: var(--font-sans);
   color: var(--color-ink);
   background-color: var(--color-paper);
-  background-image: radial-gradient(#ecd9a6 1.3px, transparent 1.3px);
+  background-image: radial-gradient(var(--dot, #ecd9a6) 1.3px, transparent 1.3px);
   background-size: 22px 22px;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
@@ -86,7 +86,7 @@ button {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #e0c98a transparent;
+  scrollbar-color: var(--scroll, #e0c98a) transparent;
 }
 
 .no-scrollbar {
@@ -149,4 +149,61 @@ button {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ───── 动态背景 ───── */
+.bd-p {
+  position: absolute;
+  opacity: 0.5;
+  will-change: transform, opacity;
+}
+.bd-float { animation: bdFloat ease-in-out infinite; }
+.bd-rise { animation: bdRise linear infinite; top: 0 !important; }
+.bd-fall { animation: bdFall linear infinite; top: 0 !important; }
+.bd-drift { animation: bdDrift linear infinite; left: 0 !important; }
+.bd-twinkle { animation: bdTwinkle ease-in-out infinite; }
+.bd-blob { animation: bdBlob ease-in-out infinite alternate; }
+.bd-wave { animation: bdWave linear infinite; left: 0; }
+.bd-sun { animation: bdSun 9s ease-in-out infinite; }
+.bd-moon { animation: bdMoon 7s ease-in-out infinite; }
+
+@keyframes bdFloat {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+  50% { transform: translate(var(--sway), -26px) rotate(10deg); }
+}
+@keyframes bdRise {
+  0% { transform: translate(0, 105vh) scale(0.8); opacity: 0; }
+  10% { opacity: 0.6; }
+  50% { transform: translate(var(--sway), 50vh) scale(1); }
+  100% { transform: translate(0, -12vh) scale(1.1); opacity: 0; }
+}
+@keyframes bdFall {
+  0% { transform: translate(0, -10vh) rotate(0); opacity: 0; }
+  10% { opacity: 0.65; }
+  50% { transform: translate(var(--sway), 50vh) rotate(180deg); }
+  100% { transform: translate(calc(var(--sway) * -0.5), 108vh) rotate(360deg); opacity: 0; }
+}
+@keyframes bdDrift {
+  0% { transform: translateX(-20vw); }
+  100% { transform: translateX(120vw); }
+}
+@keyframes bdTwinkle {
+  0%, 100% { transform: scale(0.6) rotate(0); opacity: 0.15; }
+  50% { transform: scale(1.15) rotate(20deg); opacity: 0.85; }
+}
+@keyframes bdBlob {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(8vw, 6vh) scale(1.18); }
+}
+@keyframes bdWave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes bdSun {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -16px); }
+}
+@keyframes bdMoon {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-10px) rotate(6deg); }
 }

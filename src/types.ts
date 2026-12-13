@@ -78,6 +78,8 @@ export interface Prefs {
   layout: "auto" | "mobile" | "wide";
   currency: string;
   welcomed: boolean;
+  theme: string;
+  bgAnim: boolean;
   sync: SyncConfig;
 }
 

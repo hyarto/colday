@@ -2,6 +2,8 @@ import { StoreProvider, useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { UIProvider } from "@/components/Overlays";
 import { Icon, type IconName } from "@/components/Icon";
+import { Backdrop } from "@/components/Backdrop";
+import { THEMES, themeOf } from "@/lib/themes";
 import type { Tab } from "@/types";
 import { cn } from "@/utils/cn";
 import Home from "@/views/Home";
@@ -19,8 +21,13 @@ const TABS: { id: Tab; icon: IconName; color: string; label: string }[] = [
 const LOGO = ["#ff7a70", "#ffd23f", "#4ed8a8", "#55b8ff", "#a78bfa", "#ff8fc7"];
 
 function Logo({ compact }: { compact?: boolean }) {
+  const { prefs, setPrefs } = useStore();
+  const next = () => {
+    const i = THEMES.findIndex((t) => t.id === themeOf(prefs.theme).id);
+    setPrefs({ theme: THEMES[(i + 1) % THEMES.length].id });
+  };
   return (
-    <div className="flex items-center gap-2">
+    <div role="button" aria-label="换主题" onClick={next} className="press flex cursor-pointer items-center gap-2">
       <img src="/favicon.png" alt="" width={32} height={32} className="rounded-lg" draggable={false} />
       {!compact && (
         <span className="text-[22px] leading-none font-black tracking-tight">
@@ -115,8 +122,10 @@ function Shell() {
   const showWelcome = !prefs.welcomed && idx.all.length === 0;
 
   return (
+    <>
+    <Backdrop />
     <div
-      className={cn("fixed inset-0 flex", wide ? "flex-row" : "flex-col")}
+      className={cn("fixed inset-0 z-[1] flex", wide ? "flex-row" : "flex-col")}
       style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: wide ? "env(safe-area-inset-left)" : 0 }}
     >
       {/* 顶栏 / 侧栏 */}
@@ -200,6 +209,7 @@ function Shell() {
 
       {showWelcome && <Welcome />}
     </div>
+    </>
   );
 }
 

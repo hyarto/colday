@@ -9,6 +9,7 @@ import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
 import { Btn, RoundBtn, Seg, Toggle } from "@/components/ui";
+import { THEMES, themeOf } from "@/lib/themes";
 
 function Panel({ icon, color, title, right, children, id }: { icon: IconName; color: string; title: string; right?: ReactNode; children: ReactNode; id?: string }) {
   return (
@@ -289,6 +290,46 @@ export default function Settings() {
           </div>
         </Panel>
       </div>
+
+      {/* 主题 */}
+      <Panel icon="sparkle" title="🎨" color="#ffc2de">
+        <div className="grid grid-cols-3 gap-2">
+          {THEMES.map((t) => {
+            const on = themeOf(prefs.theme).id === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-label={t.name}
+                aria-pressed={on}
+                onClick={() => s.setPrefs({ theme: t.id })}
+                className={cn("press relative flex flex-col items-center gap-1 rounded-2xl border-2 p-2", on ? "border-ink shadow-hard-sm" : "border-ink/20")}
+                style={{ background: t.paper }}
+              >
+                <span className="flex h-8 w-full overflow-hidden rounded-lg border-2 border-ink">
+                  <span className="flex-1" style={{ background: t.bar }} />
+                  {t.blobs.map((c) => (
+                    <span key={c} className="flex-1" style={{ background: c }} />
+                  ))}
+                </span>
+                <span className="text-xl leading-none">{t.emoji}</span>
+                <span className="text-xs font-black">{t.name}</span>
+                {on && (
+                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-white">
+                    <Icon n="check" size={11} sw={3.4} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-3">
+          <span className="flex items-center gap-2 text-sm font-black">
+            <span className="text-xl">🎞️</span>
+          </span>
+          <Toggle on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
+        </div>
+      </Panel>
 
       {/* 视图与数据 */}
       <Panel icon="gear" title="偏好与数据" color="#ffe28a">
