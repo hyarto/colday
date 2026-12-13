@@ -5,12 +5,14 @@ import { COLORS, DOODLE_KEYS, EMOJI_GROUPS } from "@/lib/consts";
 import { DOODLE_GROUPS } from "@/lib/doodles";
 import { WEEK_CN } from "@/lib/date";
 import { PET_PRESETS, type Preset } from "@/lib/petPresets";
+import { LEISURE_PRESETS } from "@/lib/leisurePresets";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
 import { Btn, RoundBtn, Seg, Sheet } from "./ui";
 
 type IconTab = "doodle" | "emoji" | "img";
+type PresetTab = "leisure" | "pet";
 
 /** 按「用户感知的字符」(字形簇)切分,组合表情(👨‍👩‍👧、🏳️‍🌈)不会被截成半个 */
 function graphemes(v: string): string[] {
@@ -53,6 +55,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
   const editing = id !== "new" ? db.activities[id] : undefined;
   const n = idx.all.length;
 
+  const [pt, setPt] = useState<PresetTab>("leisure");
   const [name, setName] = useState(editing?.name ?? "");
   const [color, setColor] = useState(editing?.color ?? COLORS[n % COLORS.length]);
   const [icon, setIcon] = useState<IconSpec>(editing?.icon ?? { t: "doodle", v: DOODLE_KEYS[(n * 3) % DOODLE_KEYS.length] });
@@ -162,22 +165,33 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
         <RoundBtn icon="x" color="#ffd9d4" onClick={onClose} label="关闭" />
       </div>
 
-      {/* 宠物模板(仅新建) */}
+      {/* 快捷模板(仅新建):休闲 / 宠物 */}
       {!editing && (
-        <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
-          {PET_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => applyPreset(p)}
-              className="doodle-sm press flex shrink-0 items-center gap-1.5 bg-white py-1 pr-2.5 pl-1.5"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: p.color + "30" }}>
-                <ActivityIcon icon={p.icon} color={p.color} size={26} />
-              </span>
-              <span className="text-[13px] font-extrabold whitespace-nowrap">{p.name}</span>
-            </button>
-          ))}
+        <div className="mb-3">
+          <Seg<PresetTab>
+            className="mb-2"
+            value={pt}
+            onChange={setPt}
+            options={[
+              { v: "leisure", label: "🎡 休闲" },
+              { v: "pet", label: "🐾 宠物" },
+            ]}
+          />
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {(pt === "leisure" ? LEISURE_PRESETS : PET_PRESETS).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyPreset(p)}
+                className="doodle-sm press flex shrink-0 items-center gap-1.5 bg-white py-1 pr-2.5 pl-1.5"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: p.color + "30" }}>
+                  <ActivityIcon icon={p.icon} color={p.color} size={26} />
+                </span>
+                <span className="text-[13px] font-extrabold whitespace-nowrap">{p.name}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
