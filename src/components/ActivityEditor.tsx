@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import type { IconSpec, Schedule } from "@/types";
 import { useStore } from "@/lib/store";
-import { COLORS, DOODLE_KEYS, EMOJIS } from "@/lib/consts";
+import { COLORS, DOODLE_KEYS, EMOJI_GROUPS } from "@/lib/consts";
+import { DOODLE_GROUPS } from "@/lib/doodles";
 import { WEEK_CN } from "@/lib/date";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
@@ -20,6 +21,26 @@ function Stepper({ value, onChange, min = 1, max = 60 }: { value: number; onChan
   );
 }
 
+function GroupChips({ items, value, onChange }: { items: { id: string; label: string }[]; value: number; onChange: (i: number) => void }) {
+  return (
+    <div className="no-scrollbar mb-2 flex gap-1.5 overflow-x-auto pb-1">
+      {items.map((g, i) => (
+        <button
+          key={g.id}
+          type="button"
+          onClick={() => onChange(i)}
+          className={cn(
+            "press h-9 min-w-11 shrink-0 rounded-full border-2 px-2 text-lg",
+            i === value ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white"
+          )}
+        >
+          {g.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: () => void }) {
   const { db, idx, today, saveActivity, deleteActivity, setArchived, toast } = useStore();
   const editing = id !== "new" ? db.activities[id] : undefined;
@@ -34,6 +55,14 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
   const [days, setDays] = useState<number[]>(es?.kind === "weekly" ? es.days : [0, 2, 4]);
   const [dates, setDates] = useState<number[]>(es?.kind === "monthly" ? es.dates : [1]);
   const [every, setEvery] = useState(es?.kind === "interval" ? es.every : 3);
+  const [dg, setDg] = useState(() => {
+    const i = icon.t === "doodle" ? DOODLE_GROUPS.findIndex((g) => g.keys.includes(icon.v)) : 0;
+    return Math.max(0, i);
+  });
+  const [eg, setEg] = useState(() => {
+    const i = icon.t === "emoji" ? EMOJI_GROUPS.findIndex((g) => g.list.includes(icon.v)) : 0;
+    return Math.max(0, i);
+  });
   const [confirmDel, setConfirmDel] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -117,8 +146,10 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
         ]}
       />
       {tab === "doodle" && (
-        <div className="mb-4 grid grid-cols-6 gap-2">
-          {DOODLE_KEYS.map((k) => {
+        <div className="mb-4">
+          <GroupChips items={DOODLE_GROUPS} value={dg} onChange={setDg} />
+        <div className="grid grid-cols-6 gap-2">
+          {DOODLE_GROUPS[dg].keys.map((k) => {
             const on = icon.t === "doodle" && icon.v === k;
             return (
               <button
@@ -135,11 +166,13 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
             );
           })}
         </div>
+        </div>
       )}
       {tab === "emoji" && (
         <div className="mb-4">
+          <GroupChips items={EMOJI_GROUPS} value={eg} onChange={setEg} />
           <div className="grid grid-cols-8 gap-1.5">
-            {EMOJIS.map((e) => {
+            {EMOJI_GROUPS[eg].list.map((e) => {
               const on = icon.t === "emoji" && icon.v === e;
               return (
                 <button
