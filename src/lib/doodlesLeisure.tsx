@@ -233,7 +233,161 @@ const SHOP: Record<string, Draw> = {
   ),
 };
 
+/* ───────────── 娱乐 ───────────── */
+const FUN: Record<string, Draw> = {
+  /** 摩天轮（游乐园） */
+  ferris: (c) => (
+    <>
+      <path d="M24 19 14 44M24 19l10 25M9 44h30" />
+      <circle cx="24" cy="19" r="14" fill={W} />
+      <path d="M24 5v28M10 19h28M14.1 9.1l19.8 19.8M33.9 9.1 14.1 28.9" strokeWidth="2" />
+      {[[24, 5], [38, 19], [24, 33], [10, 19], [33.9, 9.1], [14.1, 9.1], [33.9, 28.9], [14.1, 28.9]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill={c} />
+      ))}
+      <circle cx="24" cy="19" r="2.2" fill={INK} />
+    </>
+  ),
+
+  /** 爆米花（看电影） */
+  popcorn: (c) => (
+    <>
+      <circle cx="14" cy="17" r="5.5" fill="#fff6d6" />
+      <circle cx="23" cy="12" r="6.5" fill="#fff6d6" />
+      <circle cx="33" cy="14" r="6" fill="#fff6d6" />
+      <circle cx="38" cy="21" r="4" fill="#fff6d6" />
+      <path d="M8 21h32l-3.5 23h-25z" fill={c} />
+      <path d="M16 23l1.6 19M24 23v19M32 23l-1.6 19" stroke={W} strokeWidth="4" />
+      <path d="M8 21h32" />
+    </>
+  ),
+
+  /** 保龄球：球瓶 + 球 */
+  bowling: (c) => (
+    <>
+      <g transform="translate(-4 0)">
+        <path d="M20 4h6c1 3 1 6 0 8 3 4 5 9 5 15 0 5-3 8-8 8s-8-3-8-8c0-6 2-11 5-15-1-2-1-5 0-8z" fill={W} />
+        <path d="M18 17h10" stroke="#ff7a70" strokeWidth="3" />
+      </g>
+      <circle cx="34" cy="34" r="10" fill={c} />
+      <circle cx="31" cy="30" r="1.5" fill={INK} stroke="none" />
+      <circle cx="36" cy="29.5" r="1.5" fill={INK} stroke="none" />
+      <circle cx="34" cy="34.5" r="1.5" fill={INK} stroke="none" />
+      <path d="M2 44h44" />
+    </>
+  ),
+
+  /** 台球：8 号球 */
+  billiards: (c) => (
+    <>
+      <circle cx="24" cy="24" r="18" fill={c} />
+      <circle cx="24" cy="22" r="8" fill={W} />
+      <circle cx="24" cy="19" r="2.2" strokeWidth="1.8" />
+      <circle cx="24" cy="25" r="2.8" strokeWidth="1.8" />
+      <path d="M11 13c2-3 5-5 8-6" stroke={W} strokeWidth="2.4" />
+    </>
+  ),
+
+  /** 街机 */
+  arcade: (c) => (
+    <>
+      <path d="M11 44V12l4-8h18l4 8v32z" fill={c} />
+      <rect x="15" y="11" width="18" height="13" rx="2" fill={SKY} />
+      <path d="M19 28h10" />
+      <path d="M19 36v-4" />
+      <circle cx="19" cy="31" r="2.6" fill="#ff7a70" />
+      <circle cx="29" cy="34" r="2.2" fill={SUN} strokeWidth="2" />
+      <path d="M19 40h10M7 44h34" />
+      <path d="M20 16l3 2-3 2M27 18h3" strokeWidth="2" />
+    </>
+  ),
+
+  /** 戏剧面具（演出 / 剧场） */
+  theater: (c) => (
+    <>
+      <path d="M4 7h24v14a12 12 0 0 1-24 0z" fill={c} />
+      <path d="M9 15q2.5-2.5 5 0M18 15q2.5-2.5 5 0M9 22q7 7 14 0" />
+      <g transform="translate(19 19) scale(.8)" strokeWidth="3.2">
+        <path d="M4 7h24v14a12 12 0 0 1-24 0z" fill="#cdb4ff" />
+        <path d="M9 16q2.5 2.5 5 0M18 16q2.5 2.5 5 0M10 28q6-6 12 0" />
+      </g>
+    </>
+  ),
+
+  /** 风筝（郊游放风筝） */
+  kite: (c) => (
+    <>
+      <path d="M26 3 40 17 26 35 12 17z" fill={c} />
+      <path d="M26 3v32M12 17h28" />
+      <path d="M26 35c-5 2 5 4 0 6s5 3 1 6" />
+      <path d="M17 12l3 3" stroke={W} strokeWidth="2" />
+      <path d="M22 41l-4-2 1 4zM30 44l4-1-3-3z" fill={SUN} strokeWidth="1.8" />
+    </>
+  ),
+
+  /** 温泉 / SPA：叠石 + 蒸汽 */
+  spa: (c) => (
+    <>
+      <path d="M17 14c-3-3 3-5 0-9M31 14c-3-3 3-5 0-9" strokeWidth="2.2" />
+      <ellipse cx="24" cy="38" rx="17" ry="6" fill={c} />
+      <ellipse cx="24" cy="29.5" rx="12" ry="5" fill={W} />
+      <ellipse cx="24" cy="22" rx="7" ry="4" fill={c} />
+      <path d="M13 36c3 1.6 7 2 11 2" stroke={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 烧烤 */
+  bbq: (c) => (
+    <>
+      <path d="M17 12c-3-3 3-5 0-9M25 12c-3-3 3-5 0-9M33 12c-3-3 3-5 0-9" strokeWidth="2.2" />
+      <rect x="12" y="15" width="10" height="9" rx="2.5" fill="#c4673d" />
+      <rect x="26" y="15" width="10" height="9" rx="2.5" fill="#c4673d" />
+      <path d="M6 24h36a18 18 0 0 1-36 0z" fill={c} />
+      <path d="M16 41l-3 5M32 41l3 5" />
+      <path d="M12 30c2 4 6 6 10 6" stroke={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 火锅 */
+  hotpot: (c) => (
+    <>
+      <path d="M16 13c-3-3 3-5 0-9M24 13c-3-3 3-5 0-9M32 13c-3-3 3-5 0-9" strokeWidth="2.2" />
+      <path d="M6 22h36v8a14 14 0 0 1-14 14H20A14 14 0 0 1 6 30z" fill={c} />
+      <ellipse cx="24" cy="22" rx="18" ry="4.5" fill="#ff7a70" />
+      <circle cx="17" cy="21.5" r="1.6" fill={W} stroke="none" />
+      <circle cx="26" cy="23" r="1.6" fill={W} stroke="none" />
+      <circle cx="32" cy="21" r="1.6" fill={SUN} stroke="none" />
+      <path d="M6 25H2M42 25h4" />
+      <path d="M12 32c1 4 4 7 8 8" stroke={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 野餐篮 */
+  picnic: (c) => (
+    <>
+      <path d="M13 23c0-13 22-13 22 0" />
+      <path d="M6 23h36l-4 20H10z" fill={c} />
+      <path d="M7.5 30h33M9 37h30M17 23l1 20M24 23v20M31 23l-1 20" stroke={W} strokeWidth="2" />
+      <path d="M6 23h36" />
+      <circle cx="35" cy="17" r="4" fill="#ff7a70" />
+      <path d="M35 13c0-2 1-3 3-3" strokeWidth="2" />
+    </>
+  ),
+
+  /** 钓鱼 */
+  fishing: (c) => (
+    <>
+      <path d="M5 43 29 5" />
+      <path d="M29 5c13 2 13 15 6 26" strokeWidth="2" />
+      <path d="M27 36c3-5 10-5 13 0-3 5-10 5-13 0z" fill={c} />
+      <path d="M40 36l4-3.5v7z" fill={c} />
+      <circle cx="31" cy="35" r="1.1" fill={INK} stroke="none" />
+      <path d="M3 46c4-3 8 3 12 0s8 3 12 0 8 3 12 0 4-1 5-1" />
+    </>
+  ),
+};
+
 export const LEISURE: Record<string, Draw> = {
   ...TRAVEL,
   ...SHOP,
+  ...FUN,
 };
