@@ -52,6 +52,30 @@ function NoteInput({
   return multiline ? <textarea rows={2} {...common} /> : <input maxLength={60} {...common} />;
 }
 
+/** 点 + 后才出现:选择要给这一天打卡的活动(点一下打卡/再点取消) */
+function ActivityPicker({ date, onClose, onSettings }: { date: string; onClose: () => void; onSettings: () => void }) {
+  const { idx } = useStore();
+  return (
+    <Sheet open onClose={onClose} z={60}>
+      <div className="mb-3 flex items-center gap-2">
+        <div className="flex-1 text-lg font-black">{fmtMD(date)}</div>
+        <RoundBtn icon="check" size={38} color="#4ed8a8" onClick={onClose} label="完成" />
+      </div>
+      {idx.acts.length === 0 ? (
+        <button type="button" onClick={onSettings} className="doodle press mb-2 flex w-full items-center justify-center gap-2 bg-sun py-4 font-black" aria-label="去设置添加活动">
+          <Icon n="gear" size={24} />
+        </button>
+      ) : (
+        <div className="grid grid-cols-3 gap-3 px-1 pt-2 pb-2 sm:grid-cols-4">
+          {idx.acts.map((a) => (
+            <ActivityTile key={a.id} act={a} date={date} compact />
+          ))}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
 export function DayDetail({ date, onClose, onDate }: { date: string; onClose: () => void; onDate: (d: string) => void }) {
   const s = useStore();
   const ui = useUI();
@@ -61,6 +85,7 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
   const exps = idx.expByDate.get(date) ?? [];
   const spend = idx.spendByDate.get(date) ?? 0;
   const meta = idx.days.get(date);
+  const [picking, setPicking] = useState(false);
 
   return (
     <Sheet open onClose={onClose} z={50}>
@@ -95,40 +120,49 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
         ))}
       </div>
 
-      {/* 活动 */}
-      {idx.acts.length === 0 ? (
-        <button type="button" onClick={() => { onClose(); ui.setTab("settings"); }} className="doodle press mb-4 flex w-full items-center justify-center gap-2 bg-sun py-4 font-black">
-          <Icon n="gear" size={24} />
-        </button>
-      ) : (
-        <div className="mb-4 grid grid-cols-3 gap-3 px-1 pt-2 sm:grid-cols-4">
-          {idx.acts.map((a) => (
-            <ActivityTile key={a.id} act={a} date={date} compact />
-          ))}
-        </div>
-      )}
-
-      {/* 已完成明细 */}
-      {logs.length > 0 && (
-        <div className="mb-4 space-y-2">
-          {logs.map((l) => {
-            const a = idx.byId.get(l.activityId)!;
-            return (
-              <div key={l.id} className="doodle-sm flex items-center gap-2 p-2" style={{ background: a.color + "26" }}>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white">
-                  <ActivityIcon icon={a.icon} color={a.color} size={28} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-sm font-black">
-                    <span className="truncate">{a.name}</span>
-                    {a.archived && <span className="shrink-0 rounded-full border border-ink/40 bg-white/70 px-1.5 text-[10px] font-bold text-ink-soft">已归档</span>}
-                  </div>
-                  <NoteInput value={l.note ?? ""} placeholder="✏️" onSave={(v) => s.setLog(a.id, date, { note: v })} />
-                </div>
+      {/* 当天做了什么(只读列表 + 加号;不再显示快捷卡片) */}
+      <div className="mb-4 space-y-2">
+        {logs.map((l) => {
+          const a = idx.byId.get(l.activityId)!;
+          return (
+            <div key={l.id} className="doodle-sm flex items-center gap-2 p-2" style={{ background: a.color + "26" }}>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white">
+                <ActivityIcon icon={a.icon} color={a.color} size={28} />
               </div>
-            );
-          })}
-        </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 text-sm font-black">
+                  <span className="truncate">{a.name}</span>
+                  {a.archived && <span className="shrink-0 rounded-full border border-ink/40 bg-white/70 px-1.5 text-[10px] font-bold text-ink-soft">已归档</span>}
+                </div>
+                <NoteInput value={l.note ?? ""} placeholder="✏️" onSave={(v) => s.setLog(a.id, date, { note: v })} />
+              </div>
+              <RoundBtn icon="x" size={30} color="#fff" onClick={() => s.tap(a.id, date)} label={`取消「${a.name}」`} />
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setPicking(true)}
+          aria-label="添加活动"
+          className={cn(
+            "press flex w-full items-center justify-center rounded-2xl border-2 border-dashed border-ink/50 bg-white/60 text-ink-soft",
+            logs.length === 0 ? "py-6" : "py-2.5"
+          )}
+        >
+          <Icon n="plus" size={logs.length === 0 ? 30 : 24} sw={3} />
+        </button>
+      </div>
+
+      {picking && (
+        <ActivityPicker
+          date={date}
+          onClose={() => setPicking(false)}
+          onSettings={() => {
+            setPicking(false);
+            onClose();
+            ui.setTab("settings");
+          }}
+        />
       )}
 
       {/* 记账 */}
