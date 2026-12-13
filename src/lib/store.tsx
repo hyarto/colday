@@ -12,7 +12,7 @@ import type { Activity, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/t
 import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
 import { emptyDB } from "./seed";
-import { errText, mergeDB, syncOnce } from "./sync";
+import { errText, mergeDB, syncWithTimeout } from "./sync";
 
 const DB_KEY = "colday:db:v1";
 const PREF_KEY = "colday:prefs:v1";
@@ -150,7 +150,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const iv = setInterval(tick, 20000);
     const onVis = () => document.visibilityState === "visible" && tick();
     const onResize = () => setVp({ w: window.innerWidth, h: window.innerHeight });
-    const onOnline = () => void runSync();
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", onResize);
@@ -357,7 +356,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const again = useRef(false);
   const lastRun = useRef(0);
 
-  const runSync = useCallback(async () => {
+  const runSync = useCallback(async (manual = false) => {
     const c = prefsRef.current.sync;
     if (!c.enabled || !c.token || !c.owner || !c.bucket) return;
     // 离线：本地数据照常保存，等网络恢复（online 事件）再同步，不报错
@@ -367,13 +366,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     if (busy.current) {
       again.current = true;
+      if (manual) setSyncSt((cur) => (cur.status === "ok" ? { status: "syncing" } : cur));
       return;
     }
     busy.current = true;
     lastRun.current = Date.now();
-    setSyncSt({ status: "syncing" });
+    // 后台自动同步不转圈（已有状态保持不变）；手动点击或首次/出错后才显示「同步中」
+    setSyncSt((cur) => (manual || cur.status !== "ok" ? { status: "syncing" } : cur));
     try {
-      const { merged } = await syncOnce(c, dbRef.current);
+      const { merged } = await syncWithTimeout(c, dbRef.current);
       setDB((cur) => mergeDB(cur, merged));
       setPrefsState((s) => ({ ...s, sync: { ...s.sync, lastSync: Date.now() } }));
       setSyncSt({ status: "ok" });
@@ -387,6 +388,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }
   }, []);
+  const runManual = useCallback(() => runSync(true), [runSync]);
 
   const syncOn = prefs.sync.enabled && !!prefs.sync.token && !!prefs.sync.owner;
 
@@ -446,7 +448,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setDay,
     replaceDB,
     wipe,
-    sync: { status: syncOn ? syncSt.status : "off", error: syncSt.error, run: runSync },
+    sync: { status: syncOn ? syncSt.status : "off", error: syncSt.error, run: runManual },
     toast,
     toasts,
   };

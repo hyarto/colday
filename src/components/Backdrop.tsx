@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useStore } from "@/lib/store";
-import { themeOf, type Theme } from "@/lib/themes";
+import { patternOf, themeOf, type Theme } from "@/lib/themes";
 
 /** 可复现的伪随机，保证同一主题每次渲染的粒子布局一致 */
 function rnd(seed: number) {
@@ -15,6 +15,10 @@ function applyTheme(t: Theme) {
   st.setProperty("--color-sun", t.bar);
   st.setProperty("--dot", t.dot);
   st.setProperty("--scroll", t.dot);
+  const pt = patternOf(t);
+  st.setProperty("--pattern", pt.image);
+  st.setProperty("--pattern-size", `${pt.size}px`);
+  st.setProperty("--wash", `linear-gradient(180deg, ${t.paper} 0%, ${t.paper} 35%, ${t.tint} 100%)`);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bar);
 }
 
@@ -57,6 +61,33 @@ function SceneArt({ scene, theme }: { scene: Theme["scene"]; theme: Theme }) {
       <div className="bd-moon absolute top-16 right-[8%] text-6xl opacity-80" style={{ filter: `drop-shadow(0 0 18px ${theme.blobs[0]})` }}>
         🌙
       </div>
+    );
+  if (scene === "rainbow")
+    return (
+      <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" className="bd-rainbow absolute -bottom-2 -right-10 h-56 w-[26rem] max-w-[90vw] opacity-60">
+        {["#ff7a70", "#ff9f43", "#ffd23f", "#4ed8a8", "#55b8ff", "#a78bfa"].map((c, i) => (
+          <path key={c} d={`M${20 + i * 16} 200 A${180 - i * 16} ${180 - i * 16} 0 0 1 ${380 - i * 16} 200`} fill="none" stroke={c} strokeWidth="14" />
+        ))}
+        <path d="M20 200 A180 180 0 0 1 380 200" fill="none" stroke="#2b2a33" strokeOpacity=".3" strokeWidth="2.5" />
+        <path d="M116 200 A84 84 0 0 1 284 200" fill="none" stroke="#2b2a33" strokeOpacity=".3" strokeWidth="2.5" />
+      </svg>
+    );
+  if (scene === "branch")
+    return (
+      <svg viewBox="0 0 300 220" className="bd-branch absolute -top-2 -right-4 h-52 w-72 opacity-70">
+        <path d="M310 20 C230 30 170 60 120 120 S40 190 0 200" fill="none" stroke="#8a5a44" strokeWidth="5" strokeLinecap="round" />
+        <path d="M200 52 C190 80 175 95 160 100" fill="none" stroke="#8a5a44" strokeWidth="3" strokeLinecap="round" />
+        {[
+          [250, 28], [222, 40], [196, 56], [168, 84], [148, 104], [120, 130], [190, 92], [160, 102], [100, 150],
+        ].map(([x, y], i) => (
+          <g key={i} transform={`translate(${x} ${y}) scale(${0.8 + (i % 3) * 0.2})`}>
+            {[0, 72, 144, 216, 288].map((a) => (
+              <ellipse key={a} cx="0" cy="-7" rx="4.6" ry="6.4" transform={`rotate(${a})`} fill={i % 2 ? "#ffc2de" : "#ffadd2"} stroke="#2b2a33" strokeOpacity=".35" strokeWidth="1.2" />
+            ))}
+            <circle r="2.6" fill="#ffd23f" />
+          </g>
+        ))}
+      </svg>
     );
   return null;
 }

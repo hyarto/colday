@@ -38,8 +38,35 @@ const RELAY = "/api/hf/";
  * 并检查响应是否真的来自中转（静态托管没有中转时给出明确错误，而不是莫名其妙的 404）。
  * `base` 仅用于 Node 测试（浏览器里留空即同源）。
  */
+/** 单个请求的超时（只覆盖到响应头；读 body 的卡死由 runSync 的总超时兜底） */
+export const REQUEST_TIMEOUT = 30000;
+
+function timed(raw: typeof fetch, ms = REQUEST_TIMEOUT): typeof fetch {
+  return async (input, init) => {
+    const ctl = new AbortController();
+    let hit = false;
+    const t = setTimeout(() => {
+      hit = true;
+      ctl.abort();
+    }, ms);
+    const outer = init?.signal;
+    if (outer) {
+      if (outer.aborted) ctl.abort();
+      else outer.addEventListener("abort", () => ctl.abort(), { once: true });
+    }
+    try {
+      return await raw(input, { ...init, signal: ctl.signal });
+    } catch (e) {
+      if (hit) throw new SyncError("network", "连接超时（网络太慢或不通）");
+      throw e;
+    } finally {
+      clearTimeout(t);
+    }
+  };
+}
+
 export function makeFetch(cfg: SyncConfig, base = ""): typeof fetch {
-  if (cfg.endpoint !== "relay") return (i, init) => fetch(i, init);
+  if (cfg.endpoint !== "relay") return timed((i, init) => fetch(i, init));
   const rewrite = (u: string) => {
     const m = /^https:\/\/([^/?#]+)(.*)$/i.exec(u);
     return m && HF_HOST.test(m[1]) ? `${base}${RELAY}${m[1]}${m[2] || "/"}` : u;
@@ -55,11 +82,11 @@ export function makeFetch(cfg: SyncConfig, base = ""): typeof fetch {
       throw new SyncError("relay", "当前部署没有同步中转（/api/hf）");
     return res;
   };
-  return (input, init) => {
+  return timed((input, init) => {
     if (typeof input === "string") return check(fetch(rewrite(input), init));
     if (input instanceof URL) return check(fetch(rewrite(input.href), init));
     return check(fetch(new Request(rewrite(input.url), input), init));
-  };
+  });
 }
 
 /** 中转不可用时自动退回直连 */
@@ -247,6 +274,16 @@ export function mergeDB(a: DB, b: DB): DB {
 function newerThan(remote: Record<string, Stamped>, merged: Record<string, Stamped>) {
   for (const k in merged) if (!remote[k] || remote[k].updatedAt < merged[k].updatedAt) return true;
   return false;
+}
+
+/** 整次同步的总超时：无论哪一步卡住，都会结束（不会让界面一直转圈） */
+export const SYNC_TIMEOUT = 90000;
+export function syncWithTimeout(cfg: SyncConfig, local: DB, ms = SYNC_TIMEOUT) {
+  let t: ReturnType<typeof setTimeout>;
+  const guard = new Promise<never>((_, rej) => {
+    t = setTimeout(() => rej(new SyncError("network", "同步超时，稍后自动重试")), ms);
+  });
+  return Promise.race([syncOnce(cfg, local), guard]).finally(() => clearTimeout(t));
 }
 
 export async function syncOnce(cfg: SyncConfig, local: DB): Promise<{ merged: DB; pushed: boolean }> {

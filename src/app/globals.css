@@ -64,8 +64,9 @@ body {
   font-family: var(--font-sans);
   color: var(--color-ink);
   background-color: var(--color-paper);
-  background-image: radial-gradient(var(--dot, #ecd9a6) 1.3px, transparent 1.3px);
-  background-size: 22px 22px;
+  background-image: var(--pattern, radial-gradient(#ecd9a6 1.3px, transparent 1.3px)), var(--wash, none);
+  background-size: var(--pattern-size, 22px) var(--pattern-size, 22px), 100% 100%;
+  background-attachment: scroll, fixed;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
@@ -165,6 +166,8 @@ button {
 .bd-blob { animation: bdBlob ease-in-out infinite alternate; }
 .bd-wave { animation: bdWave linear infinite; left: 0; }
 .bd-sun { animation: bdSun 9s ease-in-out infinite; }
+.bd-rainbow { animation: bdSway 10s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.bd-branch { animation: bdSway 8s ease-in-out infinite alternate; transform-origin: 100% 0; }
 .bd-moon { animation: bdMoon 7s ease-in-out infinite; }
 
 @keyframes bdFloat {
@@ -198,6 +201,10 @@ button {
 @keyframes bdWave {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+@keyframes bdSway {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(2deg); }
 }
 @keyframes bdSun {
   0%, 100% { transform: translate(-50%, 0); }
