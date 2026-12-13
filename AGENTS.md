@@ -86,4 +86,4 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 清空 = 先写快照 `colday:snap:v1` + 瘦墓碑 + `prefs.wipedAt`,设置页 24h 内可撤销(`undoWipe`)。墓碑可能缺 name/icon 等字段:读取已删除条目时别假设字段存在。
 - 同步:`syncOnce` 返回 `stats{pulled,pushed,overwritten}`,store 里 `syncInfo` 暴露给设置页;覆盖判定 = 本地 `updatedAt > lastSync` 且云端更新。
 - iOS 没有 `beforeinstallprompt`:设置页用 `isIOS()` 显示两步图解弹层。
-- 待办的下一批是 `TODO.md` 的 M12(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。
+- 待办的下一批是 `TODO.md` 的 M13(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。

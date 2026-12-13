@@ -80,21 +80,21 @@
 - **为什么**：现在点一下只有 `animate-pop`；「少文字多视觉」的定位下，打卡这个最高频动作应该有更强的情绪回报。
 - **做什么**：今日卡片右侧加一个「今日完成率」手绘环（`Ring` 组件已有）；连续 N 天全勤时在卡片上贴一张贴纸（沿用 doodle 风格）；可选的轻音效（WebAudio 合成，不引资源）+ 设置里的开关；尊重 `prefers-reduced-motion`。
 - **涉及**：`src/components/TodayCard.tsx`、`src/components/ActivityTile.tsx`、`src/lib/themes.ts`（贴纸配色）
-- **工作量**：`M` ｜ **里程碑建议**：`M12`
+- **工作量**：`M` ｜ **里程碑建议**：`M13`
 - **状态**：`[ ]`
 
 ### F-10 · 活动分组 / 标签
 - **为什么**：活动一多（>15）快捷区、筛选 chips、日详情网格都会拥挤；「更多」弹层只是平铺。
 - **做什么**：活动可选一个 `group`（如「宠物」「健康」「学习」，颜色沿用 `COLORS`）；快捷区与「更多」弹层按组分节；筛选 chips 首位加组 chip；设置页列表按组折叠。**注意同步兼容**：新字段可选，`loadDB` 不需要迁移。
 - **涉及**：`src/types.ts`、`src/lib/store.tsx`、`src/components/QuickTiles.tsx`、`src/views/Records.tsx`、`src/components/ActivityEditor.tsx`
-- **工作量**：`L` ｜ **里程碑建议**：`M12`
+- **工作量**：`L` ｜ **里程碑建议**：`M13`
 - **状态**：`[ ]`
 
 ### F-11 · 图标选择器搜索（100+ doodle 只能翻分组）
 - **为什么**：`DOODLE_KEYS` 已过百，用户记得「有个遛狗的图标」却要一个分组翻。
 - **做什么**：选择器顶部加搜索框，按 key 前缀 + 中文别名匹配（给每个 doodle 加 `alias: ["遛狗","狗绳"]`），搜索时跨分组平铺并高亮命中；支持直接搜 emoji。
 - **涉及**：`src/lib/doodles*.tsx`（加别名表）、`src/components/ActivityEditor.tsx`
-- **工作量**：`M` ｜ **里程碑建议**：`M12`
+- **工作量**：`M` ｜ **里程碑建议**：`M13`
 - **状态**：`[ ]`
 
 ### F-12 · 归档活动的历史入口（补 BUG-03 的产品面）
@@ -112,14 +112,14 @@
 - **为什么**：记账数据已经在了，但只在趋势页显示「花了多少」，没有闭环提醒；正好复用 `Reminders` 的四类提醒体系。
 - **做什么**：设置里设每月预算（按分类可选）；主页提醒新增 `over` 类型「本月餐饮已超 80%」；趋势页支出卡加一条预算刻度线（复用 `PaceRow` 的 expected 标记画法）。
 - **涉及**：`src/types.ts`（prefs 加 `budget`）、`src/lib/stats.ts`、`src/components/Reminders.tsx`、`src/views/Trends.tsx`
-- **工作量**：`M` ｜ **里程碑建议**：`M13`
+- **工作量**：`M` ｜ **里程碑建议**：`M14`
 - **状态**：`[ ]`
 
 ### F-14 · 记账键盘输入 + 常用金额
 - **为什么**：`ExpensePad` 只有屏幕数字键，桌面端没法用物理键盘输入；也没有「上次同分类金额」的快捷。
 - **做什么**：监听 `keydown` 输入 `0-9 . Backspace Enter(Esc)`；分类按钮下方显示最近 3 笔同分类金额 chips，点一下填入。
 - **涉及**：`src/components/ExpensePad.tsx`
-- **工作量**：`S` ｜ **里程碑建议**：`M13`
+- **工作量**：`S` ｜ **里程碑建议**：`M14`
 - **状态**：`[ ]`
 
 ---
@@ -130,7 +130,7 @@
 - **为什么**：`TODO.md` 的候选清单里已经写了「更多主题 / 自定义主题色」；6 套主题是固定的，用户想要自己的应援色。
 - **做什么**：设置里新增「自定义」主题卡：3 个取色器（页面底色 / 强调色 / 底纹色）+ 6 种底纹图案选择 + 实时预览；存 `prefs.theme = "custom"` 与 `prefs.custom`；`themeOf()` 支持合成。**注意**：`Backdrop` 的 pattern 是 SVG data-URI，取色要参与拼接（当前是按主题取固定色）。
 - **涉及**：`src/lib/themes.ts`、`src/components/Backdrop.tsx`、`src/views/Settings.tsx`、`src/types.ts`
-- **工作量**：`L` ｜ **里程碑建议**：`M13`
+- **工作量**：`L` ｜ **里程碑建议**：`M14`
 - **状态**：`[ ]`
 
 ### F-16 · 图标/主题切换的「无障碍主题色」联动
@@ -155,7 +155,7 @@
 - **为什么**：`UpdateBtn` 只显示构建哈希，用户点了「更新」却不知道改了什么；里程碑做完也没有对用户可见的记录。
 - **做什么**：构建时把 `TODO.md` 里 `## ✅ Mxx` 的标题抽成 `CHANGELOG`（`scripts/gen-changelog.mjs`，走 postbuild），设置页「更新」卡片点开可看「本次更新：M10 宠物图标…」；离线也用得上（随包预缓存）。
 - **涉及**：新建 `scripts/gen-changelog.mjs`、`src/lib/pwa.ts`、`src/views/Settings.tsx`
-- **工作量**：`S` ｜ **里程碑建议**：`M12`
+- **工作量**：`S` ｜ **里程碑建议**：`M13`
 - **状态**：`[ ]`
 
 ---
