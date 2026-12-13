@@ -1,0 +1,383 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { DB, EndpointKind } from "@/types";
+import { useStore } from "@/lib/store";
+import { useUI } from "@/lib/uiCtx";
+import { scheduleShort } from "@/lib/stats";
+import { whoami, errText } from "@/lib/sync";
+import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
+import { cn } from "@/utils/cn";
+import { ActivityIcon } from "@/components/ActivityIcon";
+import { Icon, type IconName } from "@/components/Icon";
+import { Btn, RoundBtn, Seg, Toggle } from "@/components/ui";
+
+function Panel({ icon, color, title, right, children, id }: { icon: IconName; color: string; title: string; right?: ReactNode; children: ReactNode; id?: string }) {
+  return (
+    <section id={id} className="doodle overflow-hidden !p-0">
+      <div className="flex min-h-[52px] items-center gap-2 border-b-[2.5px] border-ink px-3 py-2" style={{ background: color }}>
+        <Icon n={icon} size={22} />
+        <div className="flex-1 text-base font-black">{title}</div>
+        {right}
+      </div>
+      <div className="p-3">{children}</div>
+    </section>
+  );
+}
+
+export default function Settings() {
+  const s = useStore();
+  const ui = useUI();
+  const { idx, prefs, sync, replaceDB, db, toast, layout } = s;
+  const cfg = prefs.sync;
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [showTok, setShowTok] = useState(false);
+  const [wipeAsk, setWipeAsk] = useState(false);
+  const [installable, setInstallable] = useState(canInstall());
+  const fileRef = useRef<HTMLInputElement>(null);
+  const syncRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
+  useEffect(() => {
+    if (ui.anchor === "sync") setTimeout(() => syncRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
+  }, [ui.anchor]);
+
+  const connect = async () => {
+    if (!cfg.token.trim()) return setMsg("Token?");
+    setBusy(true);
+    setMsg(null);
+    try {
+      let owner = cfg.owner.trim();
+      if (!owner) owner = await whoami({ ...cfg, token: cfg.token.trim() });
+      s.setSyncCfg({ token: cfg.token.trim(), owner, bucket: cfg.bucket.trim() || "colday", enabled: true });
+      toast(`${owner}/${cfg.bucket || "colday"}`, "☁️");
+      setTimeout(() => void sync.run(), 80);
+    } catch (e) {
+      setMsg(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const autoOwner = async () => {
+    if (!cfg.token.trim()) return;
+    try {
+      const n = await whoami({ ...cfg, token: cfg.token.trim() });
+      s.setSyncCfg({ owner: n });
+    } catch (e) {
+      setMsg(errText(e));
+    }
+  };
+
+  const exportJSON = () => {
+    const blob = new Blob([JSON.stringify(db)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `colday-${s.today}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  const importJSON = async (f?: File) => {
+    if (!f) return;
+    try {
+      const o = JSON.parse(await f.text()) as DB;
+      if (!o.activities || !o.logs) throw new Error("bad");
+      replaceDB(o);
+      toast("OK", "📥");
+    } catch {
+      toast("文件不对", "🙈");
+    }
+  };
+
+  const lastTxt = cfg.lastSync ? new Date(cfg.lastSync).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+  const bound = cfg.enabled && !!cfg.token && !!cfg.owner;
+
+  const panels = (
+    <>
+      {/* 活动类型 */}
+      <Panel
+        icon="grid"
+        title="活动类型"
+        color="#d8f6ea"
+        right={<RoundBtn icon="plus" color="#ffd23f" size={34} onClick={() => ui.openEditor("new")} label="新活动" />}
+      >
+        <div className="space-y-2">
+          {idx.all.map((a, i) => (
+            <div
+              key={a.id}
+              className={cn("flex items-center gap-2 rounded-2xl border-2 border-ink/15 bg-white py-1.5 pr-1.5 pl-2", a.archived && "opacity-50")}
+            >
+              <button type="button" onClick={() => ui.openEditor(a.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-ink"
+                  style={{ background: a.color }}
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/80">
+                    <ActivityIcon icon={a.icon} color={a.color} size={28} />
+                  </span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-black">{a.name}</span>
+                  <span className="flex items-center gap-1 text-xs font-bold text-ink-soft">
+                    <Icon n="calendar" size={12} />
+                    {scheduleShort(a)}
+                    {a.multi && <span className="rounded-full border border-ink/40 px-1 text-[10px]">×N</span>}
+                  </span>
+                </span>
+              </button>
+              <div className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  disabled={i === 0}
+                  onClick={() => s.moveActivity(a.id, -1)}
+                  className="flex h-6 w-8 items-center justify-center rounded-lg border-2 border-ink/20 disabled:opacity-25"
+                  aria-label="上移"
+                >
+                  <Icon n="up" size={14} sw={3} />
+                </button>
+                <button
+                  type="button"
+                  disabled={i === idx.all.length - 1}
+                  onClick={() => s.moveActivity(a.id, 1)}
+                  className="flex h-6 w-8 items-center justify-center rounded-lg border-2 border-ink/20 disabled:opacity-25"
+                  aria-label="下移"
+                >
+                  <Icon n="down" size={14} sw={3} />
+                </button>
+              </div>
+            </div>
+          ))}
+          {idx.all.length === 0 && (
+            <button type="button" onClick={() => ui.openEditor("new")} className="doodle press flex w-full items-center justify-center bg-sun py-5">
+              <Icon n="plus" size={30} sw={3} />
+            </button>
+          )}
+        </div>
+      </Panel>
+
+      {/* 同步 */}
+      <div ref={syncRef}>
+        <Panel
+          id="sync"
+          icon={bound ? "cloud" : "cloudOff"}
+          title="云同步"
+          color="#d9efff"
+          right={
+            bound ? (
+              <div className="flex shrink-0 items-center gap-1.5 text-xs font-black">
+                {sync.status === "error" ? (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-coral">
+                    <Icon n="x" size={14} sw={3.4} />
+                  </span>
+                ) : sync.status === "syncing" ? (
+                  <Icon n="refresh" size={18} className="animate-[spin360_1s_linear_infinite]" />
+                ) : (
+                  <span className="flex items-center gap-1 rounded-full border-2 border-ink bg-mint px-2 py-0.5">
+                    <Icon n="check" size={12} sw={3.4} />
+                    {lastTxt}
+                  </span>
+                )}
+              </div>
+            ) : undefined
+          }
+        >
+          <div className="space-y-3">
+            <div className="relative">
+              <Icon n="key" size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft" />
+              <input
+                className="field !pr-11 !pl-9"
+                type={showTok ? "text" : "password"}
+                placeholder="hf_xxxxxxxx"
+                autoComplete="off"
+                spellCheck={false}
+                value={cfg.token}
+                onChange={(e) => s.setSyncCfg({ token: e.target.value })}
+                onBlur={() => !cfg.owner && autoOwner()}
+              />
+              <button
+                type="button"
+                onClick={() => setShowTok(!showTok)}
+                className="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-ink-soft"
+                aria-label="显示"
+              >
+                <Icon n={showTok ? "eyeOff" : "lock"} size={18} />
+              </button>
+            </div>
+
+            <Seg<"bucket" | "dataset">
+              className="w-full"
+              value={cfg.kind}
+              onChange={(v) => s.setSyncCfg({ kind: v })}
+              options={[
+                { v: "bucket", label: "🪣 Bucket" },
+                { v: "dataset", label: "📦 Dataset" },
+              ]}
+            />
+
+            <div className="flex items-center gap-1.5">
+              <input
+                className="field !px-2.5 !text-sm"
+                placeholder="owner"
+                value={cfg.owner}
+                onChange={(e) => s.setSyncCfg({ owner: e.target.value.trim() })}
+              />
+              <span className="text-xl font-black">/</span>
+              <input
+                className="field !px-2.5 !text-sm"
+                placeholder="colday"
+                value={cfg.bucket}
+                onChange={(e) => s.setSyncCfg({ bucket: e.target.value.trim() })}
+              />
+              <RoundBtn icon="refresh" size={40} color="#fff" onClick={autoOwner} label="自动" />
+            </div>
+
+            <Seg<EndpointKind>
+              className="w-full"
+              value={cfg.endpoint}
+              onChange={(v) => s.setSyncCfg({ endpoint: v })}
+              options={[
+                { v: "direct", label: "🌐 直连" },
+                { v: "mirror", label: "🪞 镜像" },
+                { v: "custom", label: "✏️" },
+              ]}
+            />
+            {cfg.endpoint === "custom" && (
+              <input
+                className="field !text-sm"
+                placeholder="https://hf-mirror.com"
+                value={cfg.customUrl}
+                onChange={(e) => s.setSyncCfg({ customUrl: e.target.value.trim() })}
+              />
+            )}
+            {cfg.endpoint === "mirror" && (
+              <div className="flex items-center justify-between rounded-xl bg-cream px-3 py-2">
+                <span className="flex items-center gap-2 text-sm font-black">
+                  <Icon n="upload" size={18} />
+                  <span>写入走直连</span>
+                </span>
+                <Toggle on={cfg.writeDirect} onChange={(v) => s.setSyncCfg({ writeDirect: v })} />
+              </div>
+            )}
+
+            {(msg || (bound && sync.status === "error")) && (
+              <div className="rounded-xl border-2 border-ink bg-[#ffe1dd] px-3 py-1.5 text-sm font-black break-words">
+                {msg ?? sync.error}
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              {bound && (
+                <RoundBtn
+                  icon="x"
+                  size={46}
+                  color="#ffd9d4"
+                  label="解除绑定"
+                  onClick={() => {
+                    s.setSyncCfg({ enabled: false });
+                    setMsg(null);
+                  }}
+                />
+              )}
+              <button
+                type="button"
+                disabled={busy || sync.status === "syncing"}
+                onClick={bound ? () => void sync.run() : connect}
+                className="doodle press flex flex-1 items-center justify-center gap-2 bg-sky py-2.5 font-black disabled:opacity-60"
+              >
+                <Icon n={bound ? "refresh" : "link"} size={22} className={cn((busy || sync.status === "syncing") && "animate-[spin360_1s_linear_infinite]")} />
+              </button>
+            </div>
+          </div>
+        </Panel>
+      </div>
+
+      {/* 视图与数据 */}
+      <Panel icon="gear" title="偏好与数据" color="#ffe28a">
+        <div className="space-y-3">
+          <Seg<"auto" | "mobile" | "wide">
+            className="w-full"
+            value={prefs.layout}
+            onChange={(v) => s.setPrefs({ layout: v })}
+            options={[
+              { v: "auto", icon: "auto" },
+              { v: "mobile", icon: "phone" },
+              { v: "wide", icon: "desktop" },
+            ]}
+          />
+          <div className="flex items-center gap-2">
+            <span className="w-8 text-center text-xl font-black">{prefs.currency}</span>
+            <div className="flex flex-1 gap-1.5">
+              {["¥", "$", "€", "£", "₩"].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => s.setPrefs({ currency: c })}
+                  className={cn(
+                    "h-10 flex-1 rounded-xl border-2 text-lg font-black",
+                    prefs.currency === c ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white"
+                  )}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Btn color="#fff" onClick={exportJSON}>
+              <Icon n="download" size={20} /> JSON
+            </Btn>
+            <Btn color="#fff" onClick={() => fileRef.current?.click()}>
+              <Icon n="upload" size={20} /> JSON
+            </Btn>
+            <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void importJSON(e.target.files?.[0]); e.target.value = ""; }} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Btn color="#d8f6ea" onClick={() => { s.loadDemo(); toast("示例已载入", "🎈"); }}>
+              🎈
+            </Btn>
+            {installable ? (
+              <Btn color="#ffd23f" onClick={() => void promptInstall()}>
+                <Icon n="download" size={20} /> App
+              </Btn>
+            ) : (
+              <Btn
+                color={wipeAsk ? "#ff7a70" : "#ffe1dd"}
+                onClick={() => {
+                  if (!wipeAsk) return setWipeAsk(true);
+                  s.wipe();
+                  setWipeAsk(false);
+                  toast("已清空", "🧹");
+                }}
+              >
+                <Icon n="trash" size={20} />
+              </Btn>
+            )}
+          </div>
+          {installable && (
+            <Btn
+              className="w-full"
+              color={wipeAsk ? "#ff7a70" : "#ffe1dd"}
+              onClick={() => {
+                if (!wipeAsk) return setWipeAsk(true);
+                s.wipe();
+                setWipeAsk(false);
+                toast("已清空", "🧹");
+              }}
+            >
+              <Icon n="trash" size={20} />
+            </Btn>
+          )}
+        </div>
+      </Panel>
+    </>
+  );
+
+  if (layout === "wide") {
+    return (
+      <div className="h-full overflow-y-auto p-5">
+        <div className="mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
+      </div>
+    );
+  }
+  return <div className="space-y-4 p-4">{panels}</div>;
+}

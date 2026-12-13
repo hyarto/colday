@@ -1,0 +1,335 @@
+import { useRef, useState } from "react";
+import type { IconSpec, Schedule } from "@/types";
+import { useStore } from "@/lib/store";
+import { COLORS, DOODLE_KEYS, EMOJIS } from "@/lib/consts";
+import { WEEK_CN } from "@/lib/date";
+import { cn } from "@/utils/cn";
+import { ActivityIcon } from "./ActivityIcon";
+import { Icon } from "./Icon";
+import { Btn, RoundBtn, Seg, Sheet, Toggle } from "./ui";
+
+type IconTab = "doodle" | "emoji" | "img";
+
+function Stepper({ value, onChange, min = 1, max = 60 }: { value: number; onChange: (n: number) => void; min?: number; max?: number }) {
+  return (
+    <div className="flex items-center gap-2">
+      <RoundBtn icon="minus" size={36} onClick={() => onChange(Math.max(min, value - 1))} />
+      <span className="w-10 text-center text-2xl font-black tabular-nums">{value}</span>
+      <RoundBtn icon="plus" size={36} onClick={() => onChange(Math.min(max, value + 1))} />
+    </div>
+  );
+}
+
+export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: () => void }) {
+  const { db, idx, today, saveActivity, deleteActivity, setArchived, toast } = useStore();
+  const editing = id !== "new" ? db.activities[id] : undefined;
+  const n = idx.all.length;
+
+  const [name, setName] = useState(editing?.name ?? "");
+  const [color, setColor] = useState(editing?.color ?? COLORS[n % COLORS.length]);
+  const [icon, setIcon] = useState<IconSpec>(editing?.icon ?? { t: "doodle", v: DOODLE_KEYS[(n * 3) % DOODLE_KEYS.length] });
+  const [tab, setTab] = useState<IconTab>(editing?.icon.t === "emoji" ? "emoji" : editing?.icon.t === "img" ? "img" : "doodle");
+  const es = editing?.schedule;
+  const [kind, setKind] = useState<Schedule["kind"]>(es?.kind ?? "free");
+  const [days, setDays] = useState<number[]>(es?.kind === "weekly" ? es.days : [0, 2, 4]);
+  const [dates, setDates] = useState<number[]>(es?.kind === "monthly" ? es.dates : [1]);
+  const [every, setEvery] = useState(es?.kind === "interval" ? es.every : 3);
+  const [multi, setMulti] = useState(editing?.multi ?? false);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+
+  const onFile = (f: File | undefined) => {
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      const max = 128;
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * k));
+      const h = Math.max(1, Math.round(img.height * k));
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = h;
+      const ctx = cv.getContext("2d")!;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      setIcon({ t: "img", v: cv.toDataURL("image/png") }); // PNG 保留半透明
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => toast("图片无法读取", "🙈");
+    img.src = url;
+  };
+
+  const buildSchedule = (): Schedule => {
+    switch (kind) {
+      case "weekly":
+        return { kind, days: days.length ? [...days].sort() : [0] };
+      case "monthly":
+        return { kind, dates: dates.length ? [...dates].sort((a, b) => a - b) : [1] };
+      case "interval":
+        return { kind, every, anchor: es?.kind === "interval" ? es.anchor : today };
+      case "daily":
+        return { kind };
+      default:
+        return { kind: "free" };
+    }
+  };
+
+  const save = () => {
+    saveActivity({ id: editing?.id, name: name.trim() || "新活动", color, icon, schedule: buildSchedule(), multi });
+    toast("已保存", "🎉");
+    onClose();
+  };
+
+  return (
+    <Sheet open onClose={onClose} z={60}>
+      {/* 预览 + 名称 */}
+      <div className="mb-4 flex items-center gap-3">
+        <div
+          className="doodle flex h-[68px] w-[68px] shrink-0 items-center justify-center"
+          style={{ background: color }}
+        >
+          <div className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border-2 border-ink bg-white/85">
+            <ActivityIcon icon={icon} color={color} size={40} />
+          </div>
+        </div>
+        <input
+          className="field !text-lg"
+          placeholder="名称"
+          value={name}
+          maxLength={12}
+          autoFocus={!editing}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <RoundBtn icon="x" color="#ffd9d4" onClick={onClose} label="关闭" />
+      </div>
+
+      {/* 图标 */}
+      <Seg<IconTab>
+        className="mb-3 w-full"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { v: "doodle", label: "🎨" },
+          { v: "emoji", label: "😀" },
+          { v: "img", label: "🖼️" },
+        ]}
+      />
+      {tab === "doodle" && (
+        <div className="mb-4 grid grid-cols-6 gap-2">
+          {DOODLE_KEYS.map((k) => {
+            const on = icon.t === "doodle" && icon.v === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setIcon({ t: "doodle", v: k })}
+                className={cn(
+                  "flex aspect-square items-center justify-center rounded-xl border-2 bg-white",
+                  on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
+                )}
+              >
+                <ActivityIcon icon={{ t: "doodle", v: k }} color={color} size={34} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {tab === "emoji" && (
+        <div className="mb-4">
+          <div className="grid grid-cols-8 gap-1.5">
+            {EMOJIS.map((e) => {
+              const on = icon.t === "emoji" && icon.v === e;
+              return (
+                <button
+                  key={e}
+                  type="button"
+                  onClick={() => setIcon({ t: "emoji", v: e })}
+                  className={cn(
+                    "flex aspect-square items-center justify-center rounded-xl border-2 bg-white text-2xl",
+                    on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
+                  )}
+                >
+                  {e}
+                </button>
+              );
+            })}
+          </div>
+          <input
+            className="field mt-2 !py-1.5 text-center"
+            placeholder="😎 ＋ 任意表情"
+            maxLength={4}
+            onChange={(e) => e.target.value.trim() && setIcon({ t: "emoji", v: e.target.value.trim() })}
+          />
+        </div>
+      )}
+      {tab === "img" && (
+        <div className="mb-4 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="doodle-flat checker press flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden border-dashed"
+          >
+            {icon.t === "img" ? (
+              <ActivityIcon icon={icon} color={color} size={80} />
+            ) : (
+              <Icon n="image" size={34} />
+            )}
+          </button>
+          <div className="flex flex-col gap-2">
+            <Btn color="#55b8ff" onClick={() => fileRef.current?.click()}>
+              <Icon n="upload" size={18} /> PNG
+            </Btn>
+            <span className="text-xs font-bold text-ink-soft">半透明 PNG ✓</span>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/*"
+            className="hidden"
+            onChange={(e) => {
+              onFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </div>
+      )}
+
+      {/* 颜色 */}
+      <div className="mb-4 flex flex-wrap gap-2.5">
+        {COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={c}
+            onClick={() => setColor(c)}
+            className={cn(
+              "h-9 w-9 rounded-full border-2 border-ink transition-transform",
+              color === c ? "scale-115 shadow-hard-sm" : ""
+            )}
+            style={{ background: c }}
+          >
+            {color === c && <Icon n="check" size={18} sw={3.4} className="mx-auto" />}
+          </button>
+        ))}
+      </div>
+
+      {/* 频率 */}
+      <div className="doodle mb-4 space-y-3 p-3">
+        <Seg<Schedule["kind"]>
+          className="w-full"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { v: "free", label: "随心" },
+            { v: "daily", label: "每天" },
+            { v: "weekly", label: "每周" },
+            { v: "monthly", label: "每月" },
+            { v: "interval", label: "间隔" },
+          ]}
+        />
+        {kind === "free" && <div className="py-1 text-center text-3xl opacity-70">🫧</div>}
+        {kind === "daily" && <div className="py-1 text-center text-3xl opacity-70">📅</div>}
+        {kind === "weekly" && (
+          <div className="flex justify-between gap-1">
+            {WEEK_CN.map((w, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setDays(toggle(days, i))}
+                className={cn(
+                  "h-10 flex-1 rounded-full border-2 text-sm font-black",
+                  days.includes(i) ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white text-ink-soft"
+                )}
+              >
+                {w}
+              </button>
+            ))}
+          </div>
+        )}
+        {kind === "monthly" && (
+          <div className="grid grid-cols-8 gap-1.5">
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDates(toggle(dates, d))}
+                className={cn(
+                  "aspect-square rounded-lg border-2 text-xs font-black",
+                  dates.includes(d) ? "border-ink bg-sun" : "border-ink/15 bg-white text-ink-soft"
+                )}
+              >
+                {d}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setDates(toggle(dates, 0))}
+              className={cn(
+                "aspect-square rounded-lg border-2 text-xs font-black",
+                dates.includes(0) ? "border-ink bg-sun" : "border-ink/15 bg-white text-ink-soft"
+              )}
+            >
+              末
+            </button>
+          </div>
+        )}
+        {kind === "interval" && (
+          <div className="flex items-center justify-center gap-3">
+            <span className="text-sm font-black">每</span>
+            <Stepper value={every} onChange={setEvery} min={2} max={90} />
+            <span className="text-sm font-black">天</span>
+          </div>
+        )}
+        <div className="flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-3">
+          <span className="flex items-center gap-2 text-sm font-black">
+            <span className="rounded-full border-2 border-ink bg-white px-1.5 text-xs">×N</span>
+            一天多次
+          </span>
+          <Toggle on={multi} onChange={setMulti} />
+        </div>
+      </div>
+
+      {/* 操作 */}
+      <div className="flex items-center gap-2">
+        {editing && (
+          <>
+            <RoundBtn
+              icon="eyeOff"
+              size={46}
+              color={editing.archived ? "#d8efff" : "#fff"}
+              label="隐藏"
+              onClick={() => {
+                setArchived(editing.id, !editing.archived);
+                toast(editing.archived ? "已显示" : "已隐藏", "👀");
+                onClose();
+              }}
+            />
+            <RoundBtn
+              icon="trash"
+              size={46}
+              color={confirmDel ? "#ff7a70" : "#ffd9d4"}
+              label="删除"
+              onClick={() => {
+                if (!confirmDel) return setConfirmDel(true);
+                deleteActivity(editing.id);
+                toast("已删除", "🗑️");
+                onClose();
+              }}
+            />
+          </>
+        )}
+        <button
+          type="button"
+          onClick={save}
+          className="doodle press flex flex-1 items-center justify-center bg-mint py-2.5"
+          aria-label="保存"
+        >
+          <Icon n="check" size={28} sw={3.4} />
+        </button>
+      </div>
+    </Sheet>
+  );
+}

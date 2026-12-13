@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "colday",
+  "compatibility_date": "2025-09-01",
+  "build": {
+    "command": "STATIC_EXPORT=1 npx next build"
+  },
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "single-page-application"
+  }
+}

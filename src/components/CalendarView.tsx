@@ -1,0 +1,170 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useStore } from "@/lib/store";
+import { useUI } from "@/lib/uiCtx";
+import { addDays, addMonths, dom, fmtYM, monthStart, weekStart, WEEK_CN } from "@/lib/date";
+import { monthGrid } from "@/lib/stats";
+import { MOODS } from "@/lib/consts";
+import { cn } from "@/utils/cn";
+import { ActivityIcon } from "./ActivityIcon";
+import { Icon } from "./Icon";
+import { RoundBtn, Seg } from "./ui";
+
+type Mode = "week" | "month";
+const MODE_KEY = "colday:calmode";
+const md = (s: string) => `${Number(s.slice(5, 7))}/${dom(s)}`;
+
+export function CalendarView({ filterId }: { filterId?: string | null }) {
+  const { idx, today, currency } = useStore();
+  const ui = useUI();
+  const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === "month" ? "month" : "week"));
+  const [cursor, setCursor] = useState(today);
+  const box = useRef<HTMLElement>(null);
+  const [w, setW] = useState(0);
+
+  // 按自身容器宽度决定是否使用“大格子”（竖屏手机小、平板/横屏大）
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const big = w >= 600;
+
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    localStorage.setItem(MODE_KEY, m);
+  };
+
+  const ws = weekStart(cursor);
+  const days = useMemo(
+    () => (mode === "week" ? Array.from({ length: 7 }, (_, i) => addDays(ws, i)) : monthGrid(cursor)),
+    [mode, cursor, ws]
+  );
+  const title = mode === "week" ? `${md(ws)} – ${md(addDays(ws, 6))}` : fmtYM(cursor);
+  const atNow = mode === "week" ? ws === weekStart(today) : monthStart(cursor) === monthStart(today);
+
+  const shift = (n: number) => setCursor((c) => (mode === "week" ? addDays(c, 7 * n) : addMonths(c, n)));
+
+  const doneOn = (d: string) =>
+    (idx.logsByDate.get(d) ?? [])
+      .map((l) => idx.byId.get(l.activityId)!)
+      .filter((a) => a && (!filterId || a.id === filterId))
+      .sort((a, b) => a.order - b.order);
+
+  const inRange = days.filter((d) => mode === "week" || d.slice(0, 7) === cursor.slice(0, 7));
+  const totalSpend = inRange.reduce((s, d) => s + (idx.spendByDate.get(d) ?? 0), 0);
+  const totalDone = inRange.reduce((s, d) => s + doneOn(d).length, 0);
+
+  return (
+    <section ref={box} className="doodle p-3">
+      <div className="mb-3 flex items-center gap-2">
+        <Seg<Mode>
+          value={mode}
+          onChange={setMode}
+          options={[
+            { v: "week", icon: "week" },
+            { v: "month", icon: "month" },
+          ]}
+        />
+        <div className="min-w-0 flex-1 text-center text-[15px] font-black whitespace-nowrap">{title}</div>
+        {!atNow && <RoundBtn icon="refresh" size={34} color="#ffd23f" onClick={() => setCursor(today)} label="回到今天" />}
+        <RoundBtn icon="left" size={34} onClick={() => shift(-1)} label="上一页" />
+        <RoundBtn icon="right" size={34} onClick={() => shift(1)} label="下一页" />
+      </div>
+
+      {mode === "month" && (
+        <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-black text-ink-soft">
+          {WEEK_CN.map((x) => (
+            <div key={x}>{x}</div>
+          ))}
+        </div>
+      )}
+
+      <div className={cn("grid grid-cols-7", mode === "week" ? "gap-1.5" : "gap-1")}>
+        {days.map((d, i) => {
+          const acts = doneOn(d);
+          const spend = idx.spendByDate.get(d) ?? 0;
+          const isToday = d === today;
+          const out = mode === "month" && d.slice(0, 7) !== cursor.slice(0, 7);
+          const future = d > today;
+          const mood = idx.days.get(d)?.mood;
+
+          if (mode === "week") {
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => ui.openDay(d)}
+                className={cn(
+                  "doodle-sm press flex min-w-0 flex-col items-center gap-1 px-0.5 pt-1.5 pb-1.5",
+                  big ? "min-h-[170px]" : "min-h-[128px]",
+                  isToday ? "!bg-sun" : future ? "!bg-white/60" : ""
+                )}
+              >
+                <span className="text-[10.5px] font-bold text-ink-soft">周{WEEK_CN[i]}</span>
+                <span className={cn("text-lg leading-none font-black", isToday && "underline decoration-coral decoration-[3px] underline-offset-2")}>
+                  {dom(d)}
+                </span>
+                <div className="flex flex-1 flex-wrap content-start justify-center gap-0.5">
+                  {acts.slice(0, 6).map((a) => (
+                    <span key={a.id} className="flex items-center justify-center">
+                      <ActivityIcon icon={a.icon} color={a.color} size={big ? 28 : 18} />
+                    </span>
+                  ))}
+                  {acts.length > 6 && <span className="text-[10px] font-black">+{acts.length - 6}</span>}
+                </div>
+                {mood != null && <span className="text-sm leading-none">{MOODS[mood]}</span>}
+                <span className={cn("text-[10px] font-black tabular-nums", spend ? "text-ink" : "text-transparent")}>
+                  {spend ? `${currency}${Math.round(spend)}` : "·"}
+                </span>
+              </button>
+            );
+          }
+
+          return (
+            <button
+              key={d}
+              type="button"
+              onClick={() => ui.openDay(d)}
+              className={cn(
+                "press relative flex min-w-0 flex-col items-center rounded-xl border-2 px-0.5 pt-1 pb-1",
+                big ? "min-h-[92px]" : "min-h-[58px]",
+                isToday ? "border-ink bg-sun" : "border-ink/15 bg-white",
+                out && "opacity-35",
+                future && !isToday && "bg-white/50"
+              )}
+            >
+              <span className="text-[12px] leading-none font-black">{dom(d)}</span>
+              <div className="mt-1 flex flex-wrap content-start justify-center gap-[3px]">
+                {big
+                  ? acts.slice(0, 6).map((a) => <ActivityIcon key={a.id} icon={a.icon} color={a.color} size={20} />)
+                  : acts.slice(0, 6).map((a) => (
+                      <span key={a.id} className="h-2 w-2 rounded-full border border-ink" style={{ background: a.color }} />
+                    ))}
+              </div>
+              {spend > 0 && (
+                <span className="absolute right-0.5 bottom-0.5 left-0.5 truncate text-center text-[9px] font-black text-ink/60 tabular-nums">
+                  {big ? `${currency}${Math.round(spend)}` : "•"}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 flex items-center justify-center gap-5 text-sm font-black">
+        <span className="flex items-center gap-1.5">
+          <Icon n="check" size={18} sw={3} className="rounded-full border-2 border-ink bg-mint p-0.5" />
+          {totalDone}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Icon n="coin" size={20} />
+          {currency}
+          {Math.round(totalSpend)}
+        </span>
+      </div>
+    </section>
+  );
+}

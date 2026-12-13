@@ -1,0 +1,82 @@
+export type Schedule =
+  | { kind: "free" }
+  | { kind: "daily" }
+  | { kind: "weekly"; days: number[] } // 0=周一 … 6=周日
+  | { kind: "monthly"; dates: number[] } // 1..31，0 = 月末
+  | { kind: "interval"; every: number; anchor: string };
+
+export type IconSpec =
+  | { t: "doodle"; v: string }
+  | { t: "emoji"; v: string }
+  | { t: "img"; v: string };
+
+export interface Stamped {
+  updatedAt: number;
+  deleted?: boolean;
+}
+
+export interface Activity extends Stamped {
+  id: string;
+  name: string;
+  color: string;
+  icon: IconSpec;
+  schedule: Schedule;
+  multi: boolean; // 一天可多次
+  order: number;
+  archived?: boolean;
+  createdAt: string; // YYYY-MM-DD
+}
+
+export interface Log extends Stamped {
+  id: string; // `${date}|${activityId}`
+  date: string;
+  activityId: string;
+  count: number;
+  note?: string;
+}
+
+export interface Expense extends Stamped {
+  id: string;
+  date: string;
+  amount: number;
+  cat: string;
+  note?: string;
+}
+
+export interface DayMeta extends Stamped {
+  id: string; // = date
+  date: string;
+  mood?: number; // 0..4
+  note?: string;
+}
+
+export interface DB {
+  v: 1;
+  activities: Record<string, Activity>;
+  logs: Record<string, Log>;
+  expenses: Record<string, Expense>;
+  days: Record<string, DayMeta>;
+}
+
+export type EndpointKind = "direct" | "mirror" | "custom";
+
+export interface SyncConfig {
+  enabled: boolean;
+  token: string;
+  endpoint: EndpointKind;
+  customUrl: string;
+  writeDirect: boolean; // 使用镜像时，写入仍走直连
+  owner: string;
+  bucket: string;
+  kind: "bucket" | "dataset";
+  lastSync?: number;
+}
+
+export interface Prefs {
+  layout: "auto" | "mobile" | "wide";
+  currency: string;
+  welcomed: boolean;
+  sync: SyncConfig;
+}
+
+export type Tab = "home" | "log" | "trend" | "settings";

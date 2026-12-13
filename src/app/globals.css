@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #2b2a33;
+  --color-ink-soft: #6b6878;
+  --color-paper: #fff8e8;
+  --color-cream: #fff1cc;
+  --color-coral: #ff7a70;
+  --color-sun: #ffd23f;
+  --color-mint: #4ed8a8;
+  --color-sky: #55b8ff;
+  --color-grape: #a78bfa;
+  --color-bubble: #ff8fc7;
+  --color-tang: #ff9f43;
+  --font-sans: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan",
+    "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-hard: 3px 3px 0 0 #2b2a33;
+  --shadow-hard-sm: 2px 2px 0 0 #2b2a33;
+  --shadow-hard-lg: 5px 5px 0 0 #2b2a33;
+  --animate-pop: pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-floaty: floaty 3.5s ease-in-out infinite;
+  --animate-sheet: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-fade: fade 0.2s ease-out;
+  --animate-slide-in: slideIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg) scale(1.1); }
+  75% { transform: rotate(10deg) scale(1.1); }
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes sheetUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes slideIn {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes spin360 {
+  to { transform: rotate(360deg); }
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  background-image: radial-gradient(#ecd9a6 1.3px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #e0c98a transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@layer components {
+  .doodle {
+    background: #fff;
+    border: 2.5px solid var(--color-ink);
+    border-radius: 20px 24px 18px 26px / 24px 18px 26px 20px;
+    box-shadow: var(--shadow-hard);
+  }
+  .doodle-sm {
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    border-radius: 14px 16px 13px 17px / 16px 13px 17px 14px;
+    box-shadow: var(--shadow-hard-sm);
+  }
+  .doodle-flat {
+    border: 2px solid var(--color-ink);
+    border-radius: 14px 16px 13px 17px / 16px 13px 17px 14px;
+  }
+  .press {
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s;
+  }
+  .press:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+  .field {
+    width: 100%;
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    border-radius: 14px;
+    padding: 0.55rem 0.8rem;
+    font-weight: 700;
+    outline: none;
+    user-select: text;
+  }
+  .field:focus {
+    box-shadow: 0 0 0 3px #ffd23f;
+  }
+  .checker {
+    background-color: #fff;
+    background-image: linear-gradient(45deg, #e9e4d6 25%, transparent 25%),
+      linear-gradient(-45deg, #e9e4d6 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e9e4d6 75%),
+      linear-gradient(-45deg, transparent 75%, #e9e4d6 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
