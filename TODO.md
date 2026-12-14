@@ -123,7 +123,7 @@
     emoji 新增三组;新建活动模板 chips 新增第三个分段「🧼 清洁护理」(`src/lib/carePresets.ts`,类型复用 `petPresets.Preset`)。
   - 新 key 不得与已有 key 重名(包括 `comb`/`clipper`/`petbath` 等宠物类)。
 - [x] M18.2 日常清洁涂鸦:mop/vacuum/bucket/spray/sponge/gloves/laundry/iron/duster/toilet + `clean` 分组(已落地 `src/lib/doodlesCare.tsx` + ActivityIcon 查找链 + `clean` 分组,已目检 PNG)
-- [ ] M18.3 盥洗涂鸦:toothbrush/toothpaste/soap/bathtub/faucet/towel/handwash/shampoo/razor/floss + `wash` 分组
+- [x] M18.3 盥洗涂鸦:toothbrush/toothpaste/soap/bathtub/faucet/towel/handwash/shampoo/razor/floss + `wash` 分组(已落地,`wash` 分组含已有的 shower/tooth/drop,已目检 PNG)
 - [ ] M18.4 个人护理涂鸦:cream/lotion/facemask/sunscreen/nailpolish/hairdryer/perfume/lipbalm/eyedrops/nailclip/makeupbrush/cottonswab + `care` 分组
 - [ ] M18.5 选择器接入 + emoji 三组 + 「清洁护理」模板 chips(`carePresets.ts`,带合理的默认频率)
 - [ ] M18.6 验证:typegen/tsc/build/build_and_start;三组图标渲染 PNG 目检;同步 AGENTS.md / feat/README;标 ✅

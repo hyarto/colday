@@ -146,6 +146,144 @@ const CLEAN: Record<string, Draw> = {
   ),
 };
 
+/* ───────────── 盥洗 ───────────── */
+const WASH: Record<string, Draw> = {
+  /** 牙刷：斜放 + 刷毛 + 泡泡 */
+  toothbrush: (c) => (
+    <>
+      <g transform="rotate(-45 24 24)">
+        <rect x="3" y="20" width="26" height="8" rx="4" fill={c} />
+        <rect x="29" y="19" width="15" height="10" rx="3" fill={W} />
+        <path d="M33 19v-6M37 19v-6M41 19v-6" />
+      </g>
+      <circle cx="10" cy="10" r="3.6" fill={SKY} />
+      <circle cx="5" cy="17" r="2" fill={W} />
+      <circle cx="17" cy="6" r="2" fill={W} />
+    </>
+  ),
+
+  /** 牙膏：管身 + 盖子 + 挤出的膏体 */
+  toothpaste: (c) => (
+    <>
+      <g transform="rotate(-40 24 24)">
+        <rect x="3" y="16" width="6" height="16" rx="1.5" fill={c} />
+        <path d="M5.5 18v12" strokeWidth="1.6" />
+        <path d="M9 16h16l8 6v4l-8 6H9z" fill={c} />
+        <path d="M15 16v16M21 16v16" stroke={W} strokeWidth="2" />
+        <rect x="33" y="20" width="8" height="8" rx="2" fill={W} />
+        <path d="M41 24c1.5-2 2.500 2 4 0" strokeWidth="2.2" />
+      </g>
+      <circle cx="9" cy="10" r="3" fill={SKY} />
+      <circle cx="40" cy="40" r="2.200" fill={W} />
+    </>
+  ),
+
+  /** 肥皂 + 泡泡 */
+  soap: (c) => (
+    <>
+      <rect x="5" y="22" width="30" height="18" rx="7" fill={c} />
+      <path d="M11 28c2-2 5-3 8-3" stroke={W} strokeWidth="2" />
+      <circle cx="35" cy="14" r="7.5" fill={SKY} />
+      <path d="M31 12c1-2 2-3 4-3" stroke={W} strokeWidth="1.8" />
+      <circle cx="24" cy="12" r="4" fill={W} />
+      <circle cx="42" cy="28" r="3.2" fill={W} />
+      <circle cx="13" cy="12" r="2.4" fill={SKY} />
+    </>
+  ),
+
+  /** 浴缸 + 泡泡 */
+  bathtub: (c) => (
+    <>
+      <circle cx="14" cy="17" r="5.5" fill={W} />
+      <circle cx="23" cy="12" r="4.5" fill={SKY} />
+      <circle cx="31" cy="17" r="5.5" fill={W} />
+      <circle cx="39" cy="10" r="3" fill={SKY} />
+      <path d="M4 23h40l-2 9c-1 5-4 8-9 8H15c-5 0-8-3-9-8z" fill={c} />
+      <path d="M3 23h42" strokeWidth="3.2" />
+      <path d="M10 29c.5 3 2 5 4 6" stroke={W} strokeWidth="2" />
+      <path d="M13 40v4M35 40v4" />
+    </>
+  ),
+
+  /** 水龙头 + 水滴 */
+  faucet: (c) => (
+    <>
+      <rect x="11" y="4" width="14" height="5" rx="2.5" fill={W} />
+      <path d="M18 9v5" />
+      <path d="M4 14h24c6 0 10 4 10 10v4h-8v-4c0-2-1-3-3-3H4z" fill={c} />
+      <rect x="2" y="11" width="5" height="13" rx="2" fill={W} />
+      <path d="M34 33c2 3 3 4 3 6a3 3 0 0 1-6 0c0-2 1-3 3-6z" fill={SKY} />
+      <circle cx="34" cy="45" r="1.6" fill={SKY} />
+    </>
+  ),
+
+  /** 毛巾：挂杆 + 条纹 + 流苏 */
+  towel: (c) => (
+    <>
+      <path d="M4 8h40" strokeWidth="3" />
+      <circle cx="4" cy="8" r="2.2" fill={W} />
+      <circle cx="44" cy="8" r="2.2" fill={W} />
+      <path d="M11 8h26v30H11z" fill={c} />
+      <path d="M11 27h26M11 32h26" stroke={W} strokeWidth="2" />
+      <path d="M14 38v6M19 38v6M24 38v6M29 38v6M34 38v6" />
+    </>
+  ),
+
+  /** 洗手：手 + 泡泡 + 水滴 */
+  handwash: (c) => (
+    <>
+      <path d="M14 44V30l-5-6c-1.5-2 1-5 3.5-3L16 26V12.5a2.5 2.5 0 0 1 5 0v-4a2.5 2.5 0 0 1 5 0V11a2.5 2.5 0 0 1 5 0v5a2.5 2.5 0 0 1 5 0v28" fill={c} />
+      <path d="M21 15v9M26 13v11M31 18v6" strokeWidth="2" />
+      <circle cx="6" cy="9" r="5" fill={SKY} />
+      <circle cx="41" cy="8" r="4" fill={W} />
+      <circle cx="42" cy="22" r="3" fill={SKY} />
+      <circle cx="6" cy="39" r="3.4" fill={W} />
+      <circle cx="42" cy="38" r="2" fill={W} />
+    </>
+  ),
+
+  /** 洗发水：翻盖瓶 + 泡沫 */
+  shampoo: (c) => (
+    <>
+      <circle cx="13" cy="9" r="4.2" fill={W} />
+      <circle cx="35" cy="8" r="3.6" fill={SKY} />
+      <circle cx="30" cy="3.6" r="2.6" fill={W} />
+      <rect x="18" y="7" width="12" height="8" rx="2.5" fill={W} />
+      <path d="M12 21c0-3 2-6 5-6h14c3 0 5 3 5 6v19a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill={c} />
+      <rect x="16" y="24" width="16" height="14" rx="3" fill={W} />
+      <path d="M19 31c2-3 4 3 6 0s4 3 5 0" strokeWidth="2" />
+    </>
+  ),
+
+  /** 剃须刀 + 泡沫 */
+  razor: (c) => (
+    <>
+      <g transform="rotate(-35 24 24)">
+        <rect x="3" y="21" width="24" height="7" rx="3.5" fill={c} />
+        <rect x="27" y="22.5" width="6" height="4" fill={W} />
+        <rect x="31" y="14" width="11" height="22" rx="3" fill={W} />
+        <path d="M36.5 18v14" strokeWidth="2" />
+      </g>
+      <circle cx="9" cy="11" r="4.4" fill={W} />
+      <circle cx="16" cy="6" r="2.6" fill={SKY} />
+      <circle cx="4.5" cy="19" r="2.2" fill={SKY} />
+    </>
+  ),
+
+  /** 牙线盒 + 牙线 */
+  floss: (c) => (
+    <>
+      <path d="M16 19c0-8 8-10 12-5s11 3 14-4" strokeWidth="2.2" />
+      <rect x="5" y="19" width="30" height="24" rx="7" fill={c} />
+      <path d="M5 27h30" />
+      <rect x="15" y="31" width="10" height="7" rx="3.5" fill={W} />
+      <circle cx="42" cy="26" r="2.4" fill={SKY} />
+      <circle cx="40" cy="35" r="1.6" fill={W} />
+    </>
+  ),
+};
+
 export const CARE: Record<string, Draw> = {
   ...CLEAN,
+  ...WASH,
 };
