@@ -499,4 +499,5 @@ export const DOODLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: "travel", label: "🧳", keys: ["passport", "map", "globe", "beach", "hotel", "ticket", "train", "ship", "campfire", "museum", "panda", "plane", "car", "bus", "suitcase", "tent", "camera", "mountain"] },
   { id: "shop", label: "🛍️", keys: ["shopping", "shopbag", "mall", "handbag", "dress", "tag", "lipstick", "sunglasses", "shoe", "cart", "gift", "wallet"] },
   { id: "leisure", label: "🎡", keys: ["ferris", "popcorn", "movie", "game", "arcade", "bowling", "billiards", "theater", "mic", "kite", "spa", "bbq", "hotpot", "picnic", "fishing", "guitar", "dice"] },
+  { id: "clean", label: "🧹", keys: ["mop", "vacuum", "bucket", "spray", "sponge", "gloves", "laundry", "iron", "duster", "toilet", "broom", "washer", "dish", "trash"] },
 ];

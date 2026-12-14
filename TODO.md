@@ -117,12 +117,12 @@
 
 ## 🔲 M18 — 日常清洁 / 盥洗 / 个人护理图标
 > 用户需求:增加日常清洁、盥洗、个人护理等等的 icon。每个子步骤做完立即 commit + push(防丢进度)。
-- [ ] M18.1 排期 + 设计(本节)
+- [x] M18.1 排期 + 设计(本节)
   - 设计:沿用 M12 模式。新涂鸦放 `src/lib/doodlesCare.tsx`(`CARE`,查找链最后一位:REFINED → D → MORE → PETS → LEISURE → CARE),本文件不 import 其它图标库。
     选择器分组 `clean/wash/care` 写进 `doodles.tsx` 的 `DOODLE_GROUPS`(可复用已有 broom/washer/dish/trash/shower/tooth/drop/pill 等)。
     emoji 新增三组;新建活动模板 chips 新增第三个分段「🧼 清洁护理」(`src/lib/carePresets.ts`,类型复用 `petPresets.Preset`)。
   - 新 key 不得与已有 key 重名(包括 `comb`/`clipper`/`petbath` 等宠物类)。
-- [ ] M18.2 日常清洁涂鸦:mop/vacuum/bucket/spray/sponge/gloves/laundry/iron/duster/toilet + `clean` 分组
+- [x] M18.2 日常清洁涂鸦:mop/vacuum/bucket/spray/sponge/gloves/laundry/iron/duster/toilet + `clean` 分组(已落地 `src/lib/doodlesCare.tsx` + ActivityIcon 查找链 + `clean` 分组,已目检 PNG)
 - [ ] M18.3 盥洗涂鸦:toothbrush/toothpaste/soap/bathtub/faucet/towel/handwash/shampoo/razor/floss + `wash` 分组
 - [ ] M18.4 个人护理涂鸦:cream/lotion/facemask/sunscreen/nailpolish/hairdryer/perfume/lipbalm/eyedrops/nailclip/makeupbrush/cottonswab + `care` 分组
 - [ ] M18.5 选择器接入 + emoji 三组 + 「清洁护理」模板 chips(`carePresets.ts`,带合理的默认频率)
