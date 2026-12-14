@@ -115,6 +115,19 @@
 - 交互说明:折叠行 = 色点(点它展开/收起)+ 🎲「换一个」(重新随机没用过的色)。新建活动一打开就已自动分配好没用过的颜色。
 - 后续想法(未排期):在设置页活动列表里直接改色;颜色色盲友好模式。
 
+## 🔲 M18 — 日常清洁 / 盥洗 / 个人护理图标
+> 用户需求:增加日常清洁、盥洗、个人护理等等的 icon。每个子步骤做完立即 commit + push(防丢进度)。
+- [ ] M18.1 排期 + 设计(本节)
+  - 设计:沿用 M12 模式。新涂鸦放 `src/lib/doodlesCare.tsx`(`CARE`,查找链最后一位:REFINED → D → MORE → PETS → LEISURE → CARE),本文件不 import 其它图标库。
+    选择器分组 `clean/wash/care` 写进 `doodles.tsx` 的 `DOODLE_GROUPS`(可复用已有 broom/washer/dish/trash/shower/tooth/drop/pill 等)。
+    emoji 新增三组;新建活动模板 chips 新增第三个分段「🧼 清洁护理」(`src/lib/carePresets.ts`,类型复用 `petPresets.Preset`)。
+  - 新 key 不得与已有 key 重名(包括 `comb`/`clipper`/`petbath` 等宠物类)。
+- [ ] M18.2 日常清洁涂鸦:mop/vacuum/bucket/spray/sponge/gloves/laundry/iron/duster/toilet + `clean` 分组
+- [ ] M18.3 盥洗涂鸦:toothbrush/toothpaste/soap/bathtub/faucet/towel/handwash/shampoo/razor/floss + `wash` 分组
+- [ ] M18.4 个人护理涂鸦:cream/lotion/facemask/sunscreen/nailpolish/hairdryer/perfume/lipbalm/eyedrops/nailclip/makeupbrush/cottonswab + `care` 分组
+- [ ] M18.5 选择器接入 + emoji 三组 + 「清洁护理」模板 chips(`carePresets.ts`,带合理的默认频率)
+- [ ] M18.6 验证:typegen/tsc/build/build_and_start;三组图标渲染 PNG 目检;同步 AGENTS.md / feat/README;标 ✅
+
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查
 - [ ] `F-12` 归档活动历史(BUG-03 已按规则落地) + `F-16` 主题色联动(BUG-04 已落地) + `F-05` 限流增强 + `F-17` iOS 安装图解增强
