@@ -501,4 +501,5 @@ export const DOODLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: "leisure", label: "🎡", keys: ["ferris", "popcorn", "movie", "game", "arcade", "bowling", "billiards", "theater", "mic", "kite", "spa", "bbq", "hotpot", "picnic", "fishing", "guitar", "dice"] },
   { id: "clean", label: "🧹", keys: ["mop", "vacuum", "bucket", "spray", "sponge", "gloves", "laundry", "iron", "duster", "toilet", "broom", "washer", "dish", "trash"] },
   { id: "wash", label: "🪥", keys: ["toothbrush", "toothpaste", "soap", "bathtub", "faucet", "towel", "handwash", "shampoo", "razor", "floss", "shower", "tooth", "drop"] },
+  { id: "care", label: "🧴", keys: ["cream", "lotion", "facemask", "sunscreen", "nailpolish", "hairdryer", "perfume", "lipbalm", "eyedrops", "makeupbrush", "cottonswab", "hairbrush", "handmirror", "lipstick", "pill", "clipper"] },
 ];

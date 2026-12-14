@@ -283,7 +283,181 @@ const WASH: Record<string, Draw> = {
   ),
 };
 
+/* ───────────── 个人护理 ───────────── */
+const BODY: Record<string, Draw> = {
+  /** 面霜罐 */
+  cream: (c) => (
+    <>
+      <rect x="8" y="13" width="32" height="9" rx="3.5" fill={W} />
+      <path d="M14 13v9M20 13v9M28 13v9M34 13v9" strokeWidth="1.6" />
+      <path d="M9 22h30v15a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7z" fill={c} />
+      <circle cx="24" cy="32" r="5.6" fill={W} />
+      <path d="M24 35.500c-4.500-2.500-4-6 -1.500-6 1 0 1.500.7 1.500 1.300 0-.6.500-1.300 1.500-1.300 2.500 0 3 3.500-1.500 6z" fill={c} strokeWidth="1.5" />
+      <path d="M39 4l1.600 3.600L44 9l-3.400 1.400L39 14l-1.600-3.600L34 9l3.400-1.400z" fill={SUN} strokeWidth="1.5" />
+    </>
+  ),
+
+  /** 乳液：按压泵瓶 */
+  lotion: (c) => (
+    <>
+      <path d="M24 14V9" />
+      <path d="M13 9V5h14a4 4 0 0 1 4 4v0z" fill={W} />
+      <rect x="20" y="14" width="8" height="6" fill={W} />
+      <rect x="11" y="20" width="26" height="24" rx="6" fill={c} />
+      <path d="M24 26c3 4 5 6 5 8.500a5 5 0 0 1-10 0c0-2.500 2-4.500 5-8.500z" fill={W} strokeWidth="2" />
+      <path d="M15 26v10" stroke={W} strokeWidth="2" />
+      <circle cx="40" cy="12" r="2.200" fill={SKY} />
+    </>
+  ),
+
+  /** 面膜：脸 + 面膜纸 */
+  facemask: (c) => (
+    <>
+      <path d="M10 24H4M38 24h6" />
+      <path d="M24 5c9 0 14 7 14 17 0 11-6 21-14 21S10 33 10 22C10 12 15 5 24 5z" fill={c} />
+      <ellipse cx="18" cy="21" rx="3.500" ry="2.200" fill={W} />
+      <ellipse cx="30" cy="21" rx="3.500" ry="2.200" fill={W} />
+      <ellipse cx="24" cy="34" rx="4.500" ry="2.600" fill={W} />
+      <path d="M24 24v5" strokeWidth="2" />
+      <path d="M13 13c3-2 7-3 11-3" stroke={W} strokeWidth="2" />
+      <path d="M41 6v7M37.500 9.500h7" strokeWidth="2" />
+    </>
+  ),
+
+  /** 防晒霜：瓶 + 太阳 */
+  sunscreen: (c) => (
+    <>
+      <rect x="17" y="6" width="14" height="9" rx="2.500" fill={W} />
+      <rect x="11" y="15" width="26" height="29" rx="7" fill={c} />
+      <circle cx="24" cy="30" r="4.600" fill={SUN} />
+      <path d="M24 21.500v2M24 36.500v2M15.500 30h2M30.500 30h2M18 24l1.400 1.400M30 24l-1.400 1.400M18 36l1.400-1.400M30 36l-1.400-1.400" stroke={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 指甲油 */
+  nailpolish: (c) => (
+    <>
+      <rect x="19" y="3" width="10" height="15" rx="3" fill={W} />
+      <path d="M22.500 6v9M25.500 6v9" strokeWidth="1.800" />
+      <rect x="21" y="18" width="6" height="5" fill={W} />
+      <rect x="10" y="23" width="28" height="21" rx="7" fill={c} />
+      <path d="M15 29v9" stroke={W} strokeWidth="2.200" />
+      <path d="M41 14l1.400 3.200L45.500 18.500l-3.100 1.300L41 23l-1.400-3.200L36.500 18.500l3.100-1.300z" fill={SUN} strokeWidth="1.400" />
+    </>
+  ),
+
+  /** 吹风机 */
+  hairdryer: (c) => (
+    <>
+      <rect x="4" y="9" width="30" height="17" rx="8" fill={c} />
+      <rect x="33" y="11" width="6" height="13" rx="2" fill={W} />
+      <path d="M9 14v7M13 14v7" stroke={W} strokeWidth="2" />
+      <path d="M13 25l-3 16a3 3 0 0 0 3 4h4a3 3 0 0 0 3-3l2-17z" fill={W} />
+      <path d="M42 13c2 0 3 1 5 0M42 18h5M42 23c2 0 3 1 5 0" strokeWidth="2.200" />
+    </>
+  ),
+
+  /** 香水 + 喷雾 */
+  perfume: (c) => (
+    <>
+      <rect x="17" y="8" width="14" height="7" rx="2" fill={W} />
+      <path d="M31 11h5" />
+      <circle cx="40" cy="8" r="1.300" fill={INK} stroke="none" />
+      <circle cx="43" cy="12" r="1.300" fill={INK} stroke="none" />
+      <circle cx="40" cy="15" r="1.300" fill={INK} stroke="none" />
+      <rect x="20" y="15" width="8" height="6" fill={W} />
+      <rect x="8" y="21" width="32" height="23" rx="8" fill={c} />
+      <path d="M24 38c-5-3-5-7-2.500-7.500 1.200-.2 2.500.5 2.500 1.500 0-1 1.300-1.700 2.500-1.500C29 31 29 35 24 38z" fill={W} strokeWidth="1.700" />
+      <path d="M13 27c1-2 2-3 4-3" stroke={W} strokeWidth="2" />
+    </>
+  ),
+
+  /** 润唇膏 */
+  lipbalm: (c) => (
+    <>
+      <path d="M16 25V12l16-5v18z" fill="#ff8fc7" />
+      <path d="M16 12l16-5" stroke={W} strokeWidth="1.800" />
+      <rect x="13" y="25" width="22" height="19" rx="4" fill={c} />
+      <path d="M13 30h22" stroke={W} strokeWidth="2" />
+      <path d="M17 38c2.500-3 4.500-1 7-1s4.500-2 7 1c-2.500 3-4.500 3-7 3s-4.500 0-7-3z" fill={W} strokeWidth="1.600" />
+    </>
+  ),
+
+  /** 滴眼液 */
+  eyedrops: (c) => (
+    <>
+      <path d="M16 3h16l1 18a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z" fill={c} />
+      <path d="M19 10h10M19 15h10" stroke={W} strokeWidth="2" />
+      <path d="M21 25v5l3 3 3-3v-5z" fill={W} />
+      <path d="M24 36c2 3 3 4 3 6a3 3 0 0 1-6 0c0-2 1-3 3-6z" fill={SKY} />
+      <circle cx="39" cy="38" r="2" fill={SKY} />
+      <circle cx="9" cy="30" r="1.800" fill={W} />
+    </>
+  ),
+
+  /** 化妆刷 */
+  makeupbrush: (c) => (
+    <>
+      <g transform="rotate(35 24 24)">
+        <path d="M24 3c-5 5-6 10-5 15h10c1-5 0-10-5-15z" fill={c} />
+        <rect x="19" y="18" width="10" height="8" rx="1.500" fill={W} />
+        <path d="M19 22h10" strokeWidth="1.800" />
+        <path d="M20 26h8l-2 17a2 2 0 0 1-4 0z" fill="#ffe0a3" />
+      </g>
+      <circle cx="9" cy="36" r="2" fill={c} />
+      <circle cx="13" cy="42" r="1.300" fill={c} />
+    </>
+  ),
+
+  /** 棉签 ×2 */
+  cottonswab: (c) => (
+    <>
+      <g transform="rotate(-45 24 24) translate(0 -5)">
+        <rect x="6" y="22" width="36" height="4" rx="2" fill={c} />
+        <ellipse cx="7" cy="24" rx="5.500" ry="4.500" fill={W} />
+        <ellipse cx="41" cy="24" rx="5.500" ry="4.500" fill={W} />
+      </g>
+      <g transform="rotate(-45 24 24) translate(0 6)">
+        <rect x="6" y="22" width="36" height="4" rx="2" fill={c} />
+        <ellipse cx="7" cy="24" rx="5.500" ry="4.500" fill={W} />
+        <ellipse cx="41" cy="24" rx="5.500" ry="4.500" fill={W} />
+      </g>
+    </>
+  ),
+
+  /** 梳子(护发):拍板梳 */
+  hairbrush: (c) => (
+    <>
+      <g transform="rotate(30 24 24)">
+        <rect x="13" y="3" width="22" height="24" rx="10" fill={c} />
+        <circle cx="19" cy="10" r="1.500" fill={W} stroke="none" />
+        <circle cx="24" cy="10" r="1.500" fill={W} stroke="none" />
+        <circle cx="29" cy="10" r="1.500" fill={W} stroke="none" />
+        <circle cx="19" cy="16" r="1.500" fill={W} stroke="none" />
+        <circle cx="24" cy="16" r="1.500" fill={W} stroke="none" />
+        <circle cx="29" cy="16" r="1.500" fill={W} stroke="none" />
+        <circle cx="21.500" cy="22" r="1.500" fill={W} stroke="none" />
+        <circle cx="26.500" cy="22" r="1.500" fill={W} stroke="none" />
+        <path d="M20 27h8l-1 15a3 3 0 0 1-6 0z" fill={W} />
+        <path d="M21 33h6" strokeWidth="1.800" />
+      </g>
+    </>
+  ),
+
+  /** 手柄镜 */
+  handmirror: (c) => (
+    <>
+      <rect x="21" y="30" width="6" height="14" rx="3" fill={c} />
+      <circle cx="24" cy="18" r="15" fill={c} />
+      <circle cx="24" cy="18" r="10.500" fill={SKY} />
+      <path d="M17 15c1-3 3-4 6-4.500" stroke={W} strokeWidth="2.200" />
+      <path d="M20 22c1 1.500 2 2 3.500 2.200" stroke={W} strokeWidth="1.600" />
+    </>
+  ),
+};
+
 export const CARE: Record<string, Draw> = {
   ...CLEAN,
   ...WASH,
+  ...BODY,
 };
