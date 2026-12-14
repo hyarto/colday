@@ -125,7 +125,7 @@
 - [x] M18.2 日常清洁涂鸦:mop/vacuum/bucket/spray/sponge/gloves/laundry/iron/duster/toilet + `clean` 分组(已落地 `src/lib/doodlesCare.tsx` + ActivityIcon 查找链 + `clean` 分组,已目检 PNG)
 - [x] M18.3 盥洗涂鸦:toothbrush/toothpaste/soap/bathtub/faucet/towel/handwash/shampoo/razor/floss + `wash` 分组(已落地,`wash` 分组含已有的 shower/tooth/drop,已目检 PNG)
 - [x] M18.4 个人护理涂鸦(13 个):cream/lotion/facemask/sunscreen/nailpolish/hairdryer/perfume/lipbalm/eyedrops/makeupbrush/cottonswab/hairbrush/handmirror + `care` 分组(复用 lipstick/pill/clipper;原计划的 nailclip 与宠物 clipper 太像,换成 hairbrush/handmirror),已目检 PNG
-- [ ] M18.5 选择器接入 + emoji 三组 + 「清洁护理」模板 chips(`carePresets.ts`,带合理的默认频率)
+- [x] M18.5 选择器接入(clean/wash/care 三个涂鸦分组随 M18.2-4 落地)+ emoji 三组(clean/wash/care)+ 编辑器模板分段改为 4 段「🎡休闲 / 🐾宠物 / 🧹清洁 / 🧴护理」(`src/lib/carePresets.ts`:清洁 12 个、护理 20 个,带合理默认频率:每天/每周几/每月1号)
 - [ ] M18.6 验证:typegen/tsc/build/build_and_start;三组图标渲染 PNG 目检;同步 AGENTS.md / feat/README;标 ✅
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)

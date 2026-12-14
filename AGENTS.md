@@ -74,6 +74,15 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 旧的 `consts.COLORS` 保留为 `BASE_COLORS` 的别名(已无引用,可删)。
 - 组件交互测试法:esbuild 把入口打成 esm 到 `/app/.pv`(用完删),`jsdom` 装在 /tmp/jt(**不要装进项目依赖**),入口末尾 `process.exit(0)` 否则进程不退出。
 
+## 清洁 / 盥洗 / 个人护理图标(M18)
+- 新涂鸦在 `src/lib/doodlesCare.tsx`(`CARE` = CLEAN 10 + WASH 10 + BODY 13,共 33 个;查找链最后一位:REFINED → D → MORE → PETS → LEISURE → CARE)。
+  选择器分组 `clean`(🧹)/`wash`(🪥)/`care`(🧴)写在 `doodles.tsx` 的 `DOODLE_GROUPS`,可复用已有 key(broom/washer/dish/trash/shower/tooth/drop/lipstick/pill/clipper)。
+- 新建活动编辑器的模板分段现在是 4 段:🎡休闲 / 🐾宠物 / 🧹清洁 / 🧴护理(`ActivityEditor` 里的 `PRESETS` 表);清洁/护理模板在 `src/lib/carePresets.ts`(`CLEAN_PRESETS`/`CARE_PRESETS`,类型复用 `petPresets.Preset`,weekly 的 days 0=周一)。
+- emoji 新增 `clean/wash/care` 三组(`consts.ts`)。
+- 新 key 不得与旧库重名;加图标后可用 esbuild 小脚本检查(M18 做过:CARE 与 REFINED/MORE/PETS/LEISURE 无重名,D 内置集已用 grep 核对)。
+- 预览:`mkdir -p .preview && node scripts/preview-icons.mjs group:clean .preview/x.png "#55b8ff"`(脚本不会自己建 `.preview/`,先 mkdir)。
+- 设计经验:斜放物体(牙刷/剃须刀/棉签/化妆刷)用 `<g transform="rotate(...)">` 先画水平再旋转;竖放的牙膏看起来像水瓶,所以改成斜放。
+
 ## 部署
 - 沙箱/Node:`npm run build && npm start`,`/api/health` 返回 ok。
 - **Cloudflare Worker**:`wrangler.jsonc` 使用静态资源 `./out`;其 `build.command` 为 `STATIC_EXPORT=1 npx next build`

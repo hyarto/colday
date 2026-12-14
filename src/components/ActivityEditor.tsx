@@ -7,6 +7,7 @@ import { DOODLE_GROUPS } from "@/lib/doodles";
 import { WEEK_CN } from "@/lib/date";
 import { PET_PRESETS, type Preset } from "@/lib/petPresets";
 import { LEISURE_PRESETS } from "@/lib/leisurePresets";
+import { CLEAN_PRESETS, CARE_PRESETS } from "@/lib/carePresets";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { ColorPicker } from "./ColorPicker";
@@ -14,7 +15,8 @@ import { Icon } from "./Icon";
 import { Btn, RoundBtn, Seg, Sheet } from "./ui";
 
 type IconTab = "doodle" | "emoji" | "img";
-type PresetTab = "leisure" | "pet";
+type PresetTab = "leisure" | "pet" | "clean" | "care";
+const PRESETS: Record<PresetTab, Preset[]> = { leisure: LEISURE_PRESETS, pet: PET_PRESETS, clean: CLEAN_PRESETS, care: CARE_PRESETS };
 
 /** 按「用户感知的字符」(字形簇)切分,组合表情(👨‍👩‍👧、🏳️‍🌈)不会被截成半个 */
 function graphemes(v: string): string[] {
@@ -181,7 +183,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
         <RoundBtn icon="x" color="#ffd9d4" onClick={onClose} label="关闭" />
       </div>
 
-      {/* 快捷模板(仅新建):休闲 / 宠物 */}
+      {/* 快捷模板(仅新建):休闲 / 宠物 / 清洁 / 护理 */}
       {!editing && (
         <div className="mb-3">
           <Seg<PresetTab>
@@ -191,10 +193,12 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
             options={[
               { v: "leisure", label: "🎡 休闲" },
               { v: "pet", label: "🐾 宠物" },
+              { v: "clean", label: "🧹 清洁" },
+              { v: "care", label: "🧴 护理" },
             ]}
           />
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            {(pt === "leisure" ? LEISURE_PRESETS : PET_PRESETS).map((p) => (
+            {PRESETS[pt].map((p) => (
               <button
                 key={p.id}
                 type="button"
