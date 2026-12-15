@@ -130,6 +130,27 @@
 - 结果:新增 33 个涂鸦(清洁 10 + 盥洗 10 + 个人护理 13)、3 个涂鸦分组(clean/wash/care)、3 个 emoji 分组、32 个新建模板(清洁 12 + 护理 20)。
 - 后续想法(未排期):更多护理图标(指甲钳、体重秤已有、镜子/体温计、卫生巾/纸巾)、清洁模板按家庭常用排序、模板自带提醒时间。
 
+## 🔲 M19 — 天气打卡 + OOTD(一个按钮) / 摄像头+定位权限 / 备注合并为每日综合备注
+> 用户需求(直接提出,不对应 F-xx/BUG-xx)。每个子步骤做完立即 commit + push;文档与代码同一个 commit。
+- [~] M19.1 排期 + 设计(本节)
+  - **备注**:活动级备注废弃(`Log.note` 保留字段仅作迁移用),只有 `DayMeta.note` 每日综合备注。迁移 `migrateNotes`(纯函数,`src/lib/notes.ts`):
+    把每条 log 的 note 以「活动名:备注」追加进当天 DayMeta.note 并清掉 log.note(幂等;同步合并到旧客户端数据后会再跑一次)。
+  - **日详情**:已做活动不再显示备注长条(只有图标+名称+✕);综合备注 textarea 放大(≥6 行、可纵向拉伸),不再 maxLength。
+  - **打卡数据**:`DB.checkins: Record<date, Checkin>`(每天一条,重拍覆盖;随 colday.json 同步;旧数据 `?? {}`)。
+    `Checkin` = 日期/时间戳/位置(经纬度保留 2 位小数 + 地名)/天气(WMO 码、温度、体感、最高最低、湿度、风速、降水概率)/照片文件路径 `file`/是否已上传 `up`。
+  - **照片**:前置摄像头拍照 → canvas 缩到长边 ≤960 → 低质量编码(**WebP q≈0.6**,不支持时回退 JPEG;用户写的“webm”按图片 WebP 理解,单帧 webm 无法 <img> 展示)。
+    本地 IndexedDB(`colday-media`:blobs + meta)缓存,**最多 300 张**(超出按最早入库淘汰「已上传」的;未上传的受保护,避免丢唯一副本)。
+    上传到 HF bucket:`ootd/<date>-<ts>.webp`(复用 sync.ts 的 relay/fetch/commit);同步关闭时先留本地,开启后自动补传。别的设备/被淘汰的图在回看时从 bucket 按需下载并重新缓存。
+  - **天气**:`navigator.geolocation` → Open-Meteo(免 key,CORS)取当前+当日最高最低;地名用 BigDataCloud 反查(尽力而为,失败只显示经纬度)。拍照页一打开就并行请求定位+天气。
+  - **入口**:主页 TodayCard 头部新增一个按钮(相机+天气图标,已打卡时显示当天缩略图),点击进入拍照页;旁边小按钮进入「回看」网格;日详情顶部也显示当天照片+天气。
+  - **权限**:设置页新增「权限」面板,可主动申请摄像头 / 位置并显示状态(Permissions API,不支持则只显示“未知”)。
+- [ ] M19.2 数据层:types(Checkin/Weather/DB.checkins)、seed、store(saveCheckin/removeCheckin/markUploaded、loadDB/mergeDB/replaceDB/wipe/diffStats/normalize 带上 checkins)、`notes.ts` 迁移 + 自测脚本
+- [ ] M19.3 备注 UI:日详情去掉活动备注长条、综合备注输入框放大;启动时迁移历史备注
+- [ ] M19.4 媒体层:`photoStore.ts`(IndexedDB + 300 张 LRU 淘汰)、`weather.ts`(定位/天气/反查/WMO 码表)、`media.ts`(bucket 上传/下载)、sync.ts 导出所需函数
+- [ ] M19.5 UI:`CheckinSheet`(摄像头预览/拍照/确认/只记天气兜底)、`CheckinGallery`(回看)、TodayCard 按钮、日详情展示、Icon 加 camera
+- [ ] M19.6 设置页权限面板 + 后台补传队列(`MediaSync`)
+- [ ] M19.7 验证:typegen / tsc / build / build_and_start;同步 AGENTS.md / feat/README;标记 M19 完成
+
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查
 - [ ] `F-12` 归档活动历史(BUG-03 已按规则落地) + `F-16` 主题色联动(BUG-04 已落地) + `F-05` 限流增强 + `F-17` iOS 安装图解增强
