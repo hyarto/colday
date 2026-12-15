@@ -143,3 +143,8 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - **UI**:`OutfitCard.tsx`(`OutfitCard` 横版小卡、`OutfitViewer` 放大查看、`DayFacts`/`ActChips`/`useDayFacts` 当天备注 + 当天做的事情 + 心情);
   `OutfitPush.tsx` 挂在 Records 的 TodayCard 之后:当天推荐存 `colday:ootd-push:v1`(同一天稳定,「换一个」重新抽,「✕」今天不再推荐)。回看 `CheckinGallery` 的 Viewer 也显示 `DayFacts`。
 - 「自动推送」= 应用内自动出现的卡片(PWA 无服务端,无法做真正的系统推送)。测试:`node scripts/test-geo.mjs`(esbuild 打包 weather.ts + mock geolocation/fetch)。
+
+## 弹层 app 化(M21,已完成,详见 TODO.md)
+- `Sheet`(`components/ui.tsx`)可选 `tall`(统一高度,顶部间距固定:`.sheet-tall` 在 `globals.css`,宽屏 `min(860px,100dvh-2rem)`)+ `header`(固定头部,只有下方内容区滚动)。
+  目前只有 `DayDetail`(点日历某天/今天)使用;新的大弹层想要同样的 app 手感,传这两个 prop 即可,别再自己在 children 里手写 sticky。
+- 遮罩层 `touch-none`,防止拖动遮罩时背后页面滚动;内容区 `overscroll-contain`。

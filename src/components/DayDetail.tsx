@@ -84,21 +84,26 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
   const ck = s.db.checkins?.[date] && !s.db.checkins[date].deleted ? s.db.checkins[date] : undefined;
 
   return (
-    <Sheet open onClose={onClose} z={50}>
-      {/* 头部 */}
-      <div className="mb-3 flex items-center gap-2">
-        <RoundBtn icon="left" size={38} onClick={() => onDate(addDays(date, -1))} label="前一天" />
-        <div className="flex flex-1 flex-col items-center leading-tight">
-          <div className="flex items-center gap-2 text-xl font-black">
-            {fmtMD(date)}
-            {isToday && <span className="rounded-full border-2 border-ink bg-sun px-2 text-xs">今</span>}
+    <Sheet
+      open
+      onClose={onClose}
+      z={50}
+      tall
+      header={
+        <div className="flex items-center gap-2">
+          <RoundBtn icon="left" size={38} onClick={() => onDate(addDays(date, -1))} label="前一天" />
+          <div className="flex flex-1 flex-col items-center leading-tight">
+            <div className="flex items-center gap-2 text-xl font-black">
+              {fmtMD(date)}
+              {isToday && <span className="rounded-full border-2 border-ink bg-sun px-2 text-xs">今</span>}
+            </div>
+            <div className="text-xs font-bold text-ink-soft">{weekdayLabel(date)}</div>
           </div>
-          <div className="text-xs font-bold text-ink-soft">{weekdayLabel(date)}</div>
+          <RoundBtn icon="right" size={38} onClick={() => onDate(addDays(date, 1))} label="后一天" />
+          <RoundBtn icon="x" size={38} color="#ffd9d4" onClick={onClose} label="关闭" />
         </div>
-        <RoundBtn icon="right" size={38} onClick={() => onDate(addDays(date, 1))} label="后一天" />
-        <RoundBtn icon="x" size={38} color="#ffd9d4" onClick={onClose} label="关闭" />
-      </div>
-
+      }
+    >
       {/* 心情 */}
       <div className="mb-4 flex items-center justify-between gap-1 px-1">
         {MOODS.map((m, i) => (

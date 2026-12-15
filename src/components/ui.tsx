@@ -12,12 +12,18 @@ export function Sheet({
   children,
   z = 50,
   maxW = 560,
+  header,
+  tall = false,
 }: {
   open: boolean;
   onClose: () => void;
   children: ReactNode;
   z?: number;
   maxW?: number;
+  /** 固定在弹层顶部的区域(不随内容滚动) */
+  header?: ReactNode;
+  /** 统一高度:弹层距离屏幕顶部的间距固定,内容多少都不改变弹层大小(M21) */
+  tall?: boolean;
 }) {
   const { layout } = useStore();
   const boxRef = useRef<HTMLDivElement>(null);
@@ -77,13 +83,13 @@ export function Sheet({
       className={cn("fixed inset-0 flex justify-center", wide ? "items-center p-4" : "items-end")}
       style={{ zIndex: z }}
     >
-      <div className="absolute inset-0 animate-fade bg-ink/45" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade touch-none bg-ink/45" onClick={onClose} />
       <div
         className={cn(
           "relative flex w-full animate-sheet flex-col border-[2.5px] border-ink bg-paper outline-none",
           wide
-            ? "max-h-full rounded-[28px] shadow-hard-lg"
-            : "max-h-[93dvh] rounded-t-[28px] border-b-0 shadow-[0_-4px_0_0_#2b2a33]"
+            ? cn("rounded-[28px] shadow-hard-lg", tall ? "h-[min(860px,calc(100dvh-2rem))]" : "max-h-full")
+            : cn("rounded-t-[28px] border-b-0 shadow-[0_-4px_0_0_#2b2a33]", tall ? "sheet-tall" : "max-h-[93dvh]")
         )}
         style={{ maxWidth: wide ? maxW : undefined }}
         role="dialog"
@@ -93,7 +99,14 @@ export function Sheet({
         ref={boxRef}
       >
         {!wide && <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-ink/25" />}
-        <div className="overflow-y-auto overscroll-contain px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        {header && <div className="shrink-0 border-b-2 border-ink/10 px-4 pt-2 pb-2.5">{header}</div>}
+        <div
+          className={cn(
+            "min-h-0 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] [-webkit-overflow-scrolling:touch]",
+            "pt-3",
+            tall && "flex-1"
+          )}
+        >
           {children}
         </div>
       </div>

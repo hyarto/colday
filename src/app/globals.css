@@ -246,3 +246,8 @@ button {
   0%, 100% { transform: translateY(0) rotate(-6deg); }
   50% { transform: translateY(-10px) rotate(6deg); }
 }
+
+/* M21:统一高度的底部弹层(日详情):顶部间距固定,头部固定,仅内容滚动 */
+.sheet-tall {
+  height: calc(100dvh - 3.5rem - env(safe-area-inset-top));
+}
