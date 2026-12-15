@@ -12,6 +12,9 @@ export const KEYS = {
   dismiss: "colday:dismiss",
   calMode: "colday:calmode",
   updateChecked: "colday:update-checked:v1",
+  lastPos: "colday:lastpos:v1", // 最近一次成功的位置(2 位小数),定位失败时兜底
+  wxCache: "colday:wx:v1", // 主页推荐用的最近一次天气(1 小时内复用)
+  ootdPush: "colday:ootd-push:v1", // 穿搭推荐:今天已展示的卡片
 } as const;
 
 const ok = () => {

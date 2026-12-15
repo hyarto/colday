@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { GEO_TEXT, GeoError, getPosition, permState, type PermState } from "@/lib/weather";
+import { geoText, getPosition, permState, type PermState } from "@/lib/weather";
 import { useStore } from "@/lib/store";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
@@ -44,7 +44,7 @@ export function PermPanel() {
       await getPosition(15000);
       toast("位置已允许", "📍");
     } catch (e) {
-      toast(e instanceof GeoError ? GEO_TEXT[e.code] : "没拿到位置", "⚠️");
+      toast(geoText(e), "⚠️");
     }
     setBusy("");
     void refresh();

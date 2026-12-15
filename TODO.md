@@ -158,7 +158,7 @@
 > 用户需求(直接提出)。每个子步骤做完立即 commit + push;文档与代码同一个 commit。
 - **问题**:iOS 已开启定位,进入 OOTD 仍提示「没有位置权限」。可能根因:(1) 定位请求排在 `await getUserMedia` 之后,脱离了用户手势,且和相机弹窗相邻,iOS 会直接回 PERMISSION_DENIED;
   (2) `getCurrentPosition` 只试一次,iOS 偶发的瞬时失败(code 1/2)被一概当成「没权限」;(3) 没有兜底(上次位置/IP 近似位置),也没有手动「重新定位」按钮。
-- [ ] M20.1 排期(本节) + 定位修复:`getPosition` 改为多策略(低精度 → 高精度 → watchPosition)+ 用 Permissions API 区分「真拒绝」与「瞬时失败」;
+- [x] M20.1 排期(本节) + 定位修复(已落地 `weather.ts` getPosition/locateWeather/quietWeather、`CheckinSheet` 先定位后开相机 + 重新定位按钮):`getPosition` 改为多策略(低精度 → 高精度 → watchPosition)+ 用 Permissions API 区分「真拒绝」与「瞬时失败」;
   成功的位置缓存 `colday:lastpos:v1`;失败时回退上次位置 → IP 近似位置(BigDataCloud 无参数反查);提示文案区分(含 iOS 设置路径);拍照页**先在点击手势里发起定位**再开摄像头;拍照页加「重新定位」按钮
 - [ ] M20.2 `ootd.ts` 纯函数:天气相似度(体感/最高最低/降水/WMO 类别)+ 选择(阈值内随机,排除今天与当前展示)+ `scripts/test-ootd.mjs` 自测
 - [ ] M20.3 `OutfitCard`:OOTD + 天气 + 当天备注 + 当天做的事情 的卡片(用于推荐、回看、日详情);全屏查看 `OutfitViewer`

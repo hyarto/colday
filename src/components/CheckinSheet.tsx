@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { discardPhoto, encodeFrame, photoPath } from "@/lib/media";
 import { enforceLimit, putPhoto } from "@/lib/photoStore";
-import { locateWeather, type Located } from "@/lib/weather";
+import { locateWeather, permState, type Located } from "@/lib/weather";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { RoundBtn } from "./ui";
@@ -45,11 +45,12 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
     streamRef.current = null;
   };
 
-  const ensureLoc = useCallback(() => {
-    if (locP.current) return locP.current;
+  const ensureLoc = useCallback((force = false) => {
+    if (locP.current && !force) return locP.current;
+    if (force) setLoc(null);
     const p = locateWeather();
     locP.current = p;
-    void p.then((r) => alive.current && setLoc(r));
+    void p.then((r) => alive.current && locP.current === p && setLoc(r));
     return p;
   }, []);
 
@@ -82,12 +83,18 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
       setCamErr(camErrText(e));
       setPhase("nocam");
     }
-    ensureLoc(); // 摄像头权限处理完(成功或失败)后再请求位置,两个弹窗不会叠在一起
-  }, [ensureLoc]);
+  }, []);
 
   useEffect(() => {
     alive.current = true;
-    void startCam();
+    // iOS 对定位请求很挑剔:必须在点击手势里(同步)发起,且不能排在摄像头弹窗之后(会被直接当成「拒绝」)。
+    // 所以先发起定位;如果位置权限还没决定(会弹窗),等用户答完(最多 8 秒)再开摄像头,两个弹窗不叠在一起。
+    const first = ensureLoc();
+    void (async () => {
+      const st = await permState("geolocation");
+      if (st !== "granted" && st !== "denied") await Promise.race([first, new Promise((r) => setTimeout(r, 8000))]);
+      if (alive.current) void startCam();
+    })();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => {
@@ -124,7 +131,8 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
   const save = async () => {
     if (saving) return;
     setSaving(true);
-    const l = loc ?? (await ensureLoc()); // 定位/天气自带超时,最多再等几秒
+    // 定位/天气自带超时;这里再封顶 12 秒,避免一直卡在「等天气」
+    const l: Located = loc ?? (await Promise.race([ensureLoc(), new Promise<Located>((r) => setTimeout(() => r({ error: "定位超时,先只记照片" }), 12000))]));
     const ts = Date.now();
     let photo: { file?: string; up?: boolean; w?: number; h?: number; bytes?: number; mime?: string } = {};
     if (shot) {
@@ -166,8 +174,13 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
         <RoundBtn icon="x" size={40} color="#fff" onClick={onClose} label="关闭" />
         <div className="min-w-0 flex-1 rounded-full bg-black/55 px-3 py-1.5">
           <WeatherLine w={loc?.weather} place={loc?.place} loading={loading} className="text-white" />
-          {err && !loading && <div className="truncate text-[11px] font-bold text-sun">{err}</div>}
+          {err && !loading && <div className="line-clamp-3 text-[11px] leading-tight font-bold text-sun">{err}</div>}
         </div>
+        {!loading && (err || loc?.src !== "gps") && (
+          <button type="button" onClick={() => void ensureLoc(true)} aria-label="重新定位" className="doodle-sm press flex h-10 shrink-0 items-center gap-1 bg-sky px-3 text-sm font-black text-ink">
+            <Icon n="target" size={18} /> 定位
+          </button>
+        )}
       </div>
 
       {/* 取景 / 预览 */}

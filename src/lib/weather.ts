@@ -1,4 +1,5 @@
 import type { Weather } from "@/types";
+import { KEYS, readJSON, writeJSON } from "./storage";
 
 /* ───────── WMO 天气码 → emoji + 文案 ───────── */
 
@@ -34,11 +35,19 @@ export const fmtTemp = (n: number | undefined) => (n == null || !Number.isFinite
 export type GeoFail = "denied" | "unavailable" | "timeout" | "unsupported";
 export class GeoError extends Error {
   code: GeoFail;
-  constructor(code: GeoFail) {
+  /** 失败时 Permissions API 报告的状态:denied 才是真被拒绝;granted/prompt 说明多半是瞬时失败 */
+  state: PermState;
+  /** 请求过程中出现过 code 1(拒绝),但 Permissions API 没确认 → 可能是假拒绝,也可能是真没权限 */
+  sawDenied: boolean;
+  constructor(code: GeoFail, state: PermState = "unknown", sawDenied = false) {
     super(code);
     this.code = code;
+    this.state = state;
+    this.sawDenied = sawDenied;
   }
 }
+
+const IOS = () => typeof navigator !== "undefined" && /iP(hone|ad|od)/.test(navigator.userAgent || "");
 
 export const GEO_TEXT: Record<GeoFail, string> = {
   denied: "没有位置权限(可在系统/浏览器设置里打开)",
@@ -47,18 +56,89 @@ export const GEO_TEXT: Record<GeoFail, string> = {
   unsupported: "这个浏览器不支持定位",
 };
 
+/** 面向用户的失败原因;iOS 上「真拒绝」给出具体设置路径 */
+export function geoText(e: unknown): string {
+  if (!(e instanceof GeoError)) return GEO_TEXT.unavailable;
+  if (e.code === "denied") {
+    return IOS()
+      ? "位置被拒绝:设置 → 隐私与安全性 → 定位服务 → Safari 网站(或本 App)选「使用期间」,再点重新定位"
+      : GEO_TEXT.denied;
+  }
+  if (e.code === "unavailable" && e.sawDenied) return "没拿到位置(系统可能没给本页定位权限,请检查设置后重新定位)";
+  return GEO_TEXT[e.code];
+}
+
 /** 经纬度只保留 2 位小数(约 1km):够查天气,又不记录精确位置 */
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export function getPosition(timeoutMs = 10000): Promise<{ lat: number; lon: number }> {
+type Pos = { lat: number; lon: number };
+
+/** 最近一次成功的位置(已是 2 位小数);用于定位偶发失败时兜底 */
+export function lastKnownPos(): (Pos & { ts: number }) | null {
+  const v = readJSON<{ lat?: number; lon?: number; ts?: number } | null>(KEYS.lastPos, null);
+  if (!v || typeof v.lat !== "number" || typeof v.lon !== "number") return null;
+  return { lat: v.lat, lon: v.lon, ts: typeof v.ts === "number" ? v.ts : 0 };
+}
+const rememberPos = (p: Pos) => writeJSON(KEYS.lastPos, { ...p, ts: Date.now() });
+
+function once(opts: PositionOptions): Promise<Pos> {
   return new Promise((resolve, reject) => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return reject(new GeoError("unsupported"));
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: r2(p.coords.latitude), lon: r2(p.coords.longitude) }),
-      (e) => reject(new GeoError(e.code === 1 ? "denied" : e.code === 3 ? "timeout" : "unavailable")),
-      { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 10 * 60 * 1000 }
+      (e) => reject(Object.assign(new Error("geo"), { c: e.code })),
+      opts
     );
   });
+}
+
+/** watchPosition 兜底:有些 iOS 上 getCurrentPosition 反复失败但 watch 能出结果 */
+function watchOnce(ms: number): Promise<Pos> {
+  return new Promise((resolve, reject) => {
+    let id: number | null = null;
+    const done = (fn: () => void) => {
+      if (id != null) navigator.geolocation.clearWatch(id);
+      clearTimeout(t);
+      fn();
+    };
+    const t = setTimeout(() => done(() => reject(Object.assign(new Error("geo"), { c: 3 }))), ms);
+    id = navigator.geolocation.watchPosition(
+      (p) => done(() => resolve({ lat: r2(p.coords.latitude), lon: r2(p.coords.longitude) })),
+      (e) => done(() => reject(Object.assign(new Error("geo"), { c: e.code }))),
+      { enableHighAccuracy: false, timeout: ms, maximumAge: 0 }
+    );
+  });
+}
+
+const codeOf = (e: unknown): number => (e as { c?: number })?.c ?? 2;
+
+/**
+ * 取当前位置。iOS(尤其主屏幕 App)常见:系统定位已开,但第一次请求被当成「拒绝」(code 1)或瞬时失败。
+ * 所以:① 低精度(允许 10 分钟缓存) → ② 高精度、不用缓存 → ③ watchPosition。
+ * 只有三步都失败、且 Permissions API 确认 denied 才报「没有权限」;其余按「暂时拿不到」处理并走兜底。
+ */
+export async function getPosition(timeoutMs = 8000): Promise<Pos> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) throw new GeoError("unsupported");
+  const steps: (() => Promise<Pos>)[] = [
+    () => once({ enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 10 * 60 * 1000 }),
+    () => once({ enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 }),
+    () => watchOnce(Math.min(timeoutMs, 5000)),
+  ];
+  let last = 2;
+  let denials = 0;
+  for (let i = 0; i < steps.length; i++) {
+    try {
+      const p = await steps[i]();
+      rememberPos(p);
+      return p;
+    } catch (e) {
+      last = codeOf(e);
+      if (last === 1) denials++; // 真被拒时浏览器会立刻失败、不弹窗,所以三步都试一遍没有代价;iOS 的 Permissions 状态偶尔过期,不能只信它
+    }
+  }
+  const st = await permState("geolocation");
+  if (st === "denied") throw new GeoError("denied", st, true);
+  // 其余情况(含三次都是 code 1 但 Permissions API 没说 denied):不武断地报「没权限」,让上层走兜底并给出提示
+  throw new GeoError(last === 3 ? "timeout" : "unavailable", st, denials > 0);
 }
 
 /* ───────── 网络(必须有超时) ───────── */
@@ -115,30 +195,92 @@ export async function reverseGeocode(lat: number, lon: number): Promise<string |
   }
 }
 
+/** BigDataCloud 无参数调用 = 按 IP 反查大致位置(城市级)。最后的兜底 */
+async function ipPosition(): Promise<(Pos & { place?: string }) | null> {
+  try {
+    const j = (await getJSON("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=zh", 6000)) as {
+      latitude?: number;
+      longitude?: number;
+      city?: string;
+      locality?: string;
+      principalSubdivision?: string;
+    };
+    if (typeof j.latitude !== "number" || typeof j.longitude !== "number") return null;
+    return { lat: r2(j.latitude), lon: r2(j.longitude), place: j.city || j.locality || j.principalSubdivision || undefined };
+  } catch {
+    return null;
+  }
+}
+
 export interface Located {
   lat?: number;
   lon?: number;
   place?: string;
   weather?: Weather;
+  /** 位置来源:gps=本次定位成功;last=沿用上次位置;ip=按网络大致位置 */
+  src?: "gps" | "last" | "ip";
   /** 面向用户的失败原因(定位失败 / 天气失败) */
   error?: string;
 }
 
-/** 一次拿齐:位置 → (天气 ‖ 地名)。任何一步失败都不抛错,返回已拿到的部分 + error */
-export async function locateWeather(): Promise<Located> {
-  let pos: { lat: number; lon: number };
-  try {
-    pos = await getPosition();
-  } catch (e) {
-    return { error: e instanceof GeoError ? GEO_TEXT[e.code] : GEO_TEXT.unavailable };
-  }
-  const [w, place] = await Promise.allSettled([fetchWeather(pos.lat, pos.lon), reverseGeocode(pos.lat, pos.lon)]);
+async function weatherAt(pos: Pos, hint?: string): Promise<Pick<Located, "weather" | "place" | "error">> {
+  const [w, place] = await Promise.allSettled([fetchWeather(pos.lat, pos.lon), hint ? Promise.resolve(hint) : reverseGeocode(pos.lat, pos.lon)]);
   return {
-    ...pos,
     weather: w.status === "fulfilled" ? w.value : undefined,
     place: place.status === "fulfilled" ? place.value : undefined,
     error: w.status === "rejected" ? "天气获取失败(网络不通?)" : undefined,
   };
+}
+
+/**
+ * 一次拿齐:位置 → (天气 ‖ 地名)。任何一步失败都不抛错,返回已拿到的部分 + error。
+ * 定位失败时依次兜底:上次位置 → IP 大致位置(此时 error 里说明原因,天气仍然可用)。
+ * allowFallback=false 时只认真实定位。
+ */
+export async function locateWeather(allowFallback = true): Promise<Located> {
+  let pos: Pos;
+  try {
+    pos = await getPosition();
+  } catch (e) {
+    const why = geoText(e);
+    if (!allowFallback) return { error: why };
+    const lp = lastKnownPos();
+    if (lp) {
+      const r = await weatherAt(lp);
+      return { lat: lp.lat, lon: lp.lon, ...r, src: "last", error: `${why};先用了上次的位置` };
+    }
+    const ip = await ipPosition();
+    if (ip) {
+      const r = await weatherAt(ip, ip.place);
+      return { lat: ip.lat, lon: ip.lon, ...r, src: "ip", error: `${why};先用了网络大致位置` };
+    }
+    return { error: why };
+  }
+  const r = await weatherAt(pos);
+  return { ...pos, ...r, src: "gps" };
+}
+
+/**
+ * 不弹任何权限窗的「静默取天气」(主页推荐用):Permissions 已 granted 才真定位,
+ * 否则用上次位置 → IP 大致位置。结果缓存 1 小时。
+ */
+export async function quietWeather(): Promise<{ weather: Weather; place?: string } | null> {
+  const c = readJSON<{ ts?: number; weather?: Weather; place?: string } | null>(KEYS.wxCache, null);
+  if (c?.weather && typeof c.ts === "number" && Date.now() - c.ts < 3600_000) return { weather: c.weather, place: c.place };
+  let pos: (Pos & { place?: string }) | null = null;
+  if ((await permState("geolocation")) === "granted") {
+    try {
+      pos = await getPosition(6000);
+    } catch {
+      /* 走兜底 */
+    }
+  }
+  pos ??= lastKnownPos() ?? (await ipPosition());
+  if (!pos) return null;
+  const r = await weatherAt(pos, pos.place);
+  if (!r.weather) return null;
+  writeJSON(KEYS.wxCache, { ts: Date.now(), weather: r.weather, place: r.place });
+  return { weather: r.weather, place: r.place };
 }
 
 /** 权限状态(Permissions API 不支持时返回 unknown) */
