@@ -118,3 +118,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   store 里有 effect 在 db 变化时自动跑(幂等,同步下来旧客户端数据也会被再次合并)。自测:`node --experimental-strip-types scripts/test-notes.mjs`。
 - 日详情的已做活动是 chips(图标+名+✕),没有备注输入条;综合备注 `DayNote` textarea 7 行、可拉伸、无字数限制。
 - `DB.checkins`(M19 新增,**可能缺失**:读取一律 `?? {}`)每天一条天气打卡 `Checkin`(id=date),随 colday.json 同步;mergeDB/diffStats/syncOnce/wipe/replaceDB 都已带上。
+- **媒体层(M19.4)**:`weather.ts`(定位 `getPosition`→Open-Meteo `fetchWeather`→BigDataCloud 反查地名;经纬度只留 2 位小数;全部有超时)、
+  `photoStore.ts`(IndexedDB `colday-media`,blobs+meta,**本地最多 300 张**:`pickEvictions` 只淘汰已上传的、按最早入库;未上传受保护)、
+  `media.ts`(`encodeFrame` 长边≤960+WebP q0.6(Safari 回退 JPEG);`uploadPhoto/downloadPhoto/deleteRemote` 复用 sync.ts 的 relay/fetch/commit;`usePhoto` 读本地/按需下载;`useMediaSync` 补传+启动时 gc)。
+  照片 bucket 路径 `ootd/<date>-<ts>.webp`;`Checkin.up` 标记已上传,别的设备只有 up=true 才会去下载。`media.ts` 依赖 store,**store 不能 import media**(循环)。
