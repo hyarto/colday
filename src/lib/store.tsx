@@ -8,12 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Activity, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/types";
+import type { Activity, Checkin, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/types";
 import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
 import { emptyDB } from "./seed";
 import { errText, mergeDB, syncWithTimeout, type SyncStats } from "./sync";
 import { fixActivityColors, sanitizeCustomColors } from "./palette";
+import { migrateNotes } from "./notes";
 import { KEYS, readJSON, safeGet, safeRemove, safeSet, writeJSON } from "./storage";
 
 const WIPE_UNDO_MS = 24 * 3600 * 1000;
@@ -61,9 +62,10 @@ function loadDB(): DB {
       const o = JSON.parse(raw) as Partial<DB>;
       const db: DB = { ...emptyDB(), ...o, v: 1 };
       db.activities = fixActivityColors(db.activities ?? {}); // M17:颜色统一成 #rrggbb(旧数据/外来数据防御)
+      db.checkins = db.checkins ?? {}; // M19:旧数据没有该字段
       // 清理过期墓碑
       const cutoff = Date.now() - 120 * 864e5;
-      for (const k of ["activities", "logs", "expenses", "days"] as const) {
+      for (const k of ["activities", "logs", "expenses", "days", "checkins"] as const) {
         const m = db[k] as Record<string, { deleted?: boolean; updatedAt: number }>;
         for (const id in m) if (m[id].deleted && m[id].updatedAt < cutoff) delete m[id];
       }
@@ -120,6 +122,11 @@ export interface Store {
   updateExpense: (id: string, patch: Partial<Pick<Expense, "amount" | "cat" | "note" | "date">>) => void;
   removeExpense: (id: string) => void;
   setDay: (date: string, patch: Partial<Pick<DayMeta, "mood" | "note">>) => void;
+  /** 天气打卡 + OOTD:每天一条,重拍覆盖 */
+  saveCheckin: (date: string, data: Omit<Checkin, "id" | "date" | "updatedAt" | "deleted">) => void;
+  removeCheckin: (date: string) => void;
+  /** 照片上传完成后标记(让别的设备知道可以下载) */
+  markCheckinUp: (date: string, file: string) => void;
   replaceDB: (db: DB) => void;
   wipe: () => void;
   /** 24h 内撤销最近一次清空;返回是否成功 */
@@ -195,6 +202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logs: { ...prev.logs },
         expenses: { ...prev.expenses },
         days: { ...prev.days },
+        checkins: { ...(prev.checkins ?? {}) },
       };
       fn(next, Date.now());
       return next;
@@ -339,6 +347,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [mutate]
   );
 
+  const saveCheckin = useCallback<Store["saveCheckin"]>(
+    (date, data) =>
+      mutate((d, now) => {
+        d.checkins[date] = { ...data, id: date, date, updatedAt: now };
+      }),
+    [mutate]
+  );
+  const removeCheckin = useCallback(
+    (date: string) =>
+      mutate((d, now) => {
+        const c = d.checkins[date];
+        if (c) d.checkins[date] = tomb(c, ["id", "date", "ts"], now);
+      }),
+    [mutate]
+  );
+  const markCheckinUp = useCallback(
+    (date: string, file: string) =>
+      mutate((d, now) => {
+        const c = d.checkins[date];
+        // 只在还是同一张照片时标记(上传期间用户可能已经重拍)
+        if (c && !c.deleted && c.file === file && !c.up) d.checkins[date] = { ...c, up: true, updatedAt: now };
+      }),
+    [mutate]
+  );
+
   const replaceDB = useCallback((next: DB) => {
     // 导入：按条目合并（导入的当作较新）
     const now = Date.now();
@@ -354,6 +387,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logs: stamp(next.logs ?? {}),
         expenses: stamp(next.expenses ?? {}),
         days: stamp(next.days ?? {}),
+        checkins: stamp(next.checkins ?? {}),
       })
     );
     setRev((r) => r + 1);
@@ -368,8 +402,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logs: ["id", "date", "activityId", "count"],
         expenses: ["id", "date"],
         days: ["id", "date"],
+        checkins: ["id", "date", "ts"],
       } as const;
-      for (const k of ["activities", "logs", "expenses", "days"] as const) {
+      for (const k of ["activities", "logs", "expenses", "days", "checkins"] as const) {
         const m = d[k] as Record<string, { deleted?: boolean; updatedAt: number }>;
         for (const id in m) m[id] = tomb(m[id], [...keep[k]], now);
       }
@@ -386,6 +421,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setPrefsState((p) => ({ ...p, wipedAt: undefined }));
     return true;
   }, [replaceDB]);
+
+  // M19:历史活动备注 → 每日综合备注(有活动备注才会动;同步下来旧数据时也会再跑一次)
+  useEffect(() => {
+    if (!migrateNotes(db, 0)) return;
+    setDB((cur) => migrateNotes(cur, Date.now()) ?? cur);
+    setRev((r) => r + 1);
+  }, [db]);
 
   // 过期的清空快照直接丢掉,释放存储
   useEffect(() => {
@@ -492,6 +534,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateExpense,
     removeExpense,
     setDay,
+    saveCheckin,
+    removeCheckin,
+    markCheckinUp,
     replaceDB,
     wipe,
     undoWipe,

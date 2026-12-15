@@ -93,7 +93,7 @@ export function makeFetch(cfg: SyncConfig, base = ""): typeof fetch {
 }
 
 /** 中转不可用时自动退回直连 */
-async function withFallback<T>(cfg: SyncConfig, fn: (c: SyncConfig) => Promise<T>): Promise<T> {
+export async function withFallback<T>(cfg: SyncConfig, fn: (c: SyncConfig) => Promise<T>): Promise<T> {
   try {
     return await fn(cfg);
   } catch (e) {
@@ -113,7 +113,7 @@ export function hubs(cfg: SyncConfig) {
   return { read, write };
 }
 
-const auth = (cfg: SyncConfig) => ({ Authorization: `Bearer ${cfg.token}` });
+export const auth = (cfg: SyncConfig) => ({ Authorization: `Bearer ${cfg.token}` });
 
 /** 用 token 查询持有者名，用于默认桶 `持有者/colday` */
 export function whoami(cfg: SyncConfig): Promise<string> {
@@ -149,10 +149,11 @@ function normalize(x: unknown): DB {
     logs: o.logs ?? {},
     expenses: o.expenses ?? {},
     days: o.days ?? {},
+    checkins: o.checkins ?? {},
   };
 }
 
-const repoId = (cfg: SyncConfig) => `${cfg.owner}/${cfg.bucket}`;
+export const repoId = (cfg: SyncConfig) => `${cfg.owner}/${cfg.bucket}`;
 
 export function pull(cfg: SyncConfig): Promise<DB | null> {
   return withFallback(cfg, pullRaw);
@@ -181,7 +182,7 @@ async function pullRaw(cfg: SyncConfig): Promise<DB | null> {
 
 const ensured = new Set<string>();
 
-async function ensureRepo(cfg: SyncConfig, write: string) {
+export async function ensureRepo(cfg: SyncConfig, write: string) {
   const key = `${write}|${cfg.kind}|${repoId(cfg)}`;
   if (ensured.has(key)) return;
   const fetch = makeFetch(cfg);
@@ -270,8 +271,9 @@ export function mergeDB(a: DB, b: DB): DB {
   const [logs, c2] = mergeMap(a.logs, b.logs);
   const [expenses, c3] = mergeMap(a.expenses, b.expenses);
   const [days, c4] = mergeMap(a.days, b.days);
-  if (!(c1 || c2 || c3 || c4)) return a;
-  return { v: 1, activities: fixActivityColors(activities), logs, expenses, days };
+  const [checkins, c5] = mergeMap(a.checkins ?? {}, b.checkins ?? {});
+  if (!(c1 || c2 || c3 || c4 || c5)) return a.checkins ? a : { ...a, checkins };
+  return { v: 1, activities: fixActivityColors(activities), logs, expenses, days, checkins };
 }
 
 function newerThan(remote: Record<string, Stamped>, merged: Record<string, Stamped>) {
@@ -308,9 +310,10 @@ export function diffStats(local: DB, remote: DB | null, lastSync = 0): SyncStats
     { key: "logs", label: (x) => `${x.date} ${actName(String(x.activityId))}`.trim() },
     { key: "expenses", label: (x) => `${x.date} 记账 ${x.amount ?? ""}`.trim() },
     { key: "days", label: (x) => `${x.date} 日记` },
+    { key: "checkins", label: (x) => `${x.date} 天气打卡` },
   ];
   for (const { key, label } of cols) {
-    const l = local[key] as unknown as AnyMap;
+    const l = (local[key] ?? {}) as unknown as AnyMap;
     const r = (remote?.[key] ?? {}) as unknown as AnyMap;
     for (const k in l) if (!r[k] || r[k].updatedAt < l[k].updatedAt) st.pushed++;
     for (const k in r) {
@@ -330,7 +333,8 @@ export async function syncOnce(cfg: SyncConfig, local: DB): Promise<{ merged: DB
     newerThan(remote.activities, merged.activities) ||
     newerThan(remote.logs, merged.logs) ||
     newerThan(remote.expenses, merged.expenses) ||
-    newerThan(remote.days, merged.days);
+    newerThan(remote.days, merged.days) ||
+    newerThan(remote.checkins ?? {}, merged.checkins ?? {});
   const stats = diffStats(local, remote, cfg.lastSync ?? 0);
   if (need) await push(cfg, merged);
   return { merged, pushed: need, stats };

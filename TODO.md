@@ -132,7 +132,7 @@
 
 ## 🔲 M19 — 天气打卡 + OOTD(一个按钮) / 摄像头+定位权限 / 备注合并为每日综合备注
 > 用户需求(直接提出,不对应 F-xx/BUG-xx)。每个子步骤做完立即 commit + push;文档与代码同一个 commit。
-- [~] M19.1 排期 + 设计(本节)
+- [x] M19.1 排期 + 设计(本节)
   - **备注**:活动级备注废弃(`Log.note` 保留字段仅作迁移用),只有 `DayMeta.note` 每日综合备注。迁移 `migrateNotes`(纯函数,`src/lib/notes.ts`):
     把每条 log 的 note 以「活动名:备注」追加进当天 DayMeta.note 并清掉 log.note(幂等;同步合并到旧客户端数据后会再跑一次)。
   - **日详情**:已做活动不再显示备注长条(只有图标+名称+✕);综合备注 textarea 放大(≥6 行、可纵向拉伸),不再 maxLength。
@@ -144,8 +144,8 @@
   - **天气**:`navigator.geolocation` → Open-Meteo(免 key,CORS)取当前+当日最高最低;地名用 BigDataCloud 反查(尽力而为,失败只显示经纬度)。拍照页一打开就并行请求定位+天气。
   - **入口**:主页 TodayCard 头部新增一个按钮(相机+天气图标,已打卡时显示当天缩略图),点击进入拍照页;旁边小按钮进入「回看」网格;日详情顶部也显示当天照片+天气。
   - **权限**:设置页新增「权限」面板,可主动申请摄像头 / 位置并显示状态(Permissions API,不支持则只显示“未知”)。
-- [ ] M19.2 数据层:types(Checkin/Weather/DB.checkins)、seed、store(saveCheckin/removeCheckin/markUploaded、loadDB/mergeDB/replaceDB/wipe/diffStats/normalize 带上 checkins)、`notes.ts` 迁移 + 自测脚本
-- [ ] M19.3 备注 UI:日详情去掉活动备注长条、综合备注输入框放大;启动时迁移历史备注
+- [x] M19.2 数据层(已落地,`scripts/test-notes.mjs` 通过):types(Checkin/Weather/DB.checkins)、seed、store(saveCheckin/removeCheckin/markUploaded、loadDB/mergeDB/replaceDB/wipe/diffStats/normalize 带上 checkins)、`notes.ts` 迁移 + 自测脚本
+- [x] M19.3 备注 UI(已落地:活动改 chips,综合备注 7 行可拉伸):日详情去掉活动备注长条、综合备注输入框放大;启动时迁移历史备注
 - [ ] M19.4 媒体层:`photoStore.ts`(IndexedDB + 300 张 LRU 淘汰)、`weather.ts`(定位/天气/反查/WMO 码表)、`media.ts`(bucket 上传/下载)、sync.ts 导出所需函数
 - [ ] M19.5 UI:`CheckinSheet`(摄像头预览/拍照/确认/只记天气兜底)、`CheckinGallery`(回看)、TodayCard 按钮、日详情展示、Icon 加 camera
 - [ ] M19.6 设置页权限面板 + 后台补传队列(`MediaSync`)

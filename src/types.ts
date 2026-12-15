@@ -34,6 +34,7 @@ export interface Log extends Stamped {
   activityId: string;
   /** 恒为 1(做了)；0 + note 表示仅有备注 */
   count: number;
+  /** @deprecated M19:活动级备注已废弃,启动时自动合并进当天的 DayMeta.note(见 lib/notes.ts) */
   note?: string;
 }
 
@@ -52,12 +53,45 @@ export interface DayMeta extends Stamped {
   note?: string;
 }
 
+/** 天气快照(Open-Meteo,单位:℃ / % / km/h) */
+export interface Weather {
+  code: number; // WMO 天气码
+  temp: number; // 当前气温
+  feels?: number; // 体感
+  hi?: number; // 当日最高
+  lo?: number; // 当日最低
+  hum?: number; // 相对湿度
+  wind?: number; // 风速
+  pop?: number; // 当日最大降水概率
+}
+
+/** 天气打卡 + OOTD(每天一条,id = 日期;重拍覆盖) */
+export interface Checkin extends Stamped {
+  id: string; // = date
+  date: string;
+  ts: number; // 拍摄时间戳
+  /** bucket 里的文件路径(ootd/<date>-<ts>.webp);没有照片(只记天气)时为空 */
+  file?: string;
+  /** 照片已上传到 bucket(别的设备只有看到 up 才去下载) */
+  up?: boolean;
+  w?: number;
+  h?: number;
+  bytes?: number;
+  mime?: string;
+  lat?: number; // 保留 2 位小数(约 1km),不记录精确位置
+  lon?: number;
+  place?: string;
+  weather?: Weather;
+}
+
 export interface DB {
   v: 1;
   activities: Record<string, Activity>;
   logs: Record<string, Log>;
   expenses: Record<string, Expense>;
   days: Record<string, DayMeta>;
+  /** M19 新增;旧数据/旧云端文件没有这个字段,读取处一律 `?? {}` */
+  checkins: Record<string, Checkin>;
 }
 
 export type EndpointKind = "relay" | "direct" | "mirror" | "custom";

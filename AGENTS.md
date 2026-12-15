@@ -112,3 +112,9 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 同步:`syncOnce` 返回 `stats{pulled,pushed,overwritten}`,store 里 `syncInfo` 暴露给设置页;覆盖判定 = 本地 `updatedAt > lastSync` 且云端更新。
 - iOS 没有 `beforeinstallprompt`:设置页用 `isIOS()` 显示两步图解弹层。
 - M12(休闲图标)已完成;待办的下一批是 `TODO.md` 的 M13(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。
+
+## 每日综合备注 + 天气打卡/OOTD(M19,进行中,详见 TODO.md)
+- **备注只有每日综合备注** `DayMeta.note`。`Log.note` 已废弃(类型里保留仅为迁移):`src/lib/notes.ts` 的 `migrateNotes` 把「活动名:备注」追加到当天综合备注并清掉 log.note;
+  store 里有 effect 在 db 变化时自动跑(幂等,同步下来旧客户端数据也会被再次合并)。自测:`node --experimental-strip-types scripts/test-notes.mjs`。
+- 日详情的已做活动是 chips(图标+名+✕),没有备注输入条;综合备注 `DayNote` textarea 7 行、可拉伸、无字数限制。
+- `DB.checkins`(M19 新增,**可能缺失**:读取一律 `?? {}`)每天一条天气打卡 `Checkin`(id=date),随 colday.json 同步;mergeDB/diffStats/syncOnce/wipe/replaceDB 都已带上。

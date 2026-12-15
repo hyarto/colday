@@ -9,20 +9,10 @@ import { ActivityTile } from "./ActivityTile";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
 
-function NoteInput({
-  value,
-  onSave,
-  placeholder,
-  multiline,
-}: {
-  value: string;
-  onSave: (v: string) => void;
-  placeholder?: string;
-  multiline?: boolean;
-}) {
+/** 每日综合备注:输入即 500ms 防抖保存 + blur + 卸载兜底(BUG-01 的模式) */
+function DayNote({ value, onSave }: { value: string; onSave: (v: string) => void }) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
-  // BUG-01:输入即防抖保存 + 卸载(Esc/遮罩关闭)时兜底保存,不再只靠 blur
   const latest = useRef({ v, value, onSave });
   latest.current = { v, value, onSave };
   const saved = useRef(value); // 最近一次已提交的值
@@ -42,14 +32,17 @@ function NoteInput({
     return () => clearTimeout(t);
   }, [v]);
   useEffect(() => flush, []);
-  const common = {
-    className: "field !py-1.5 !text-sm",
-    placeholder,
-    value: v,
-    onChange: (e: { target: { value: string } }) => setV(e.target.value),
-    onBlur: flush,
-  };
-  return multiline ? <textarea rows={2} {...common} /> : <input maxLength={60} {...common} />;
+  return (
+    <textarea
+      rows={7}
+      className="field min-h-[11rem] w-full resize-y !py-2.5 !text-base leading-relaxed"
+      placeholder="📝"
+      aria-label="今日备注"
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={flush}
+    />
+  );
 }
 
 /** 点 + 后才出现:选择要给这一天打卡的活动(点一下打卡/再点取消) */
@@ -120,23 +113,18 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
         ))}
       </div>
 
-      {/* 当天做了什么(只读列表 + 加号;不再显示快捷卡片) */}
-      <div className="mb-4 space-y-2">
+      {/* 当天做了什么(只读 chips + 加号;活动不再有单独备注,统一写在下面的「今日备注」) */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         {logs.map((l) => {
           const a = idx.byId.get(l.activityId)!;
           return (
-            <div key={l.id} className="doodle-sm flex items-center gap-2 p-2" style={{ background: a.color + "26" }}>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white">
-                <ActivityIcon icon={a.icon} color={a.color} size={28} />
+            <div key={l.id} className="doodle-sm flex items-center gap-1.5 py-1 pr-1 pl-1.5" style={{ background: a.color + "30" }}>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-white">
+                <ActivityIcon icon={a.icon} color={a.color} size={22} />
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-sm font-black">
-                  <span className="truncate">{a.name}</span>
-                  {a.archived && <span className="shrink-0 rounded-full border border-ink/40 bg-white/70 px-1.5 text-[10px] font-bold text-ink-soft">已归档</span>}
-                </div>
-                <NoteInput value={l.note ?? ""} placeholder="✏️" onSave={(v) => s.setLog(a.id, date, { note: v })} />
-              </div>
-              <RoundBtn icon="x" size={30} color="#fff" onClick={() => s.tap(a.id, date)} label={`取消「${a.name}」`} />
+              <span className="max-w-[9rem] truncate text-sm font-black">{a.name}</span>
+              {a.archived && <span className="shrink-0 rounded-full border border-ink/40 bg-white/70 px-1.5 text-[10px] font-bold text-ink-soft">已归档</span>}
+              <RoundBtn icon="x" size={26} color="#fff" onClick={() => s.tap(a.id, date)} label={`取消「${a.name}」`} />
             </div>
           );
         })}
@@ -145,11 +133,11 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
           onClick={() => setPicking(true)}
           aria-label="添加活动"
           className={cn(
-            "press flex w-full items-center justify-center rounded-2xl border-2 border-dashed border-ink/50 bg-white/60 text-ink-soft",
-            logs.length === 0 ? "py-6" : "py-2.5"
+            "press flex items-center justify-center rounded-2xl border-2 border-dashed border-ink/50 bg-white/60 text-ink-soft",
+            logs.length === 0 ? "w-full py-6" : "h-11 w-14"
           )}
         >
-          <Icon n="plus" size={logs.length === 0 ? 30 : 24} sw={3} />
+          <Icon n="plus" size={logs.length === 0 ? 30 : 22} sw={3} />
         </button>
       </div>
 
@@ -204,8 +192,8 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
         )}
       </div>
 
-      {/* 日记 */}
-      <NoteInput multiline value={meta?.note ?? ""} placeholder="📝" onSave={(v) => s.setDay(date, { note: v })} />
+      {/* 每日综合备注 */}
+      <DayNote value={meta?.note ?? ""} onSave={(v) => s.setDay(date, { note: v })} />
     </Sheet>
   );
 }
