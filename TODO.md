@@ -154,7 +154,7 @@
 - 未在真机验证(沙箱没有可用浏览器/摄像头):实际拍照 → WebP 编码 → IndexedDB → bucket 上传这条链路只做了代码审查 + `pickEvictions` 单测,首次真机使用请重点看:iOS 是否回退 JPEG、bucket 里是否出现 `ootd/` 文件。
 - 后续想法(未排期):按天气/温度筛选穿搭、周/月穿搭拼图、历史日期补拍(从相册选)、缩略图单独缓存、bucket 里孤儿照片清理、天气打卡提醒。
 
-## 🔲 M20 — iOS 定位权限误报修复 + OOTD/天气卡片 + 相似天气历史穿搭推送
+## ✅ M20 — iOS 定位权限误报修复 + OOTD/天气卡片 + 相似天气历史穿搭推送
 > 用户需求(直接提出)。每个子步骤做完立即 commit + push;文档与代码同一个 commit。
 - **问题**:iOS 已开启定位,进入 OOTD 仍提示「没有位置权限」。可能根因:(1) 定位请求排在 `await getUserMedia` 之后,脱离了用户手势,且和相机弹窗相邻,iOS 会直接回 PERMISSION_DENIED;
   (2) `getCurrentPosition` 只试一次,iOS 偶发的瞬时失败(code 1/2)被一概当成「没权限」;(3) 没有兜底(上次位置/IP 近似位置),也没有手动「重新定位」按钮。
@@ -163,7 +163,11 @@
 - [x] M20.2 (`scripts/test-ootd.mjs` 通过) `ootd.ts` 纯函数:天气相似度(体感/最高最低/降水/WMO 类别)+ 选择(阈值内随机,排除今天与当前展示)+ `scripts/test-ootd.mjs` 自测
 - [x] M20.3 (`OutfitCard.tsx`:`OutfitCard`/`OutfitViewer`/`DayFacts`/`ActChips`) `OutfitCard`:OOTD + 天气 + 当天备注 + 当天做的事情 的卡片(用于推荐、回看、日详情);全屏查看 `OutfitViewer`
 - [x] M20.4 (`OutfitPush.tsx`,挂在 Records 的 TodayCard 之后;定位兜底自测 `scripts/test-geo.mjs` 通过) 主页「今日穿搭推荐」自动推送卡片:今天天气(今日打卡 → 缓存天气 → 静默取天气,不弹权限)→ 找历史相近天气的 OOTD → 多个则随机,「换一个」;回看 Viewer 也展示备注 + 活动
-- [ ] M20.5 验证:typegen / tsc / build / build_and_start;AGENTS.md / feat/README / TODO 同步
+- [x] M20.5 验证:typegen / tsc / build / build_and_start 全过;`test-ootd.mjs` / `test-geo.mjs` / `test-notes.mjs` 通过;AGENTS.md / feat/README / TODO 已同步
+- 结果:① iOS 误报「没有位置权限」→ 多策略定位 + 区分真拒绝 + 上次位置/IP 兜底 + 手动「定位」按钮;② 主页自动出现「今日穿搭推荐」卡片(历史相近天气的 OOTD,多张随机,可换一个/今天不再推荐),点开可看天气明细 + 当天备注 + 当天做的事情;回看 Viewer 也显示备注与活动。
+- 未在真机验证(沙箱无 iOS/摄像头):请重点看 iOS 主屏幕 App 里 ① 进入拍照页是否先弹位置再弹相机 ② 顶部是否显示天气;若仍失败,顶部红字会说明是「真拒绝」还是「暂时拿不到」,点「定位」可重试。
+- 后续想法(未排期):推荐卡片分享成图(canvas 合成卡片)、按穿搭标签/风格筛选、设置里调「接近」阈值、真正的系统通知(需要服务端 Web Push,当前是应用内自动推送)。
+
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查

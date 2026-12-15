@@ -131,3 +131,15 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 测试经验:沙箱没有浏览器(无 root,装不了系统库)。组件交互测试用 jsdom(装在 /tmp/jt)+ esbuild 打包(`--platform=node --external:@huggingface/hub --alias:@=./src`),
   mock `navigator.mediaDevices/geolocation` 与 `fetch`,入口放 `/app/.pv`(用完删)。已验证流程见 TODO M19.7。
 - 已知限制:删除/重拍会尽力删 bucket 里的旧文件(失败不重试,可能留孤儿);`wipe` 不清 bucket 照片(只清本地孤儿,下次启动 gc);经纬度只存 2 位小数。
+
+## iOS 定位修复 + 穿搭卡片/相似天气推送(M20,已完成,详见 TODO.md)
+- **定位(`weather.ts`)**:`getPosition` 三步重试(低精度可缓存 → 高精度 maximumAge 0 → watchPosition),真被拒时浏览器立即失败不弹窗,所以全试一遍无代价;
+  只有三步都失败**且** Permissions API 确认 denied 才抛 `denied`(iOS 给设置路径文案 `geoText`),其余抛 `unavailable/timeout`(带 `sawDenied`)。成功位置存 `colday:lastpos:v1`(2 位小数)。
+  `locateWeather(allowFallback=true)` 失败时回退:上次位置 → IP 大致位置(BigDataCloud 无参数反查),返回 `src: gps|last|ip` + 说明性 `error`(天气仍可用)。
+  `quietWeather()` 主页推荐用:**绝不弹权限**(Permissions=granted 才真定位,否则上次位置/IP),结果缓存 1 小时 `colday:wx:v1`。
+- **拍照页(`CheckinSheet`)**:打开时**先同步发起定位**(iOS 要求在手势里,且不能排在相机弹窗之后);位置权限未决定时最多等 8 秒再开相机,两个弹窗不叠;顶栏有「定位」按钮可手动重试;保存时等位置最多 12 秒。
+- **推荐算法(`ootd.ts`,纯函数,`scripts/test-ootd.mjs`)**:`wxDistance` = 参考温度差(日均×0.6+体感×0.4)+ 最高/最低差×0.2 + 雨/雪/雷类别惩罚(雨 vs 不雨 +5,所以同温但下雨不算「接近」);
+  `pickOutfit`:距离 ≤4 的候选里**随机**挑(优先避开今天已展示过的),没有则放宽到 ≤8 取最近 3 张随机。候选 = 未删除 + 有照片 + 有天气 + 非今天。
+- **UI**:`OutfitCard.tsx`(`OutfitCard` 横版小卡、`OutfitViewer` 放大查看、`DayFacts`/`ActChips`/`useDayFacts` 当天备注 + 当天做的事情 + 心情);
+  `OutfitPush.tsx` 挂在 Records 的 TodayCard 之后:当天推荐存 `colday:ootd-push:v1`(同一天稳定,「换一个」重新抽,「✕」今天不再推荐)。回看 `CheckinGallery` 的 Viewer 也显示 `DayFacts`。
+- 「自动推送」= 应用内自动出现的卡片(PWA 无服务端,无法做真正的系统推送)。测试:`node scripts/test-geo.mjs`(esbuild 打包 weather.ts + mock geolocation/fetch)。
