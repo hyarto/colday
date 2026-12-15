@@ -1,0 +1,231 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useStore } from "@/lib/store";
+import { discardPhoto, encodeFrame, photoPath } from "@/lib/media";
+import { enforceLimit, putPhoto } from "@/lib/photoStore";
+import { locateWeather, type Located } from "@/lib/weather";
+import { cn } from "@/utils/cn";
+import { Icon } from "./Icon";
+import { RoundBtn } from "./ui";
+import { WeatherLine } from "./WeatherBits";
+
+type Phase = "starting" | "live" | "shot" | "nocam";
+
+function camErrText(e: unknown): string {
+  const n = (e as { name?: string })?.name ?? "";
+  if (typeof window !== "undefined" && !window.isSecureContext) return "摄像头只能在 https 页面使用";
+  if (n === "NotAllowedError" || n === "SecurityError") return "没有摄像头权限(请在系统/浏览器设置里允许后重试)";
+  if (n === "NotFoundError" || n === "OverconstrainedError") return "找不到摄像头";
+  if (n === "NotReadableError" || n === "AbortError") return "摄像头被其它应用占用了";
+  return "打不开摄像头";
+}
+
+/**
+ * 天气打卡 + OOTD(一个按钮):前置摄像头拍照 → 压到长边 ≤960 的低质量 WebP,
+ * 同时取位置 + 当日天气;保存后照片进本地缓存并(同步开启时)上传 bucket。
+ */
+export function CheckinSheet({ onClose }: { onClose: () => void }) {
+  const s = useStore();
+  const { today, db, prefs, toast } = s;
+  const prev = db.checkins?.[today] && !db.checkins[today].deleted ? db.checkins[today] : undefined;
+
+  const [phase, setPhase] = useState<Phase>("starting");
+  const [camErr, setCamErr] = useState("");
+  const [shot, setShot] = useState<{ blob: Blob; w: number; h: number; url: string } | null>(null);
+  const [loc, setLoc] = useState<Located | null>(null); // null = 还在取
+  const [saving, setSaving] = useState(false);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const locP = useRef<Promise<Located> | null>(null);
+  const alive = useRef(true);
+  const shotUrl = useRef<string | null>(null);
+
+  const stopStream = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+  };
+
+  const ensureLoc = useCallback(() => {
+    if (locP.current) return locP.current;
+    const p = locateWeather();
+    locP.current = p;
+    void p.then((r) => alive.current && setLoc(r));
+    return p;
+  }, []);
+
+  const startCam = useCallback(async () => {
+    setPhase("starting");
+    stopStream();
+    try {
+      const md = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
+      if (!md?.getUserMedia) throw Object.assign(new Error("unsupported"), { name: "NotFoundError" });
+      let st: MediaStream;
+      try {
+        st = await md.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+      } catch (e) {
+        if ((e as { name?: string }).name !== "OverconstrainedError") throw e;
+        st = await md.getUserMedia({ video: true, audio: false });
+      }
+      if (!alive.current) {
+        st.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      streamRef.current = st;
+      const v = videoRef.current;
+      if (v) {
+        v.srcObject = st;
+        await v.play().catch(() => {});
+      }
+      setPhase("live");
+    } catch (e) {
+      if (!alive.current) return;
+      setCamErr(camErrText(e));
+      setPhase("nocam");
+    }
+    ensureLoc(); // 摄像头权限处理完(成功或失败)后再请求位置,两个弹窗不会叠在一起
+  }, [ensureLoc]);
+
+  useEffect(() => {
+    alive.current = true;
+    void startCam();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      alive.current = false;
+      window.removeEventListener("keydown", onKey);
+      stopStream();
+      if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const snap = async () => {
+    const v = videoRef.current;
+    if (!v || phase !== "live") return;
+    try {
+      const r = await encodeFrame(v);
+      const url = URL.createObjectURL(r.blob);
+      shotUrl.current = url;
+      setShot({ ...r, url });
+      setPhase("shot");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "拍照失败", "⚠️");
+    }
+  };
+
+  const retake = () => {
+    if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
+    shotUrl.current = null;
+    setShot(null);
+    setPhase("live");
+    void videoRef.current?.play().catch(() => {});
+  };
+
+  const save = async () => {
+    if (saving) return;
+    setSaving(true);
+    const l = loc ?? (await ensureLoc()); // 定位/天气自带超时,最多再等几秒
+    const ts = Date.now();
+    let photo: { file?: string; up?: boolean; w?: number; h?: number; bytes?: number; mime?: string } = {};
+    if (shot) {
+      const mime = shot.blob.type || "image/webp";
+      const file = photoPath(today, ts, mime);
+      if (await putPhoto(file, shot.blob, false)) {
+        photo = { file, up: false, w: shot.w, h: shot.h, bytes: shot.blob.size, mime };
+        if (prev) discardPhoto(prev, prefs.sync); // 重拍:丢掉旧图(本地 + 云端)
+      } else {
+        toast("照片没存下来(存储空间不足?),只记录了天气", "⚠️");
+      }
+    }
+    if (!photo.file && prev?.file) photo = { file: prev.file, up: prev.up, w: prev.w, h: prev.h, bytes: prev.bytes, mime: prev.mime }; // 只记天气:保留原照片
+    s.saveCheckin(today, {
+      ts,
+      ...photo,
+      lat: l.lat ?? prev?.lat,
+      lon: l.lon ?? prev?.lon,
+      place: l.place ?? prev?.place,
+      weather: l.weather ?? prev?.weather,
+    });
+    void enforceLimit().then((r) => r.over > 0 && toast(`本地超过 300 张,${r.over} 张未上传的先保留(开启同步自动腾空间)`, "📷"));
+    toast(l.weather ? "打卡成功" : "已打卡(天气没取到)", "📸");
+    onClose();
+  };
+
+  const weatherOnly = async () => {
+    setShot(null);
+    await save();
+  };
+
+  const loading = loc === null;
+  const err = loc?.error;
+
+  return (
+    <div className="fixed inset-0 z-[80] flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label="天气打卡与穿搭拍照">
+      {/* 顶栏:关闭 + 天气 */}
+      <div className="relative z-10 flex items-center gap-3 px-3 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}>
+        <RoundBtn icon="x" size={40} color="#fff" onClick={onClose} label="关闭" />
+        <div className="min-w-0 flex-1 rounded-full bg-black/55 px-3 py-1.5">
+          <WeatherLine w={loc?.weather} place={loc?.place} loading={loading} className="text-white" />
+          {err && !loading && <div className="truncate text-[11px] font-bold text-sun">{err}</div>}
+        </div>
+      </div>
+
+      {/* 取景 / 预览 */}
+      <div className="relative min-h-0 flex-1">
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          autoPlay
+          className={cn("absolute inset-0 h-full w-full -scale-x-100 object-contain", phase === "live" ? "opacity-100" : "opacity-0")}
+        />
+        {phase === "shot" && shot && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={shot.url} alt="刚拍的照片" className="absolute inset-0 h-full w-full object-contain" />
+        )}
+        {phase === "starting" && <div className="absolute inset-0 flex items-center justify-center text-5xl"><span className="animate-pulse">📷</span></div>}
+        {phase === "nocam" && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
+            <div className="text-6xl">🙈</div>
+            <div className="text-base font-black">{camErr}</div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onClick={() => void startCam()} className="doodle-sm press bg-sun px-4 py-2 font-black text-ink">
+                重试
+              </button>
+              <button type="button" onClick={() => void weatherOnly()} disabled={saving} className="doodle-sm press bg-sky px-4 py-2 font-black text-ink disabled:opacity-50">
+                {saving ? "保存中…" : "只记录天气"}
+              </button>
+            </div>
+          </div>
+        )}
+        {prev && phase !== "nocam" && <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-bold">今天已打卡,重拍会覆盖</div>}
+      </div>
+
+      {/* 底栏:快门 / 重拍+保存 */}
+      <div className="relative z-10 flex items-center justify-center gap-8 px-6 pt-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.25rem)" }}>
+        {phase === "shot" ? (
+          <>
+            <button type="button" onClick={retake} disabled={saving} className="doodle-sm press flex h-14 items-center gap-1.5 bg-white px-5 font-black text-ink disabled:opacity-50">
+              <Icon n="refresh" size={22} /> 重拍
+            </button>
+            <button type="button" onClick={() => void save()} disabled={saving} className="doodle-sm press flex h-14 items-center gap-1.5 bg-mint px-6 text-lg font-black text-ink disabled:opacity-70">
+              <Icon n="check" size={24} sw={3} /> {saving ? (loading ? "等天气…" : "保存中…") : "保存"}
+            </button>
+          </>
+        ) : (
+          phase !== "nocam" && (
+            <button
+              type="button"
+              onClick={() => void snap()}
+              disabled={phase !== "live"}
+              aria-label="拍照"
+              className="press flex h-[76px] w-[76px] items-center justify-center rounded-full border-4 border-white disabled:opacity-40"
+            >
+              <span className="h-[58px] w-[58px] rounded-full bg-white" />
+            </button>
+          )
+        )}
+      </div>
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Backdrop } from "@/components/Backdrop";
 import { THEMES, themeOf } from "@/lib/themes";
 import { applyUpdate, useUpdate } from "@/lib/pwa";
+import { useMediaSync } from "@/lib/media";
 import type { Tab } from "@/types";
 import { cn } from "@/utils/cn";
 import Records from "@/views/Records";
@@ -161,6 +162,12 @@ function Welcome() {
   );
 }
 
+/** 后台:OOTD 照片补传 + 本地缓存清理(不渲染任何东西) */
+function MediaSync() {
+  useMediaSync();
+  return null;
+}
+
 function Shell() {
   const { layout, toasts, prefs, idx } = useStore();
   const ui = useUI();
@@ -170,6 +177,7 @@ function Shell() {
 
   return (
     <>
+    <MediaSync />
     <Backdrop />
     <div
       className={cn("fixed inset-0 z-[1] flex", wide ? "flex-row" : "flex-col")}

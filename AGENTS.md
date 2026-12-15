@@ -122,3 +122,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   `photoStore.ts`(IndexedDB `colday-media`,blobs+meta,**本地最多 300 张**:`pickEvictions` 只淘汰已上传的、按最早入库;未上传受保护)、
   `media.ts`(`encodeFrame` 长边≤960+WebP q0.6(Safari 回退 JPEG);`uploadPhoto/downloadPhoto/deleteRemote` 复用 sync.ts 的 relay/fetch/commit;`usePhoto` 读本地/按需下载;`useMediaSync` 补传+启动时 gc)。
   照片 bucket 路径 `ootd/<date>-<ts>.webp`;`Checkin.up` 标记已上传,别的设备只有 up=true 才会去下载。`media.ts` 依赖 store,**store 不能 import media**(循环)。
+- **UI(M19.5/6)**:`CheckinSheet`(全屏相机:先开摄像头,处理完权限后才请求定位,避免两个弹窗叠加;无摄像头/拒绝时可「只记录天气」;重拍覆盖当天并丢弃旧图)、
+  `CheckinGallery`(网格只读本地缓存,点开 `Viewer` 才从 bucket 下载;可删除/补天气/重拍)、`WeatherBits`(`WeatherLine/WeatherDetail/PhotoImg`)、`PermPanel`(设置页申请权限 + 缓存用量)。
+  入口:`TodayCard` 头部相机按钮(`ui.openCheckin()`,角标显示今日天气)+ 图片按钮(`ui.openGallery(date?)`)、日详情顶部卡片。`App.tsx` 里挂 `<MediaSync/>`(补传 + 启动 gc)。
+  `Permissions-Policy` 头:Node 走 next.config headers,静态导出走 `public/_headers`。

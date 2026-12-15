@@ -8,6 +8,10 @@ export interface UI {
   openDay: (date: string) => void;
   openExpense: (date: string, id?: string) => void;
   openEditor: (id: string | "new") => void;
+  /** 天气打卡 + OOTD:进入前置摄像头拍照页 */
+  openCheckin: () => void;
+  /** 回看天气/穿搭;可指定先看哪一天 */
+  openGallery: (date?: string) => void;
 }
 
 export const UICtx = createContext<UI | null>(null);

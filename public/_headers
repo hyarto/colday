@@ -1,3 +1,5 @@
+/*
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=()
 /sw.js
   Cache-Control: no-cache
 /manifest.webmanifest

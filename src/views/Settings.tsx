@@ -10,6 +10,7 @@ import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
 import { Btn, RoundBtn, Seg, Sheet, Toggle } from "@/components/ui";
 import { THEMES, themeOf } from "@/lib/themes";
+import { PermPanel } from "@/components/PermPanel";
 
 function Panel({ icon, color, title, right, children, id }: { icon: IconName; color: string; title: string; right?: ReactNode; children: ReactNode; id?: string }) {
   return (
@@ -465,6 +466,8 @@ export default function Settings() {
           </div>
         </Panel>
       </div>
+
+      <PermPanel />
 
       {/* 视图与数据 */}
       <Panel icon="gear" title="偏好与数据" color="#ffe28a">

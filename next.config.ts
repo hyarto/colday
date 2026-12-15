@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   pageExtensions: ["tsx", "ts", "jsx", "js", ...(staticExport ? [] : ["node.ts"])],
   images: { unoptimized: true },
   trailingSlash: false,
+  // 天气打卡 + OOTD 需要摄像头与定位;静态导出的 headers 由 public/_headers 提供
+  ...(staticExport
+    ? {}
+    : {
+        async headers() {
+          return [{ source: "/:path*", headers: [{ key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=()" }] }];
+        },
+      }),
 };
 
 export default nextConfig;

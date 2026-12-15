@@ -8,6 +8,8 @@ import { ActivityIcon } from "./ActivityIcon";
 import { ActivityTile } from "./ActivityTile";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
+import { PhotoImg, WeatherLine } from "./WeatherBits";
+import { wmo } from "@/lib/weather";
 
 /** 每日综合备注:输入即 500ms 防抖保存 + blur + 卸载兜底(BUG-01 的模式) */
 function DayNote({ value, onSave }: { value: string; onSave: (v: string) => void }) {
@@ -79,6 +81,7 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
   const spend = idx.spendByDate.get(date) ?? 0;
   const meta = idx.days.get(date);
   const [picking, setPicking] = useState(false);
+  const ck = s.db.checkins?.[date] && !s.db.checkins[date].deleted ? s.db.checkins[date] : undefined;
 
   return (
     <Sheet open onClose={onClose} z={50}>
@@ -112,6 +115,38 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
           </button>
         ))}
       </div>
+
+      {/* 天气打卡 + OOTD:有就显示缩略图+天气(点开回看);今天还没打卡则给个入口 */}
+      {ck ? (
+        <button type="button" onClick={() => ui.openGallery(date)} className="doodle-sm press mb-4 flex w-full items-center gap-3 bg-white p-2 text-left" aria-label="查看天气与穿搭">
+          <div className="h-[84px] w-[63px] shrink-0 overflow-hidden rounded-xl border-2 border-ink">
+            {ck.file ? <PhotoImg c={ck} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-3xl">{ck.weather ? wmo(ck.weather.code).emoji : "🌡️"}</div>}
+          </div>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <WeatherLine w={ck.weather} place={ck.place} />
+            {ck.weather && (
+              <div className="text-xs font-bold text-ink-soft">
+                体感 {Math.round(ck.weather.feels ?? ck.weather.temp)}° · {Math.round(ck.weather.lo ?? ck.weather.temp)}~{Math.round(ck.weather.hi ?? ck.weather.temp)}°
+                {ck.weather.pop != null && ` · 降水 ${Math.round(ck.weather.pop)}%`}
+              </div>
+            )}
+          </div>
+          <Icon n="right" size={20} />
+        </button>
+      ) : (
+        isToday && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              ui.openCheckin();
+            }}
+            className="doodle-sm press mb-4 flex w-full items-center justify-center gap-2 bg-sky/40 py-2.5 font-black"
+          >
+            <Icon n="camera" size={22} /> 🌤️ 天气打卡 + 穿搭
+          </button>
+        )
+      )}
 
       {/* 当天做了什么(只读 chips + 加号;活动不再有单独备注,统一写在下面的「今日备注」) */}
       <div className="mb-4 flex flex-wrap items-center gap-2">

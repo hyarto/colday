@@ -147,8 +147,8 @@
 - [x] M19.2 数据层(已落地,`scripts/test-notes.mjs` 通过):types(Checkin/Weather/DB.checkins)、seed、store(saveCheckin/removeCheckin/markUploaded、loadDB/mergeDB/replaceDB/wipe/diffStats/normalize 带上 checkins)、`notes.ts` 迁移 + 自测脚本
 - [x] M19.3 备注 UI(已落地:活动改 chips,综合备注 7 行可拉伸):日详情去掉活动备注长条、综合备注输入框放大;启动时迁移历史备注
 - [x] M19.4 媒体层(已落地 `weather.ts`/`photoStore.ts`/`media.ts`,`scripts/test-photostore.mjs` 通过):`photoStore.ts`(IndexedDB + 300 张 LRU 淘汰)、`weather.ts`(定位/天气/反查/WMO 码表)、`media.ts`(bucket 上传/下载)、sync.ts 导出所需函数
-- [ ] M19.5 UI:`CheckinSheet`(摄像头预览/拍照/确认/只记天气兜底)、`CheckinGallery`(回看)、TodayCard 按钮、日详情展示、Icon 加 camera
-- [ ] M19.6 设置页权限面板 + 后台补传队列(`MediaSync`)
+- [x] M19.5 UI(已落地):`CheckinSheet`(摄像头预览/拍照/确认/只记天气兜底)、`CheckinGallery`(回看)、TodayCard 按钮、日详情展示、Icon 加 camera
+- [x] M19.6 设置页权限面板(`PermPanel`,Permissions-Policy 头已加) + 后台补传队列(`MediaSync`)
 - [ ] M19.7 验证:typegen / tsc / build / build_and_start;同步 AGENTS.md / feat/README;标记 M19 完成
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)

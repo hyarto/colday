@@ -5,16 +5,20 @@ import { dom, weekdayLabel } from "@/lib/date";
 import { cn } from "@/utils/cn";
 import { QuickTiles } from "./QuickTiles";
 import { Icon } from "./Icon";
+import { wmo } from "@/lib/weather";
 
 export function TodayCard() {
-  const { idx, today, currency } = useStore();
+  const { idx, today, currency, db } = useStore();
   const ui = useUI();
   const spend = idx.spendByDate.get(today) ?? 0;
   const todo = idx.acts.filter((a) => isDue(idx, a, today));
+  const checkins = db.checkins ?? {};
+  const ck = checkins[today] && !checkins[today].deleted ? checkins[today] : undefined;
+  const hasAny = Object.values(checkins).some((c) => !c.deleted);
 
   return (
     <section className="doodle overflow-hidden !p-0">
-      <div className="flex items-center gap-3 border-b-[2.5px] border-ink bg-sun p-3">
+      <div className="flex items-center gap-2 border-b-[2.5px] border-ink bg-sun p-3">
         {/* BUG-11:打开日详情是独立的真 <button>,与「记账」是兄弟节点而非父子 */}
         <button
           type="button"
@@ -46,6 +50,24 @@ export function TodayCard() {
             )}
           </div>
         </button>
+
+        {/* 天气打卡 + OOTD:一个按钮,点了直接进前置摄像头拍照 */}
+        <button
+          type="button"
+          aria-label={ck ? "重拍今天的天气打卡与穿搭" : "天气打卡与穿搭拍照"}
+          onClick={() => ui.openCheckin()}
+          className="doodle-sm press relative flex h-11 w-11 shrink-0 items-center justify-center bg-white"
+        >
+          <Icon n="camera" size={24} />
+          <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-sky px-0.5 text-xs leading-none">
+            {ck ? (ck.weather ? wmo(ck.weather.code).emoji : "✅") : "🌤️"}
+          </span>
+        </button>
+        {hasAny && (
+          <button type="button" aria-label="回看天气与穿搭" onClick={() => ui.openGallery(ck ? today : undefined)} className="doodle-sm press flex h-11 w-9 shrink-0 items-center justify-center bg-white">
+            <Icon n="image" size={22} />
+          </button>
+        )}
 
         <button
           type="button"
