@@ -8,6 +8,7 @@ import { fmtMD, weekdayLabel } from "@/lib/date";
 import { Icon } from "./Icon";
 import { Empty, RoundBtn, Sheet } from "./ui";
 import { PhotoImg, WeatherDetail, WeatherLine } from "./WeatherBits";
+import { DayFacts } from "./OutfitCard";
 import type { Checkin } from "@/types";
 
 const PAGE = 60;
@@ -67,6 +68,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
       <div className="mb-3">
         <WeatherDetail c={c} />
       </div>
+      <DayFacts date={c.date} />
       {hasPhoto && !c.up && <div className="mb-2 text-center text-xs font-bold text-ink-soft">☁️ 照片还没上传到 bucket{s.prefs.sync.enabled ? "(稍后自动上传)" : "(开启同步后自动上传)"}</div>}
 
       <div className="flex flex-wrap items-center justify-center gap-2">

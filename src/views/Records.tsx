@@ -8,6 +8,7 @@ import { CalendarView } from "@/components/CalendarView";
 import { Icon, type IconName } from "@/components/Icon";
 import { Reminders, TrackCard } from "@/components/Reminders";
 import { TodayCard } from "@/components/TodayCard";
+import { OutfitPush } from "@/components/OutfitPush";
 
 function Stat({ icon, value, color }: { icon: IconName; value: string; color: string }) {
   return (
@@ -79,6 +80,7 @@ export default function Records() {
       <div className="grid h-full grid-cols-[minmax(290px,38%)_minmax(0,1fr)] gap-4 p-4 xl:gap-5 xl:p-5">
         <div className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">
           <TodayCard />
+          <OutfitPush />
           <TrackCard />
         </div>
         <div className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">
@@ -93,6 +95,7 @@ export default function Records() {
     <div className="space-y-4 p-4">
       <Reminders />
       <TodayCard />
+      <OutfitPush />
       <TrackCard />
       {calendar}
     </div>

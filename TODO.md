@@ -160,9 +160,9 @@
   (2) `getCurrentPosition` 只试一次,iOS 偶发的瞬时失败(code 1/2)被一概当成「没权限」;(3) 没有兜底(上次位置/IP 近似位置),也没有手动「重新定位」按钮。
 - [x] M20.1 排期(本节) + 定位修复(已落地 `weather.ts` getPosition/locateWeather/quietWeather、`CheckinSheet` 先定位后开相机 + 重新定位按钮):`getPosition` 改为多策略(低精度 → 高精度 → watchPosition)+ 用 Permissions API 区分「真拒绝」与「瞬时失败」;
   成功的位置缓存 `colday:lastpos:v1`;失败时回退上次位置 → IP 近似位置(BigDataCloud 无参数反查);提示文案区分(含 iOS 设置路径);拍照页**先在点击手势里发起定位**再开摄像头;拍照页加「重新定位」按钮
-- [ ] M20.2 `ootd.ts` 纯函数:天气相似度(体感/最高最低/降水/WMO 类别)+ 选择(阈值内随机,排除今天与当前展示)+ `scripts/test-ootd.mjs` 自测
-- [ ] M20.3 `OutfitCard`:OOTD + 天气 + 当天备注 + 当天做的事情 的卡片(用于推荐、回看、日详情);全屏查看 `OutfitViewer`
-- [ ] M20.4 主页「今日穿搭推荐」自动推送卡片:今天天气(今日打卡 → 缓存天气 → 静默取天气,不弹权限)→ 找历史相近天气的 OOTD → 多个则随机,「换一个」;回看 Viewer 也展示备注 + 活动
+- [x] M20.2 (`scripts/test-ootd.mjs` 通过) `ootd.ts` 纯函数:天气相似度(体感/最高最低/降水/WMO 类别)+ 选择(阈值内随机,排除今天与当前展示)+ `scripts/test-ootd.mjs` 自测
+- [x] M20.3 (`OutfitCard.tsx`:`OutfitCard`/`OutfitViewer`/`DayFacts`/`ActChips`) `OutfitCard`:OOTD + 天气 + 当天备注 + 当天做的事情 的卡片(用于推荐、回看、日详情);全屏查看 `OutfitViewer`
+- [x] M20.4 (`OutfitPush.tsx`,挂在 Records 的 TodayCard 之后;定位兜底自测 `scripts/test-geo.mjs` 通过) 主页「今日穿搭推荐」自动推送卡片:今天天气(今日打卡 → 缓存天气 → 静默取天气,不弹权限)→ 找历史相近天气的 OOTD → 多个则随机,「换一个」;回看 Viewer 也展示备注 + 活动
 - [ ] M20.5 验证:typegen / tsc / build / build_and_start;AGENTS.md / feat/README / TODO 同步
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
