@@ -230,6 +230,7 @@ export function useMediaSync() {
     if (!sig || !online || !syncReady(cfg) || busy.current) return;
     busy.current = true;
     let failed = false;
+    let sent = 0;
     (async () => {
       for (const c of pending) {
         const blob = await getPhoto(c.file!);
@@ -238,6 +239,7 @@ export function useMediaSync() {
           await uploadPhoto(cfg, c.file!, blob);
           await markUp(c.file!);
           markCheckinUp(c.date, c.file!);
+          sent++;
         } catch {
           failed = true;
           break;
@@ -246,7 +248,10 @@ export function useMediaSync() {
     })().finally(() => {
       busy.current = false;
       if (failed) setTimeout(() => setRetry((n) => n + 1), 60000); // 一分钟后重试
-      else void enforceLimit();
+      else {
+        void enforceLimit();
+        if (sent > 0) setRetry((n) => n + 1); // 上传期间若又拍了新的,再跑一轮(本轮一张没传就不再触发,避免死循环)
+      }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, online, retry, cfg.enabled, cfg.token, cfg.owner, cfg.bucket, cfg.kind, cfg.endpoint]);

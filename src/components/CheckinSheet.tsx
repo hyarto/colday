@@ -12,7 +12,7 @@ type Phase = "starting" | "live" | "shot" | "nocam";
 
 function camErrText(e: unknown): string {
   const n = (e as { name?: string })?.name ?? "";
-  if (typeof window !== "undefined" && !window.isSecureContext) return "摄像头只能在 https 页面使用";
+  if (n === "InsecureContext") return "摄像头只能在 https 页面使用";
   if (n === "NotAllowedError" || n === "SecurityError") return "没有摄像头权限(请在系统/浏览器设置里允许后重试)";
   if (n === "NotFoundError" || n === "OverconstrainedError") return "找不到摄像头";
   if (n === "NotReadableError" || n === "AbortError") return "摄像头被其它应用占用了";
@@ -58,7 +58,7 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
     stopStream();
     try {
       const md = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
-      if (!md?.getUserMedia) throw Object.assign(new Error("unsupported"), { name: "NotFoundError" });
+      if (!md?.getUserMedia) throw Object.assign(new Error("unsupported"), { name: window.isSecureContext === false ? "InsecureContext" : "NotFoundError" });
       let st: MediaStream;
       try {
         st = await md.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });

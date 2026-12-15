@@ -33,7 +33,7 @@ export function PermPanel() {
       toast("摄像头已允许", "📷");
     } catch (e) {
       const n = (e as { name?: string }).name;
-      toast(!window.isSecureContext ? "摄像头只能在 https 页面使用" : n === "NotFoundError" ? "找不到摄像头" : "摄像头没有被允许", "⚠️");
+      toast(window.isSecureContext === false ? "摄像头只能在 https 页面使用" : n === "NotFoundError" ? "找不到摄像头" : "摄像头没有被允许", "⚠️");
     }
     setBusy("");
     void refresh();

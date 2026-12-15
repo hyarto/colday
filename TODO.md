@@ -130,7 +130,7 @@
 - 结果:新增 33 个涂鸦(清洁 10 + 盥洗 10 + 个人护理 13)、3 个涂鸦分组(clean/wash/care)、3 个 emoji 分组、32 个新建模板(清洁 12 + 护理 20)。
 - 后续想法(未排期):更多护理图标(指甲钳、体重秤已有、镜子/体温计、卫生巾/纸巾)、清洁模板按家庭常用排序、模板自带提醒时间。
 
-## 🔲 M19 — 天气打卡 + OOTD(一个按钮) / 摄像头+定位权限 / 备注合并为每日综合备注
+## ✅ M19 — 天气打卡 + OOTD(一个按钮) / 摄像头+定位权限 / 备注合并为每日综合备注
 > 用户需求(直接提出,不对应 F-xx/BUG-xx)。每个子步骤做完立即 commit + push;文档与代码同一个 commit。
 - [x] M19.1 排期 + 设计(本节)
   - **备注**:活动级备注废弃(`Log.note` 保留字段仅作迁移用),只有 `DayMeta.note` 每日综合备注。迁移 `migrateNotes`(纯函数,`src/lib/notes.ts`):
@@ -149,7 +149,10 @@
 - [x] M19.4 媒体层(已落地 `weather.ts`/`photoStore.ts`/`media.ts`,`scripts/test-photostore.mjs` 通过):`photoStore.ts`(IndexedDB + 300 张 LRU 淘汰)、`weather.ts`(定位/天气/反查/WMO 码表)、`media.ts`(bucket 上传/下载)、sync.ts 导出所需函数
 - [x] M19.5 UI(已落地):`CheckinSheet`(摄像头预览/拍照/确认/只记天气兜底)、`CheckinGallery`(回看)、TodayCard 按钮、日详情展示、Icon 加 camera
 - [x] M19.6 设置页权限面板(`PermPanel`,Permissions-Policy 头已加) + 后台补传队列(`MediaSync`)
-- [ ] M19.7 验证:typegen / tsc / build / build_and_start;同步 AGENTS.md / feat/README;标记 M19 完成
+- [x] M19.7 验证:typegen / tsc / build / build_and_start 全过;jsdom 交互测试通过(备注合并、日详情无备注条、摄像头被拒→只记天气、回看/删除);AGENTS.md / feat/README 已同步
+- 结果:主页相机按钮一键「天气打卡 + OOTD」;历史活动备注自动并入每日综合备注;日详情只留活动 chips + 大号综合备注。
+- 未在真机验证(沙箱没有可用浏览器/摄像头):实际拍照 → WebP 编码 → IndexedDB → bucket 上传这条链路只做了代码审查 + `pickEvictions` 单测,首次真机使用请重点看:iOS 是否回退 JPEG、bucket 里是否出现 `ootd/` 文件。
+- 后续想法(未排期):按天气/温度筛选穿搭、周/月穿搭拼图、历史日期补拍(从相册选)、缩略图单独缓存、bucket 里孤儿照片清理、天气打卡提醒。
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查

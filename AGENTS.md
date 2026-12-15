@@ -7,6 +7,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 活动类型可自定义(图标:涂鸦 doodle / emoji / 上传 PNG 半透明图;颜色:24 色预设 + 自定义调色板,新建自动分配没用过的色,见「活动颜色(M17)」)
 - 活动有日程:每天/每周几/每月几号/每隔 N 天/自由;**每天只有"做了/没做"两种状态**(不再多次计数)
 - 记账绑定**每日卡片**,与活动无关
+- **每日只有一个综合备注**(活动级备注已并入,见「M19」);主页 TodayCard 有「天气打卡 + OOTD」相机按钮(前置摄像头拍照 + 当日天气,存本地 IndexedDB≤300 张 + HF bucket,可回看)
 - 页面:**主页**(原「记录」页:今日卡片打卡+记账、提醒、整体追踪、活动日历) / 趋势 / 设置。已移除「今日」页与日期条;**新建活动只能在设置里**(主页无 + 入口,无活动时只显示去设置的齿轮);**日详情(点日历某一天)只显示当天做了什么**(已做活动列表+备注,每条带 ✕ 可取消),没有快捷卡片,列表末尾有虚线「+」,点 + 才弹出「选择活动」弹层(`DayDetail.tsx` 里的 `ActivityPicker`,z=60)再打卡——这个 + 只是给这一天选已有活动,不是新建活动(M16)
 - 主页提醒:频率高于/低于历史、今天该做什么
 - 多主题动态背景(设置里切换)
@@ -113,7 +114,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - iOS 没有 `beforeinstallprompt`:设置页用 `isIOS()` 显示两步图解弹层。
 - M12(休闲图标)已完成;待办的下一批是 `TODO.md` 的 M13(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。
 
-## 每日综合备注 + 天气打卡/OOTD(M19,进行中,详见 TODO.md)
+## 每日综合备注 + 天气打卡/OOTD(M19,已完成,详见 TODO.md)
 - **备注只有每日综合备注** `DayMeta.note`。`Log.note` 已废弃(类型里保留仅为迁移):`src/lib/notes.ts` 的 `migrateNotes` 把「活动名:备注」追加到当天综合备注并清掉 log.note;
   store 里有 effect 在 db 变化时自动跑(幂等,同步下来旧客户端数据也会被再次合并)。自测:`node --experimental-strip-types scripts/test-notes.mjs`。
 - 日详情的已做活动是 chips(图标+名+✕),没有备注输入条;综合备注 `DayNote` textarea 7 行、可拉伸、无字数限制。
@@ -126,3 +127,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   `CheckinGallery`(网格只读本地缓存,点开 `Viewer` 才从 bucket 下载;可删除/补天气/重拍)、`WeatherBits`(`WeatherLine/WeatherDetail/PhotoImg`)、`PermPanel`(设置页申请权限 + 缓存用量)。
   入口:`TodayCard` 头部相机按钮(`ui.openCheckin()`,角标显示今日天气)+ 图片按钮(`ui.openGallery(date?)`)、日详情顶部卡片。`App.tsx` 里挂 `<MediaSync/>`(补传 + 启动 gc)。
   `Permissions-Policy` 头:Node 走 next.config headers,静态导出走 `public/_headers`。
+- 「webm」说明:用户原话是 960p webm;实现按**静态图 WebP**(同一 VP8/WebP 家族,可 `<img>` 显示)。想改格式只动 `media.ts` 的 `encodeFrame/QUALITY/MAX_SIDE`。
+- 测试经验:沙箱没有浏览器(无 root,装不了系统库)。组件交互测试用 jsdom(装在 /tmp/jt)+ esbuild 打包(`--platform=node --external:@huggingface/hub --alias:@=./src`),
+  mock `navigator.mediaDevices/geolocation` 与 `fetch`,入口放 `/app/.pv`(用完删)。已验证流程见 TODO M19.7。
+- 已知限制:删除/重拍会尽力删 bucket 里的旧文件(失败不重试,可能留孤儿);`wipe` 不清 bucket 照片(只清本地孤儿,下次启动 gc);经纬度只存 2 位小数。

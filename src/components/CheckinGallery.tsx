@@ -125,6 +125,7 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
     [s.db.checkins]
   );
   const [sel, setSel] = useState<string | null>(date && list.some((c) => c.date === date) ? date : null);
+  const selOk = sel && list.some((c) => c.date === sel) ? sel : null; // 条目被同步删掉时回到网格
   const [shown, setShown] = useState(PAGE);
   const [local, setLocal] = useState<number | null>(null);
   useEffect(() => {
@@ -133,8 +134,8 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
 
   return (
     <Sheet open onClose={onClose} z={55} maxW={640}>
-      {sel ? (
-        <Viewer list={list} date={sel} onDate={setSel} onBack={() => setSel(null)} onClose={onClose} />
+      {selOk ? (
+        <Viewer list={list} date={selOk} onDate={setSel} onBack={() => setSel(null)} onClose={onClose} />
       ) : (
         <>
           <div className="mb-3 flex items-center gap-2">
