@@ -44,7 +44,7 @@ function GroupChips({ items, value, onChange }: { items: { id: string; label: st
           type="button"
           onClick={() => onChange(i)}
           className={cn(
-            "press h-9 min-w-11 shrink-0 rounded-full border-2 px-2 text-lg",
+            "press h-9 min-w-11 shrink-0 rounded-full border-2 px-2 text-lg transition-all duration-150",
             i === value ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white"
           )}
         >
@@ -226,7 +226,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
               { v: "care", label: "🧴 护理" },
             ]}
           />
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          <div key={pt} className="no-scrollbar animate-swap -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {PRESETS[pt].map((p) => (
               <button
                 key={p.id}
@@ -276,13 +276,14 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
           )}
         </div>
       )}
+      <div key={tab} className="animate-swap">
       {tab === "doodle" && (
         <div className="mb-4">
           {!matchedDoodles && <GroupChips items={DOODLE_GROUPS} value={dg} onChange={setDg} />}
           {matchedDoodles && matchedDoodles.length === 0 ? (
             <div className="py-4 text-center text-xs font-bold text-ink-soft">没有找到匹配的涂鸦图标</div>
           ) : (
-            <div className="grid grid-cols-6 gap-2">
+            <div key={matchedDoodles ? "q" : dg} className="animate-swap grid grid-cols-6 gap-2">
               {(matchedDoodles ?? DOODLE_GROUPS[dg].keys).map((k) => {
                 const on = icon.t === "doodle" && icon.v === k;
                 return (
@@ -291,8 +292,8 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
                     type="button"
                     onClick={() => setIcon({ t: "doodle", v: k })}
                     className={cn(
-                      "flex aspect-square items-center justify-center rounded-xl border-2 bg-white",
-                      on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
+                      "flex aspect-square items-center justify-center rounded-xl border-2 bg-white transition-all duration-150",
+                      on ? "scale-105 border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15 hover:border-ink/40"
                     )}
                   >
                     <ActivityIcon icon={{ t: "doodle", v: k }} color={color} size={34} />
@@ -309,7 +310,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
           {matchedEmojis && matchedEmojis.length === 0 ? (
             <div className="py-4 text-center text-xs font-bold text-ink-soft">没有找到匹配的表情，可在下方直接输入</div>
           ) : (
-            <div className="grid grid-cols-8 gap-1.5">
+            <div key={matchedEmojis ? "q" : eg} className="animate-swap grid grid-cols-8 gap-1.5">
               {(matchedEmojis ?? EMOJI_GROUPS[eg].list).map((e) => {
                 const on = icon.t === "emoji" && icon.v === e;
                 return (
@@ -321,8 +322,8 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
                       setCustom("");
                     }}
                     className={cn(
-                      "flex aspect-square items-center justify-center rounded-xl border-2 bg-white text-2xl",
-                      on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
+                      "flex aspect-square items-center justify-center rounded-xl border-2 bg-white text-2xl transition-all duration-150",
+                      on ? "scale-105 border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15 hover:border-ink/40"
                     )}
                   >
                     {e}
@@ -376,6 +377,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
           />
         </div>
       )}
+      </div>
 
       {/* 颜色:默认折叠,点圆点展开调色板;🎲 重新随机一个没用过的颜色 */}
       <ColorPicker
@@ -400,6 +402,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
             { v: "interval", label: "间隔" },
           ]}
         />
+        <div key={kind} className="animate-swap">
         {kind === "free" && <div className="py-1 text-center text-3xl opacity-70">🫧</div>}
         {kind === "daily" && <div className="py-1 text-center text-3xl opacity-70">📅</div>}
         {kind === "weekly" && (
@@ -410,7 +413,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
                 type="button"
                 onClick={() => setDays(toggle(days, i))}
                 className={cn(
-                  "h-10 flex-1 rounded-full border-2 text-sm font-black",
+                  "h-10 flex-1 rounded-full border-2 text-sm font-black transition-all duration-150",
                   days.includes(i) ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white text-ink-soft"
                 )}
               >
@@ -427,8 +430,8 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
                 type="button"
                 onClick={() => setDates(toggle(dates, d))}
                 className={cn(
-                  "aspect-square rounded-lg border-2 text-xs font-black",
-                  dates.includes(d) ? "border-ink bg-sun" : "border-ink/15 bg-white text-ink-soft"
+                  "aspect-square rounded-lg border-2 text-xs font-black transition-all duration-150",
+                  dates.includes(d) ? "border-ink bg-sun shadow-hard-sm" : "border-ink/15 bg-white text-ink-soft"
                 )}
               >
                 {d}
@@ -438,8 +441,8 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
               type="button"
               onClick={() => setDates(toggle(dates, 0))}
               className={cn(
-                "aspect-square rounded-lg border-2 text-xs font-black",
-                dates.includes(0) ? "border-ink bg-sun" : "border-ink/15 bg-white text-ink-soft"
+                "aspect-square rounded-lg border-2 text-xs font-black transition-all duration-150",
+                dates.includes(0) ? "border-ink bg-sun shadow-hard-sm" : "border-ink/15 bg-white text-ink-soft"
               )}
             >
               末
@@ -453,6 +456,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
             <span className="text-sm font-black">天</span>
           </div>
         )}
+        </div>
       </div>
 
       {/* 操作 */}

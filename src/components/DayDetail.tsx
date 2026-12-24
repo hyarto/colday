@@ -123,7 +123,7 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
       }
     >
       {/* 心情 */}
-      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div key={date} className="animate-swap" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="mb-4 flex items-center justify-between gap-1 px-1">
         {MOODS.map((m, i) => (
           <button

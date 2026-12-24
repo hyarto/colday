@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import { useStore } from "@/lib/store";
 import { Icon, type IconName } from "./Icon";
@@ -237,7 +237,7 @@ export function Btn({
   );
 }
 
-/* ───── 分段选择 ───── */
+/* ───── 分段选择(带滑动胶囊指示器) ───── */
 export function Seg<T extends string>({
   value,
   onChange,
@@ -249,22 +249,63 @@ export function Seg<T extends string>({
   options: { v: T; label?: ReactNode; icon?: IconName }[];
   className?: string;
 }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const readyRef = useRef(false);
+  const [pill, setPill] = useState<{ left: number; width: number; anim: boolean } | null>(null);
+  const activeIdx = options.findIndex((o) => o.v === value);
+
+  useLayoutEffect(() => {
+    const measure = (anim: boolean) => {
+      const btn = btnRefs.current[activeIdx];
+      if (!btn) return;
+      setPill({ left: btn.offsetLeft, width: btn.offsetWidth, anim });
+    };
+    measure(readyRef.current);
+    readyRef.current = true;
+    const wrap = wrapRef.current;
+    if (!wrap || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measure(false));
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [activeIdx, options.length]);
+
   return (
-    <div className={cn("doodle-sm inline-flex gap-1 p-1", className)}>
-      {options.map((o) => (
-        <button
-          key={o.v}
-          type="button"
-          onClick={() => onChange(o.v)}
-          className={cn(
-            "flex flex-1 items-center justify-center gap-0.5 rounded-[10px] border-2 px-1.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors sm:gap-1 sm:px-3 sm:text-sm",
-            value === o.v ? "border-ink bg-sun text-ink" : "border-transparent text-ink-soft"
-          )}
-        >
-          {o.icon && <Icon n={o.icon} size={18} />}
-          {o.label}
-        </button>
-      ))}
+    <div ref={wrapRef} className={cn("doodle-sm relative inline-flex gap-1 p-1", className)}>
+      {pill && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[10px] border-2 border-ink bg-sun"
+          style={{
+            width: pill.width,
+            transform: `translateX(${pill.left}px)`,
+            transition: pill.anim
+              ? "transform 190ms cubic-bezier(0.22, 1, 0.36, 1), width 190ms cubic-bezier(0.22, 1, 0.36, 1)"
+              : "none",
+          }}
+        />
+      )}
+      {options.map((o, i) => {
+        const on = value === o.v;
+        return (
+          <button
+            key={o.v}
+            ref={(el) => {
+              btnRefs.current[i] = el;
+            }}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(o.v)}
+            className={cn(
+              "relative z-[1] flex flex-1 items-center justify-center gap-0.5 rounded-[10px] border-2 px-1.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors duration-150 sm:gap-1 sm:px-3 sm:text-sm",
+              on ? (pill ? "border-transparent text-ink" : "border-ink bg-sun text-ink") : "border-transparent text-ink-soft hover:text-ink"
+            )}
+          >
+            {o.icon && <Icon n={o.icon} size={18} />}
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

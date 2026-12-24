@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { PALETTE, hexToHsl, hslToHex, normHex, pickUnusedColor } from "@/lib/palette";
+import { PALETTE, hexToHsl, hslToHex, isDarkColor, normHex, pickUnusedColor } from "@/lib/palette";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 
@@ -66,7 +66,7 @@ export function ColorPicker({
       )}
       style={{ background: c }}
     >
-      {value === c && <Icon n="check" size={18} sw={3.4} className="mx-auto" />}
+      {value === c && <Icon n="check" size={18} sw={3.4} className={cn("mx-auto", isDarkColor(c) ? "text-white" : "text-ink")} />}
       {used.has(c) && value !== c && (
         <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-ink bg-white" />
       )}
@@ -87,9 +87,9 @@ export function ColorPicker({
           onClick={() => setOpen((o) => !o)}
           className="press flex items-center gap-2 rounded-full border-2 border-ink bg-white py-1 pr-3 pl-1 shadow-hard-sm"
         >
-          <span className="h-9 w-9 rounded-full border-2 border-ink" style={{ background: value }} />
+          <span className="h-9 w-9 rounded-full border-2 border-ink transition-colors duration-150" style={{ background: value }} />
           <span className="text-sm font-black tracking-wide tabular-nums">{value}</span>
-          <Icon n={open ? "up" : "down"} size={16} sw={3} />
+          <Icon n="down" size={16} sw={3} className={cn("transition-transform duration-150", open && "rotate-180")} />
         </button>
         <button
           type="button"
@@ -103,7 +103,7 @@ export function ColorPicker({
       </div>
 
       {open && (
-        <div className="doodle mt-2.5 space-y-3 p-3">
+        <div className="doodle animate-swap mt-2.5 space-y-3 p-3">
           <div className="flex flex-wrap gap-2.5">{PALETTE.map(swatch)}</div>
 
           {custom.length > 0 && (

@@ -83,7 +83,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
         </div>
       )}
 
-      <div className={cn("grid grid-cols-7", mode === "week" ? "gap-1.5" : "gap-1")}>
+      <div key={`${mode}-${mode === "week" ? ws : cursor.slice(0, 7)}`} className={cn("animate-swap grid grid-cols-7", mode === "week" ? "gap-1.5" : "gap-1")}>
         {days.map((d, i) => {
           const acts = doneOn(d);
           const spend = idx.spendByDate.get(d) ?? 0;

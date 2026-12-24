@@ -212,7 +212,7 @@ function Shell() {
                   aria-label={t.label}
                   onClick={() => ui.setTab(t.id)}
                   className={cn(
-                    "press flex w-[64px] flex-col items-center gap-0.5 rounded-2xl border-[2.5px] py-2",
+                    "press flex w-[64px] flex-col items-center gap-0.5 rounded-2xl border-[2.5px] py-2 transition-all duration-150",
                     on ? "border-ink shadow-hard-sm" : "border-transparent text-ink/60"
                   )}
                   style={{ background: on ? t.color : "transparent" }}
@@ -238,7 +238,7 @@ function Shell() {
         </header>
       )}
 
-      <main key={ui.tab} className={cn("min-h-0 flex-1 animate-fade", wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}>
+      <main key={ui.tab} className={cn("min-h-0 flex-1 animate-swap", wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}>
         {page}
       </main>
 

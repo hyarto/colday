@@ -73,7 +73,7 @@ function PaceRow({ p }: { p: Pace }) {
       <div className="min-w-0 flex-1">
         <div className="relative h-4 rounded-full border-2 border-ink bg-cream">
           <div
-            className="absolute inset-y-0 left-0 rounded-full border-r-2 border-ink transition-all"
+            className="chart-bar-right absolute inset-y-0 left-0 rounded-full border-r-2 border-ink transition-all"
             style={{ width: `${Math.min(100, (p.actual / max) * 100)}%`, background: fill }}
           />
           {/* 按进度应有位置 */}
@@ -248,7 +248,9 @@ export default function Trends() {
                 </button>
               ))}
             </div>
-            <BarChart bars={freqBars} height={wide ? 200 : 180} />
+            <div key={`${g}-${sel ?? "all"}`} className="animate-swap">
+              <BarChart bars={freqBars} height={wide ? 200 : 180} />
+            </div>
           </>
         ) : (
           <div className="py-8 text-center text-5xl opacity-60">📊</div>
@@ -286,7 +288,7 @@ export default function Trends() {
                 </div>
                 <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white">
                   <div
-                    className="h-full transition-all"
+                    className="chart-bar-right h-full transition-all"
                     style={{
                       width: `${Math.min(100, budgetPct)}%`,
                       background: budgetPct >= 100 ? "#ff7a70" : budgetPct >= 80 ? "#ffd23f" : "#4ed8a8",
@@ -295,21 +297,26 @@ export default function Trends() {
                 </div>
               </div>
             )}
-            <BarChart bars={spendBars} height={wide ? 200 : 180} format={fmtMoney} />
+            <div key={`spend-${g}`} className="animate-swap">
+              <BarChart bars={spendBars} height={wide ? 200 : 180} format={fmtMoney} />
+            </div>
             {catList.length > 0 && (
-              <div className="mt-3 flex items-center gap-4 border-t-2 border-dashed border-ink/15 pt-3">
+              <div key={`cats-${g}`} className="mt-3 flex items-center gap-4 border-t-2 border-dashed border-ink/15 pt-3">
                 <Donut slices={catList.map(([c, v]) => ({ v, color: catOf(c).color }))} size={128}>
                   <span className="text-[11px] font-bold text-ink-soft">{currency}</span>
                   <span className="text-lg leading-none font-black tabular-nums">{fmtMoney(catTotal)}</span>
                 </Donut>
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  {catList.slice(0, 5).map(([c, v]) => {
+                  {catList.slice(0, 5).map(([c, v], idxCat) => {
                     const ct = catOf(c);
                     return (
                       <div key={c} className="flex items-center gap-2">
                         <span className="text-lg leading-none">{ct.emoji}</span>
                         <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-cream">
-                          <div className="h-full" style={{ width: `${(v / catTotal) * 100}%`, background: ct.color }} />
+                          <div
+                            className="chart-bar-right h-full"
+                            style={{ width: `${(v / catTotal) * 100}%`, background: ct.color, animationDelay: `${idxCat * 40}ms` }}
+                          />
                         </div>
                         <span className="w-9 text-right text-xs font-black tabular-nums">{Math.round((v / catTotal) * 100)}%</span>
                       </div>
@@ -425,10 +432,11 @@ export default function Trends() {
                 {v || ""}
               </span>
               <div
-                className="w-full rounded-t-xl border-2 border-ink transition-all"
+                className="w-full origin-bottom rounded-t-xl border-2 border-ink"
                 style={{
                   height: Math.max(Math.round((v / wkMax) * 96), 6),
                   background: i === wkTop && v > 0 ? "#ffd23f" : i >= 5 ? "#ff8fc7" : "#55b8ff",
+                  animation: `barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms both`,
                 }}
               />
               <span className="text-xs font-black">{WEEK_CN[i]}</span>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 const INK = "#2b2a33";
 
@@ -33,8 +33,15 @@ export function Ring({
             stroke={color}
             strokeWidth={stroke}
             strokeLinecap="round"
-            strokeDasharray={`${c * v} ${c}`}
-            style={{ transition: "stroke-dasharray .6s ease" }}
+            className="chart-arc-in"
+            style={
+              {
+                "--d": `${c * v}`,
+                "--c": `${c}`,
+                strokeDasharray: `${c * v} ${c}`,
+                transition: "stroke-dasharray .45s cubic-bezier(0.22, 1, 0.36, 1)",
+              } as CSSProperties
+            }
           />
         )}
       </svg>
@@ -97,30 +104,45 @@ export function BarChart({
         const total = totals[i];
         return (
           <g key={i}>
-            {b.segs.map((s, k) => {
-              if (s.v <= 0) return null;
-              const y1 = y(acc + s.v);
-              const h = y(acc) - y1;
-              acc += s.v;
-              const first = k === 0;
-              return (
-                <rect
-                  key={k}
-                  x={x}
-                  y={y1}
-                  width={bw}
-                  height={Math.max(h, 1)}
-                  rx={first ? 5 : 3}
-                  fill={s.color}
-                  fillOpacity={s.ghost || b.fc ? 0.38 : 1}
-                  stroke={INK}
-                  strokeWidth={2}
-                  strokeDasharray={s.ghost || b.fc ? "4 3" : undefined}
-                />
-              );
-            })}
+            <g
+              style={{
+                transformOrigin: `${x + bw / 2}px ${y(0)}px`,
+                animation: `barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${i * 22}ms both`,
+              }}
+            >
+              {b.segs.map((s, k) => {
+                if (s.v <= 0) return null;
+                const y1 = y(acc + s.v);
+                const h = y(acc) - y1;
+                acc += s.v;
+                const first = k === 0;
+                return (
+                  <rect
+                    key={k}
+                    x={x}
+                    y={y1}
+                    width={bw}
+                    height={Math.max(h, 1)}
+                    rx={first ? 5 : 3}
+                    fill={s.color}
+                    fillOpacity={s.ghost || b.fc ? 0.38 : 1}
+                    stroke={INK}
+                    strokeWidth={2}
+                    strokeDasharray={s.ghost || b.fc ? "4 3" : undefined}
+                  />
+                );
+              })}
+            </g>
             {total > 0 && (
-              <text x={x + bw / 2} y={y(total) - 5} textAnchor="middle" fontSize={10} fontWeight={800} fill={INK}>
+              <text
+                x={x + bw / 2}
+                y={y(total) - 5}
+                textAnchor="middle"
+                fontSize={10}
+                fontWeight={800}
+                fill={INK}
+                style={{ animation: `fade 0.25s ease-out ${120 + i * 22}ms both` }}
+              >
                 {format(total)}
               </text>
             )}
@@ -165,6 +187,7 @@ export function Donut({
         {total > 0 &&
           slices.map((s, i) => {
             const len = (s.v / total) * c;
+            const seg = slices.length > 1 ? Math.max(len - 2, 0) : len;
             const el = (
               <circle
                 key={i}
@@ -174,7 +197,15 @@ export function Donut({
                 fill="none"
                 stroke={s.color}
                 strokeWidth={stroke}
-                strokeDasharray={`${Math.max(len - 2, 0)} ${c}`}
+                className="chart-arc-in"
+                style={
+                  {
+                    "--d": `${seg}`,
+                    "--c": `${c}`,
+                    strokeDasharray: `${seg} ${c}`,
+                    animationDelay: `${i * 45}ms`,
+                  } as CSSProperties
+                }
                 strokeDashoffset={-acc}
               />
             );
@@ -210,8 +241,8 @@ export function MiniTrend({
   const lastA = vals.length - 1;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }}>
-      <path d={line(vals, 0)} fill="none" stroke={INK} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={line(vals, 0)} fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={line(vals, 0)} pathLength={100} className="chart-line-in" fill="none" stroke={INK} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={line(vals, 0)} pathLength={100} className="chart-line-in" fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       {fc.length > 0 && lastA >= 0 && (
         <path
           d={`M${px(lastA).toFixed(1)},${py(vals[lastA]).toFixed(1)}` + fc.map((v, i) => `L${px(lastA + 1 + i).toFixed(1)},${py(v).toFixed(1)}`).join("")}

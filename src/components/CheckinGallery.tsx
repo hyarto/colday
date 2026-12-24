@@ -167,6 +167,7 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
         )
       }
     >
+      <div key={selOk ?? "grid"} className="animate-swap">
       {selOk ? (
         <Viewer list={list} date={selOk} onDate={setSel} onBack={() => setSel(null)} onClose={onClose} />
       ) : (
@@ -200,6 +201,7 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
           )}
         </>
       )}
+      </div>
     </Sheet>
   );
 }

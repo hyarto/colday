@@ -22,6 +22,7 @@
   --animate-floaty: floaty 3.5s ease-in-out infinite;
   --animate-sheet: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-fade: fade 0.2s ease-out;
+  --animate-swap: swapIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-slide-in: slideIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
@@ -50,6 +51,26 @@
 @keyframes fade {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+@keyframes swapIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes barUp {
+  from { transform: scaleY(0); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes barRight {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes arcIn {
+  from { stroke-dasharray: 0 var(--c); }
+  to { stroke-dasharray: var(--d) var(--c); }
+}
+@keyframes lineDraw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
 }
 @keyframes spin360 {
   to { transform: rotate(360deg); }
@@ -153,6 +174,22 @@ button {
   }
   .img-in {
     animation: imgIn 0.22s ease-out both;
+  }
+  .chart-bar-up {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .chart-bar-right {
+    transform-origin: left center;
+    animation: barRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .chart-arc-in {
+    animation: arcIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .chart-line-in {
+    stroke-dasharray: 100;
+    animation: lineDraw 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .field {
     width: 100%;

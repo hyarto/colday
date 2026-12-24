@@ -122,6 +122,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
         </div>
       }
     >
+      <div key={kind} className="animate-swap">
       {!kw && kind === "all" && hits.length > 0 && (
         <div className="mb-2 text-xs font-bold text-ink-soft">最近的每日备注（输入关键词可同时搜记账与打卡地点）</div>
       )}
@@ -202,6 +203,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
           )}
         </div>
       )}
+      </div>
     </Sheet>
   );
 }
