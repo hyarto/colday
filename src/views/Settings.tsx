@@ -368,7 +368,7 @@ export default function Settings() {
       </div>
 
       {/* 主题 */}
-      <Panel icon="sparkle" title="🎨" color="#ffc2de">
+      <Panel icon="spark" title="主题" color="#ffc2de">
         <div className="grid grid-cols-3 gap-2">
           {THEMES.map((t) => {
             const on = themeOf(prefs.theme).id === t.id;

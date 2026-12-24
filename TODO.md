@@ -185,6 +185,13 @@
 - [x] M22.4 数据导出与工程瘦身:设置页新增打卡 CSV / 记账 CSV 导出(UTF-8 BOM,`export.ts`)并注明 JSON 不含本地穿搭照片;移除模板遗留的 `src/db/*`、`drizzle.config.json` 与 `drizzle-orm`/`pg`/`dotenv`/`drizzle-kit`/`@types/pg` 依赖
 - [x] M22.5 验证:Node 构建 + `STATIC_EXPORT=1` 静态导出构建 + `next typegen` + `tsc --noEmit` + 全部纯函数单测通过
 
+## ✅ M23 — UI 质感与交互手感打磨
+> 用户需求(直接提出),并完成本地部署与桌面/移动端(375px & 360px)真实浏览器视觉验证。
+- [x] M23.1 视觉一致性修复:修复设置页主题面板 `icon="sparkle"`→`"spark"` 缺失图标;`palette.ts` 新增 `isDarkColor` 让深色自定义活动磁贴自动切换白色文字;焦点光圈、图表轨道与网格线改为跟随主题 CSS 变量(`var(--color-sun)` / `var(--color-cream)` / `var(--dot)`);`html` 补充 `color-scheme: light`(`F-16`)
+- [x] M23.2 App 级弹层与手势:`Sheet`(`ui.tsx`)移动端顶部抓手与头部支持跟手下拉关闭;`ActivityEditor` 与 `CheckinGallery` 统一为 `tall` + 固定 `header`;`DayDetail` 支持水平轻滑切换前/后一天
+- [x] M23.3 微动效与窄屏打磨:`ActivityTile` 打卡新增纯 CSS 彩点迸发微动效(尊重 `prefers-reduced-motion`);`TodayCard` 今日预定全清显示 `👑` 彩蛋并优化 360px 头部间距;桌面端 `.press` 新增克制 hover 浮起反馈;`PhotoImg` 增加渐显与加载脉冲;修复 360px 下 `Seg` 折行与 `CalendarView` 周范围文字被 `<` 遮挡
+- [x] M23.4 本地构建部署验证:Node + `STATIC_EXPORT=1` 双构建通过,本地 `next start` 启动后经真实浏览器验证(1280×800 / 375×812 / 360×740)全部功能与视觉 0 报错、0 溢出/重叠
+
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查
 - [ ] `F-12` 归档活动历史(BUG-03 已按规则落地) + `F-16` 主题色联动(BUG-04 已落地) + `F-05` 限流增强 + `F-17` iOS 安装图解增强

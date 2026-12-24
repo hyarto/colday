@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import { useStore } from "@/lib/store";
 import { Icon, type IconName } from "./Icon";
@@ -30,6 +30,39 @@ export function Sheet({
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const uid = useId();
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{ y0: number; t0: number; active: boolean } | null>(null);
+
+  const onDragStart = (e: React.TouchEvent) => {
+    const tag = (e.target as HTMLElement | null)?.closest("input,textarea,select,button,a");
+    if (tag) return;
+    const t = e.touches[0];
+    if (!t) return;
+    dragRef.current = { y0: t.clientY, t0: Date.now(), active: true };
+    setDragging(true);
+  };
+  const onDragMove = (e: React.TouchEvent) => {
+    const d = dragRef.current;
+    const t = e.touches[0];
+    if (!d?.active || !t) return;
+    const dy = t.clientY - d.y0;
+    if (dy > 0) setDragY(dy);
+  };
+  const onDragEnd = () => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    setDragging(false);
+    if (!d?.active) return;
+    const dt = Math.max(1, Date.now() - d.t0);
+    const vy = dragY / dt;
+    if (dragY >= 90 || (vy > 0.45 && dragY >= 36)) {
+      setDragY(0);
+      closeRef.current();
+    } else {
+      setDragY(0);
+    }
+  };
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -91,15 +124,39 @@ export function Sheet({
             ? cn("rounded-[28px] shadow-hard-lg", tall ? "h-[min(860px,calc(100dvh-2rem))]" : "max-h-full")
             : cn("rounded-t-[28px] border-b-0 shadow-[0_-4px_0_0_#2b2a33]", tall ? "sheet-tall" : "max-h-[93dvh]")
         )}
-        style={{ maxWidth: wide ? maxW : undefined }}
+        style={{
+          maxWidth: wide ? maxW : undefined,
+          transform: !wide && dragY > 0 ? `translateY(${dragY}px)` : undefined,
+          transition: !wide && dragging ? "none" : !wide ? "transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1)" : undefined,
+        }}
         role="dialog"
         aria-modal="true"
         aria-label="弹层"
         tabIndex={-1}
         ref={boxRef}
       >
-        {!wide && <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-ink/25" />}
-        {header && <div className="shrink-0 border-b-2 border-ink/10 px-4 pt-2 pb-2.5">{header}</div>}
+        {!wide && (
+          <div
+            onTouchStart={onDragStart}
+            onTouchMove={onDragMove}
+            onTouchEnd={onDragEnd}
+            onTouchCancel={onDragEnd}
+            className="flex shrink-0 touch-none justify-center pt-2.5 pb-1"
+          >
+            <div className="h-1.5 w-10 rounded-full bg-ink/25" />
+          </div>
+        )}
+        {header && (
+          <div
+            onTouchStart={!wide ? onDragStart : undefined}
+            onTouchMove={!wide ? onDragMove : undefined}
+            onTouchEnd={!wide ? onDragEnd : undefined}
+            onTouchCancel={!wide ? onDragEnd : undefined}
+            className="shrink-0 border-b-2 border-ink/10 px-4 pt-1.5 pb-2.5"
+          >
+            {header}
+          </div>
+        )}
         <div
           className={cn(
             "min-h-0 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] [-webkit-overflow-scrolling:touch]",
@@ -200,7 +257,7 @@ export function Seg<T extends string>({
           type="button"
           onClick={() => onChange(o.v)}
           className={cn(
-            "flex flex-1 items-center justify-center gap-1 rounded-[10px] border-2 px-3 py-1 text-sm font-extrabold transition-colors",
+            "flex flex-1 items-center justify-center gap-0.5 rounded-[10px] border-2 px-1.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors sm:gap-1 sm:px-3 sm:text-sm",
             value === o.v ? "border-ink bg-sun text-ink" : "border-transparent text-ink-soft"
           )}
         >

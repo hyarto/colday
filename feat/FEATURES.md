@@ -138,7 +138,7 @@
 - **做什么**：主题变更时同步这三处；同时在 `globals.css` 里按主题写 `color-scheme: light`（保证表单控件、滚动条配色一致）。
 - **涉及**：`src/app/layout.tsx`、`src/components/Backdrop.tsx`、`src/app/globals.css`
 - **工作量**：`S` ｜ **里程碑建议**：`M11.2`（与 BUG-04 同一件）
-- **状态**：`[ ]`
+- **状态**：`[x]`（M11 + M23）
 
 ---
 

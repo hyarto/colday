@@ -1,9 +1,20 @@
+import { useState, type CSSProperties } from "react";
 import type { Activity } from "@/types";
 import { useStore } from "@/lib/store";
 import { countOn, isDue } from "@/lib/stats";
+import { isDarkColor } from "@/lib/palette";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
+
+const BURST: { bx: string; by: string; c: string; s: number }[] = [
+  { bx: "-34px", by: "-28px", c: "#ffd23f", s: 8 },
+  { bx: "34px", by: "-26px", c: "#ff7a70", s: 7 },
+  { bx: "-40px", by: "8px", c: "#55b8ff", s: 6 },
+  { bx: "40px", by: "10px", c: "#4ed8a8", s: 7 },
+  { bx: "-16px", by: "-40px", c: "#ff8fc7", s: 6 },
+  { bx: "18px", by: "-38px", c: "#a78bfa", s: 8 },
+];
 
 export function ActivityTile({
   act,
@@ -17,12 +28,15 @@ export function ActivityTile({
   showDue?: boolean;
 }) {
   const { idx, tap } = useStore();
+  const [burst, setBurst] = useState(0);
   const n = countOn(idx, act.id, date);
   const done = n > 0;
   const due = showDue && !done && isDue(idx, act, date);
   const box = compact ? 44 : 56;
+  const darkBg = done && isDarkColor(act.color);
 
   const press = () => {
+    if (!done) setBurst((b) => b + 1);
     tap(act.id, date);
     if (navigator.vibrate) navigator.vibrate(10);
   };
@@ -45,7 +59,7 @@ export function ActivityTile({
           style={{
             width: box,
             height: box,
-            background: done ? "rgba(255,255,255,.82)" : act.color + "30",
+            background: done ? "rgba(255,255,255,.86)" : act.color + "30",
             border: done ? "2px solid #2b2a33" : "2px dashed " + act.color,
           }}
         >
@@ -53,13 +67,34 @@ export function ActivityTile({
         </span>
         <span
           className={cn(
-            "w-full truncate text-center font-extrabold leading-tight",
-            compact ? "text-[12px]" : "text-[13px]"
+            "w-full truncate text-center leading-tight font-extrabold",
+            compact ? "text-[12px]" : "text-[13px]",
+            darkBg ? "text-white" : "text-ink"
           )}
         >
           {act.name}
         </span>
       </button>
+
+      {burst > 0 && done && (
+        <div key={burst} aria-hidden className="pointer-events-none absolute inset-0 overflow-visible">
+          {BURST.map((p, i) => (
+            <span
+              key={i}
+              className="burst-dot rounded-full border border-ink"
+              style={
+                {
+                  width: p.s,
+                  height: p.s,
+                  background: p.c,
+                  "--bx": p.bx,
+                  "--by": p.by,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
 
       {done && (
         <span

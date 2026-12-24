@@ -154,3 +154,8 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - **拍照与日历**:`CheckinSheet` 支持前后摄切换与相册选图(`media.ts` `encodeImageFile`);`CalendarView` 周/月格显示天气打卡与备注角标。
 - **轻搜索 / 记账 / 图标搜索**:顶栏/侧栏新增 `SearchSheet`(搜备注/记账/天气打卡);`ExpensePad` 支持物理键盘与同分类常用金额;支持月预算(`prefs.budget`,设置页配置 + 主页提醒 + 趋势进度条);`ActivityEditor` 新增涂鸦/emoji 搜索(`iconAliases.ts`)。
 - **导出与依赖清理**:设置页新增 UTF-8 BOM CSV 导出(`export.ts`)与 JSON 备份范围说明;移除 `src/db/*`、`drizzle.config.json` 与未使用的 Postgres/Drizzle 依赖。
+
+## UI 质感与手感打磨(M23,已完成,详见 TODO.md)
+- **主题与可读性**:设置页主题图标改为 `spark`;`palette.ts` 新增 `isDarkColor` 自动给深色磁贴切白字;焦点光圈与图表轨道跟随主题变量;`html` 设 `color-scheme: light`。
+- **弹层手势与固定头部**:`Sheet` 移动端抓手/头部支持下拉关闭;`ActivityEditor` / `CheckinGallery` 改用 `tall` + `header`;`DayDetail` 支持左右滑切日。
+- **微动效与窄屏排版**:`ActivityTile` 打卡彩点迸发;`TodayCard` 全清 `👑` 与窄屏防挤压;桌面端 `.press` hover 轻浮;`PhotoImg` fade-in;`Seg` 与 `CalendarView` 适配 360px 不折行不遮挡。

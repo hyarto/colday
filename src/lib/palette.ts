@@ -58,6 +58,15 @@ export function hexToRgb(hex: string): [number, number, number] {
   return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 }
 
+/** 颜色偏深时返回 true(用于卡片底色上自动切换白色文字,保证对比度) */
+export function isDarkColor(hex: string): boolean {
+  const [r, g, b] = hexToRgb(hex).map((c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.32;
+}
+
 /** h: 0-360, s/l: 0-100 */
 export function hexToHsl(hex: string): [number, number, number] {
   const [r8, g8, b8] = hexToRgb(hex);

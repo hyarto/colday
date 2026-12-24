@@ -49,11 +49,24 @@ export function PhotoImg({ c, remote = false, className, fit = "cover" }: { c: C
   if (p.url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={p.url} alt={`${c.date} 穿搭`} decoding="async" loading="lazy" draggable={false} className={cn("h-full w-full", fit === "cover" ? "object-cover" : "object-contain", className)} />
+      <img
+        src={p.url}
+        alt={`${c.date} 穿搭`}
+        decoding="async"
+        loading="lazy"
+        draggable={false}
+        className={cn("img-in h-full w-full", fit === "cover" ? "object-cover" : "object-contain", className)}
+      />
     );
   }
   return (
-    <div className={cn("flex h-full w-full flex-col items-center justify-center gap-1 bg-sky/40 text-center", className)}>
+    <div
+      className={cn(
+        "flex h-full w-full flex-col items-center justify-center gap-1 bg-sky/40 text-center",
+        p.status === "loading" && "animate-pulse",
+        className
+      )}
+    >
       <span className={cn("text-4xl", p.status === "loading" && "animate-pulse")}>{p.status === "loading" ? "⏳" : p.status === "cloud" ? "☁️" : p.status === "error" ? "⚠️" : (w?.emoji ?? "🌡️")}</span>
       {p.status === "error" && p.err && <span className="px-2 text-[11px] font-bold text-ink-soft">{p.err}</span>}
       {p.status === "error" && (

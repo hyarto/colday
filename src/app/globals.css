@@ -54,6 +54,19 @@
 @keyframes spin360 {
   to { transform: rotate(360deg); }
 }
+@keyframes burst {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0); opacity: 0; }
+}
+@keyframes imgIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html {
+  color-scheme: light;
+}
 
 html, body, #root {
   height: 100%;
@@ -117,9 +130,29 @@ button {
   .press {
     transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .doodle.press:not(:disabled):hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 0 var(--color-ink);
+    }
+    .doodle-sm.press:not(:disabled):hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 0 var(--color-ink);
+    }
+  }
   .press:active {
     transform: translate(2px, 2px);
     box-shadow: 0 0 0 0 var(--color-ink);
+  }
+  .burst-dot {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    pointer-events: none;
+    animation: burst 0.48s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  }
+  .img-in {
+    animation: imgIn 0.22s ease-out both;
   }
   .field {
     width: 100%;
@@ -132,7 +165,7 @@ button {
     user-select: text;
   }
   .field:focus {
-    box-shadow: 0 0 0 3px #ffd23f;
+    box-shadow: 0 0 0 3px var(--color-sun);
   }
   /* 调色板滑条(M17):轨道背景由内联渐变提供,这里只画滑块 */
   .tone-range {
@@ -164,7 +197,7 @@ button {
     box-shadow: var(--shadow-hard-sm);
   }
   .tone-range:focus-visible {
-    box-shadow: 0 0 0 3px #ffd23f;
+    box-shadow: 0 0 0 3px var(--color-sun);
   }
   .checker {
     background-color: #fff;

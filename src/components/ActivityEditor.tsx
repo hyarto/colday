@@ -184,27 +184,33 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
   };
 
   return (
-    <Sheet open onClose={onClose} z={60}>
-      {/* 预览 + 名称 */}
-      <div className="mb-4 flex items-center gap-3">
-        <div
-          className="doodle flex h-[68px] w-[68px] shrink-0 items-center justify-center"
-          style={{ background: color }}
-        >
-          <div className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border-2 border-ink bg-white/85">
-            <ActivityIcon icon={icon} color={color} size={40} />
+    <Sheet
+      open
+      onClose={onClose}
+      z={60}
+      tall
+      header={
+        <div className="flex items-center gap-3">
+          <div
+            className="doodle flex h-[60px] w-[60px] shrink-0 items-center justify-center"
+            style={{ background: color }}
+          >
+            <div className="flex h-[46px] w-[46px] items-center justify-center rounded-2xl border-2 border-ink bg-white/85">
+              <ActivityIcon icon={icon} color={color} size={36} />
+            </div>
           </div>
+          <input
+            className="field !text-lg"
+            placeholder="名称"
+            value={name}
+            maxLength={12}
+            autoFocus={!editing}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <RoundBtn icon="x" color="#ffd9d4" onClick={onClose} label="关闭" />
         </div>
-        <input
-          className="field !text-lg"
-          placeholder="名称"
-          value={name}
-          maxLength={12}
-          autoFocus={!editing}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <RoundBtn icon="x" color="#ffd9d4" onClick={onClose} label="关闭" />
-      </div>
+      }
+    >
 
       {/* 快捷模板(仅新建):休闲 / 宠物 / 清洁 / 护理 */}
       {!editing && (

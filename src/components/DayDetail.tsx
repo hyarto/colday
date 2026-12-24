@@ -82,6 +82,24 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
   const meta = idx.days.get(date);
   const [picking, setPicking] = useState(false);
   const ck = s.db.checkins?.[date] && !s.db.checkins[date].deleted ? s.db.checkins[date] : undefined;
+  const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    if ((e.target as HTMLElement | null)?.closest("input,textarea,select")) return;
+    const t = e.touches[0];
+    if (t) swipeRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const st = swipeRef.current;
+    swipeRef.current = null;
+    const t = e.changedTouches[0];
+    if (!st || !t) return;
+    const dx = t.clientX - st.x;
+    const dy = t.clientY - st.y;
+    if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st.t < 600) {
+      onDate(addDays(date, dx < 0 ? 1 : -1));
+    }
+  };
 
   return (
     <Sheet
@@ -105,6 +123,7 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
       }
     >
       {/* 心情 */}
+      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="mb-4 flex items-center justify-between gap-1 px-1">
         {MOODS.map((m, i) => (
           <button
@@ -234,6 +253,7 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
 
       {/* 每日综合备注 */}
       <DayNote value={meta?.note ?? ""} onSave={(v) => s.setDay(date, { note: v })} />
+      </div>
     </Sheet>
   );
 }

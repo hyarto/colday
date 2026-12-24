@@ -38,17 +38,6 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
 
   return (
     <>
-      <div className="mb-3 flex items-center gap-2">
-        <RoundBtn icon="left" size={38} onClick={onBack} label="返回网格" />
-        <div className="flex flex-1 flex-col items-center leading-tight">
-          <div className="text-xl font-black">{fmtMD(c.date)}</div>
-          <div className="text-xs font-bold text-ink-soft">
-            {weekdayLabel(c.date)} · {new Date(c.ts).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}
-          </div>
-        </div>
-        <RoundBtn icon="x" size={38} color="#ffd9d4" onClick={onClose} label="关闭" />
-      </div>
-
       <div className="relative mb-3 flex items-center justify-center">
         <div className="doodle aspect-[3/4] max-h-[58dvh] w-full max-w-[420px] overflow-hidden bg-white !p-0">
           {hasPhoto ? <PhotoImg c={c} remote fit="contain" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-7xl">{c.weather ? wmo(c.weather.code).emoji : "🌡️"}</div>}
@@ -134,13 +123,29 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
     void listMeta().then((m) => setLocal(m.length));
   }, [list.length]);
 
+  const selItem = selOk ? list.find((c) => c.date === selOk) : undefined;
+
   return (
-    <Sheet open onClose={onClose} z={55} maxW={640}>
-      {selOk ? (
-        <Viewer list={list} date={selOk} onDate={setSel} onBack={() => setSel(null)} onClose={onClose} />
-      ) : (
-        <>
-          <div className="mb-3 flex items-center gap-2">
+    <Sheet
+      open
+      onClose={onClose}
+      z={55}
+      maxW={640}
+      tall
+      header={
+        selItem ? (
+          <div className="flex items-center gap-2">
+            <RoundBtn icon="left" size={38} onClick={() => setSel(null)} label="返回网格" />
+            <div className="flex flex-1 flex-col items-center leading-tight">
+              <div className="text-xl font-black">{fmtMD(selItem.date)}</div>
+              <div className="text-xs font-bold text-ink-soft">
+                {weekdayLabel(selItem.date)} · {new Date(selItem.ts).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}
+              </div>
+            </div>
+            <RoundBtn icon="x" size={38} color="#ffd9d4" onClick={onClose} label="关闭" />
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
             <div className="flex-1">
               <div className="text-lg font-black">🌤️ 天气 · 穿搭</div>
               <div className="text-xs font-bold text-ink-soft">
@@ -159,6 +164,13 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
             />
             <RoundBtn icon="x" size={40} color="#ffd9d4" onClick={onClose} label="关闭" />
           </div>
+        )
+      }
+    >
+      {selOk ? (
+        <Viewer list={list} date={selOk} onDate={setSel} onBack={() => setSel(null)} onClose={onClose} />
+      ) : (
+        <>
           {list.length === 0 ? (
             <Empty emoji="📷">还没有打卡,点右上角相机开始</Empty>
           ) : (

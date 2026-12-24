@@ -43,7 +43,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
     () => (mode === "week" ? Array.from({ length: 7 }, (_, i) => addDays(ws, i)) : monthGrid(cursor)),
     [mode, cursor, ws]
   );
-  const title = mode === "week" ? `${md(ws)} – ${md(addDays(ws, 6))}` : fmtYM(cursor);
+  const title = mode === "week" ? `${md(ws)}–${md(addDays(ws, 6))}` : fmtYM(cursor);
   const atNow = mode === "week" ? ws === weekStart(today) : monthStart(cursor) === monthStart(today);
 
   const shift = (n: number) => setCursor((c) => (mode === "week" ? addDays(c, 7 * n) : addMonths(c, n)));
@@ -60,7 +60,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
 
   return (
     <section ref={box} className="doodle p-3">
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-3 flex items-center gap-1.5 sm:gap-2">
         <Seg<Mode>
           value={mode}
           onChange={setMode}
@@ -69,10 +69,10 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
             { v: "month", icon: "month" },
           ]}
         />
-        <div className="min-w-0 flex-1 text-center text-[15px] font-black whitespace-nowrap">{title}</div>
-        {!atNow && <RoundBtn icon="refresh" size={34} color="#ffd23f" onClick={() => setCursor(today)} label="回到今天" />}
-        <RoundBtn icon="left" size={34} onClick={() => shift(-1)} label="上一页" />
-        <RoundBtn icon="right" size={34} onClick={() => shift(1)} label="下一页" />
+        <div className="min-w-0 flex-1 text-center text-[13px] font-black whitespace-nowrap tabular-nums sm:text-[15px]">{title}</div>
+        {!atNow && <RoundBtn icon="refresh" size={32} color="#ffd23f" onClick={() => setCursor(today)} label="回到今天" />}
+        <RoundBtn icon="left" size={32} onClick={() => shift(-1)} label="上一页" />
+        <RoundBtn icon="right" size={32} onClick={() => shift(1)} label="下一页" />
       </div>
 
       {mode === "month" && (

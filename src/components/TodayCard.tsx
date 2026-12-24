@@ -12,28 +12,36 @@ export function TodayCard() {
   const ui = useUI();
   const spend = idx.spendByDate.get(today) ?? 0;
   const todo = idx.acts.filter((a) => isDue(idx, a, today));
+  const allDone = todo.length > 0 && todo.every((a) => countOn(idx, a.id, today) > 0);
   const checkins = db.checkins ?? {};
   const ck = checkins[today] && !checkins[today].deleted ? checkins[today] : undefined;
   const hasAny = Object.values(checkins).some((c) => !c.deleted);
 
   return (
     <section className="doodle overflow-hidden !p-0">
-      <div className="flex items-center gap-2 border-b-[2.5px] border-ink bg-sun p-3">
+      <div className="flex items-center gap-1.5 border-b-[2.5px] border-ink bg-sun p-2.5 sm:gap-2 sm:p-3">
         {/* BUG-11:打开日详情是独立的真 <button>,与「记账」是兄弟节点而非父子 */}
         <button
           type="button"
           onClick={() => ui.openDay(today)}
           aria-label="打开今天详情"
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left sm:gap-3"
         >
-          <div className="doodle-sm w-[62px] shrink-0 overflow-hidden bg-white text-center !p-0">
+          <div className="doodle-sm w-[56px] shrink-0 overflow-hidden bg-white text-center !p-0 sm:w-[62px]">
             <div className="bg-coral py-0.5 text-[11px] font-black text-white">{Number(today.slice(5, 7))}月</div>
-            <div className="text-[32px] leading-[1.05] font-black">{dom(today)}</div>
+            <div className="text-[30px] leading-[1.05] font-black sm:text-[32px]">{dom(today)}</div>
             <div className="pb-0.5 text-[11px] font-bold text-ink-soft">{weekdayLabel(today)}</div>
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="text-lg font-black">今天</div>
+            <div className="flex items-center gap-1 text-base font-black sm:text-lg">
+              <span>今天</span>
+              {allDone && (
+                <span className="animate-pop inline-flex items-center text-base leading-none" title="今日预定活动已全清">
+                  👑
+                </span>
+              )}
+            </div>
             {todo.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {todo.map((a) => {
@@ -73,14 +81,14 @@ export function TodayCard() {
           type="button"
           aria-label="记账"
           onClick={() => ui.openExpense(today)}
-          className="doodle-sm press flex shrink-0 items-center gap-1.5 bg-white py-1.5 pr-1.5 pl-2.5"
+          className="doodle-sm press flex shrink-0 items-center gap-1 bg-white py-1.5 pr-1.5 pl-2 sm:gap-1.5 sm:pl-2.5"
         >
-          <Icon n="coin" size={20} />
-          <span className="text-base font-black tabular-nums">
+          <Icon n="coin" size={20} className="shrink-0" />
+          <span className="max-w-[4.8rem] truncate text-sm font-black tabular-nums sm:max-w-none sm:text-base">
             {currency}
             {Math.round(spend * 100) / 100}
           </span>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-mint">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mint">
             <Icon n="plus" size={15} sw={3.2} />
           </span>
         </button>

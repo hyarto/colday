@@ -23,7 +23,7 @@ export function Ring({
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="#fff" stroke={INK} strokeWidth={stroke + 4} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f1e8cf" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-cream)" strokeWidth={stroke} />
         {v > 0 && (
           <circle
             cx={size / 2}
@@ -80,7 +80,7 @@ export function BarChart({
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img">
       {[0.5, 1].map((g) => (
-        <line key={g} x1={0} x2={W} y1={y(max * g)} y2={y(max * g)} stroke="#e8dcb8" strokeDasharray="3 5" strokeWidth={1.5} />
+        <line key={g} x1={0} x2={W} y1={y(max * g)} y2={y(max * g)} stroke="var(--dot, #e8dcb8)" strokeDasharray="3 5" strokeWidth={1.5} />
       ))}
       <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
       {firstFc > 0 && (
@@ -161,7 +161,7 @@ export function Donut({
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r + stroke / 2} fill="none" stroke={INK} strokeWidth={2.5} />
         <circle cx={size / 2} cy={size / 2} r={r - stroke / 2} fill="#fff" stroke={INK} strokeWidth={2.5} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f1e8cf" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-cream)" strokeWidth={stroke} />
         {total > 0 &&
           slices.map((s, i) => {
             const len = (s.v / total) * c;

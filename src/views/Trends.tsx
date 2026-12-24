@@ -71,7 +71,7 @@ function PaceRow({ p }: { p: Pace }) {
         <ActivityIcon icon={p.act.icon} color={p.act.color} size={28} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="relative h-4 rounded-full border-2 border-ink bg-[#f4ecd4]">
+        <div className="relative h-4 rounded-full border-2 border-ink bg-cream">
           <div
             className="absolute inset-y-0 left-0 rounded-full border-r-2 border-ink transition-all"
             style={{ width: `${Math.min(100, (p.actual / max) * 100)}%`, background: fill }}
@@ -308,7 +308,7 @@ export default function Trends() {
                     return (
                       <div key={c} className="flex items-center gap-2">
                         <span className="text-lg leading-none">{ct.emoji}</span>
-                        <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-[#f4ecd4]">
+                        <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-cream">
                           <div className="h-full" style={{ width: `${(v / catTotal) * 100}%`, background: ct.color }} />
                         </div>
                         <span className="w-9 text-right text-xs font-black tabular-nums">{Math.round((v / catTotal) * 100)}%</span>
