@@ -24,8 +24,8 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - Next.js 16 App Router,**纯客户端 SPA**(`src/app/page.tsx` 动态加载 `src/App.tsx`, ssr:false)
 - Tailwind v4(`src/app/globals.css` 含 @theme 与自定义 doodle 样式)
 - `src/views/*` 三个分页(Records=主页、Trends、Settings;Tab 类型为 log|trend|settings)(注意:不要叫 `src/pages`,会被 Next 当 Pages Router)
-- `src/lib/store.tsx` 全局状态;`stats.ts` 统计/预测/提醒;`sync.ts` HF 同步;`pwa.ts` + `public/sw.js`
-- `src/db`、drizzle 是沙箱模板遗留,应用不使用 Postgres。
+- `src/lib/store.tsx` 全局状态;`stats.ts` 统计/预测/提醒;`sync.ts` HF 同步;`pwa.ts` + `public/sw.js`;`export.ts` CSV/JSON 导出;`iconAliases.ts` 图标中文搜索别名
+- 模板遗留的 `src/db` 与 drizzle/pg 依赖已在 M22 清理。
 
 ## HF 同步(重要)
 - 端点:`relay`(默认,同源 `/api/hf/<host>/…` 中转)/ `direct` / `mirror` / `custom`。
@@ -148,3 +148,9 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - `Sheet`(`components/ui.tsx`)可选 `tall`(统一高度,顶部间距固定:`.sheet-tall` 在 `globals.css`,宽屏 `min(860px,100dvh-2rem)`)+ `header`(固定头部,只有下方内容区滚动)。
   目前只有 `DayDetail`(点日历某天/今天)使用;新的大弹层想要同样的 app 手感,传这两个 prop 即可,别再自己在 children 里手写 sticky。
 - 遮罩层 `touch-none`,防止拖动遮罩时背后页面滚动;内容区 `overscroll-contain`。
+
+## 体验打磨批(M22,已完成,详见 TODO.md)
+- **追踪**:主页 `TrackCard` 无追踪数据时隐藏;`overallPace` 以 `expectedY` 为分母、`actual` 为分子避免清晨/周一掉 0%;`paceOf` 允许周一/1 号起步的首周期计入;趋势页补 `🌱` 说明。
+- **拍照与日历**:`CheckinSheet` 支持前后摄切换与相册选图(`media.ts` `encodeImageFile`);`CalendarView` 周/月格显示天气打卡与备注角标。
+- **轻搜索 / 记账 / 图标搜索**:顶栏/侧栏新增 `SearchSheet`(搜备注/记账/天气打卡);`ExpensePad` 支持物理键盘与同分类常用金额;支持月预算(`prefs.budget`,设置页配置 + 主页提醒 + 趋势进度条);`ActivityEditor` 新增涂鸦/emoji 搜索(`iconAliases.ts`)。
+- **导出与依赖清理**:设置页新增 UTF-8 BOM CSV 导出(`export.ts`)与 JSON 备份范围说明;移除 `src/db/*`、`drizzle.config.json` 与未使用的 Postgres/Drizzle 依赖。

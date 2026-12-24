@@ -4,6 +4,7 @@ import { useStore } from "@/lib/store";
 import { DOODLE_KEYS, EMOJI_GROUPS } from "@/lib/consts";
 import { DEFAULT_COLOR, PALETTE, addCustomColor, normHex, pickUnusedColor, usedColors } from "@/lib/palette";
 import { DOODLE_GROUPS } from "@/lib/doodles";
+import { DOODLE_ALIASES, EMOJI_GROUP_KEYWORDS } from "@/lib/iconAliases";
 import { WEEK_CN } from "@/lib/date";
 import { PET_PRESETS, type Preset } from "@/lib/petPresets";
 import { LEISURE_PRESETS } from "@/lib/leisurePresets";
@@ -90,7 +91,29 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
     editing?.icon.t === "emoji" && !EMOJI_GROUPS.some((g) => g.list.includes(editing.icon.v)) ? editing.icon.v : ""
   );
   const [confirmDel, setConfirmDel] = useState(false);
+  const [iconQ, setIconQ] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const iq = iconQ.trim().toLowerCase();
+  const matchedDoodles = useMemo(() => {
+    if (!iq) return null;
+    return DOODLE_KEYS.filter((k) => k.toLowerCase().includes(iq) || (DOODLE_ALIASES[k] ?? "").toLowerCase().includes(iq));
+  }, [iq]);
+  const matchedEmojis = useMemo(() => {
+    if (!iq) return null;
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const g of EMOJI_GROUPS) {
+      const groupHit = g.id.includes(iq) || (EMOJI_GROUP_KEYWORDS[g.id] ?? "").includes(iq);
+      for (const e of g.list) {
+        if ((groupHit || e.includes(iq)) && !seen.has(e)) {
+          seen.add(e);
+          out.push(e);
+        }
+      }
+    }
+    return out;
+  }, [iq]);
 
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
@@ -226,53 +249,82 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
           { v: "img", label: "🖼️" },
         ]}
       />
+      {(tab === "doodle" || tab === "emoji") && (
+        <div className="relative mb-2.5">
+          <Icon n="search" size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft" />
+          <input
+            className="field !py-1.5 !pr-8 !pl-8 !text-sm"
+            placeholder={tab === "doodle" ? "搜图标，如 跑步、猫、刷牙、咖啡…" : "搜分类，如 宠物、旅行、清洁…"}
+            value={iconQ}
+            onChange={(e) => setIconQ(e.target.value)}
+          />
+          {iconQ && (
+            <button
+              type="button"
+              aria-label="清除搜索"
+              onClick={() => setIconQ("")}
+              className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink/50 active:bg-cream"
+            >
+              <Icon n="x" size={15} />
+            </button>
+          )}
+        </div>
+      )}
       {tab === "doodle" && (
         <div className="mb-4">
-          <GroupChips items={DOODLE_GROUPS} value={dg} onChange={setDg} />
-        <div className="grid grid-cols-6 gap-2">
-          {DOODLE_GROUPS[dg].keys.map((k) => {
-            const on = icon.t === "doodle" && icon.v === k;
-            return (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setIcon({ t: "doodle", v: k })}
-                className={cn(
-                  "flex aspect-square items-center justify-center rounded-xl border-2 bg-white",
-                  on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
-                )}
-              >
-                <ActivityIcon icon={{ t: "doodle", v: k }} color={color} size={34} />
-              </button>
-            );
-          })}
-        </div>
+          {!matchedDoodles && <GroupChips items={DOODLE_GROUPS} value={dg} onChange={setDg} />}
+          {matchedDoodles && matchedDoodles.length === 0 ? (
+            <div className="py-4 text-center text-xs font-bold text-ink-soft">没有找到匹配的涂鸦图标</div>
+          ) : (
+            <div className="grid grid-cols-6 gap-2">
+              {(matchedDoodles ?? DOODLE_GROUPS[dg].keys).map((k) => {
+                const on = icon.t === "doodle" && icon.v === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setIcon({ t: "doodle", v: k })}
+                    className={cn(
+                      "flex aspect-square items-center justify-center rounded-xl border-2 bg-white",
+                      on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
+                    )}
+                  >
+                    <ActivityIcon icon={{ t: "doodle", v: k }} color={color} size={34} />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
       {tab === "emoji" && (
         <div className="mb-4">
-          <GroupChips items={EMOJI_GROUPS} value={eg} onChange={setEg} />
-          <div className="grid grid-cols-8 gap-1.5">
-            {EMOJI_GROUPS[eg].list.map((e) => {
-              const on = icon.t === "emoji" && icon.v === e;
-              return (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => {
-                    setIcon({ t: "emoji", v: e });
-                    setCustom("");
-                  }}
-                  className={cn(
-                    "flex aspect-square items-center justify-center rounded-xl border-2 bg-white text-2xl",
-                    on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
-                  )}
-                >
-                  {e}
-                </button>
-              );
-            })}
-          </div>
+          {!matchedEmojis && <GroupChips items={EMOJI_GROUPS} value={eg} onChange={setEg} />}
+          {matchedEmojis && matchedEmojis.length === 0 ? (
+            <div className="py-4 text-center text-xs font-bold text-ink-soft">没有找到匹配的表情，可在下方直接输入</div>
+          ) : (
+            <div className="grid grid-cols-8 gap-1.5">
+              {(matchedEmojis ?? EMOJI_GROUPS[eg].list).map((e) => {
+                const on = icon.t === "emoji" && icon.v === e;
+                return (
+                  <button
+                    key={e}
+                    type="button"
+                    onClick={() => {
+                      setIcon({ t: "emoji", v: e });
+                      setCustom("");
+                    }}
+                    className={cn(
+                      "flex aspect-square items-center justify-center rounded-xl border-2 bg-white text-2xl",
+                      on ? "border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15"
+                    )}
+                  >
+                    {e}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <input
             className={cn("field mt-2 !py-1.5 text-center", custom && icon.t === "emoji" && icon.v === custom && "!border-ink !bg-sun/40")}
             placeholder="😎 ＋ 任意表情"

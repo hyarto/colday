@@ -21,6 +21,34 @@ export async function encodeFrame(
   const sw = video.videoWidth;
   const sh = video.videoHeight;
   if (!sw || !sh) throw new Error("摄像头还没准备好");
+  return encodeSource(video, sw, sh, mirror);
+}
+
+/** 从相册图片文件压缩编码为与拍照一致的低分辨率照片 */
+export async function encodeImageFile(file: File): Promise<{ blob: Blob; w: number; h: number }> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const el = new Image();
+      el.onload = () => res(el);
+      el.onerror = () => rej(new Error("图片无法读取"));
+      el.src = url;
+    });
+    const sw = img.naturalWidth || img.width;
+    const sh = img.naturalHeight || img.height;
+    if (!sw || !sh) throw new Error("图片尺寸异常");
+    return await encodeSource(img, sw, sh, false);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function encodeSource(
+  src: CanvasImageSource,
+  sw: number,
+  sh: number,
+  mirror: boolean
+): Promise<{ blob: Blob; w: number; h: number }> {
   const k = Math.min(1, MAX_SIDE / Math.max(sw, sh));
   const w = Math.round(sw * k);
   const h = Math.round(sh * k);
@@ -33,7 +61,7 @@ export async function encodeFrame(
     ctx.translate(w, 0);
     ctx.scale(-1, 1);
   }
-  ctx.drawImage(video, 0, 0, w, h);
+  ctx.drawImage(src, 0, 0, w, h);
   let blob = await canvasBlob(c, "image/webp", QUALITY);
   if (!blob || blob.type !== "image/webp") blob = await canvasBlob(c, "image/jpeg", QUALITY); // Safari 不支持 WebP 编码
   if (!blob) throw new Error("图片编码失败");

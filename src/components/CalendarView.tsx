@@ -5,6 +5,7 @@ import { useUI } from "@/lib/uiCtx";
 import { addDays, addMonths, dom, fmtYM, monthStart, weekStart, WEEK_CN } from "@/lib/date";
 import { monthGrid } from "@/lib/stats";
 import { MOODS } from "@/lib/consts";
+import { wmo } from "@/lib/weather";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
@@ -14,7 +15,7 @@ type Mode = "week" | "month";
 const md = (s: string) => `${Number(s.slice(5, 7))}/${dom(s)}`;
 
 export function CalendarView({ filterId }: { filterId?: string | null }) {
-  const { idx, today, currency } = useStore();
+  const { db, idx, today, currency } = useStore();
   const ui = useUI();
   const [mode, setModeState] = useState<Mode>(() => (safeGet(KEYS.calMode) === "month" ? "month" : "week"));
   const [cursor, setCursor] = useState(today);
@@ -89,7 +90,11 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
           const isToday = d === today;
           const out = mode === "month" && d.slice(0, 7) !== cursor.slice(0, 7);
           const future = d > today;
-          const mood = idx.days.get(d)?.mood;
+          const meta = idx.days.get(d);
+          const mood = meta?.mood;
+          const hasNote = !!meta?.note?.trim();
+          const ck = db.checkins?.[d] && !db.checkins[d].deleted ? db.checkins[d] : undefined;
+          const ckEmoji = ck ? (ck.weather ? wmo(ck.weather.code).emoji : "📷") : null;
 
           if (mode === "week") {
             return (
@@ -115,7 +120,13 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
                   ))}
                   {acts.length > 6 && <span className="text-[10px] font-black">+{acts.length - 6}</span>}
                 </div>
-                {mood != null && <span className="text-sm leading-none">{MOODS[mood]}</span>}
+                {(mood != null || ckEmoji || hasNote) && (
+                  <div className="flex items-center justify-center gap-0.5 leading-none">
+                    {mood != null && <span className="text-sm">{MOODS[mood]}</span>}
+                    {ckEmoji && <span className="text-xs" title="天气与穿搭">{ckEmoji}</span>}
+                    {hasNote && <span className="text-[11px]" title="有备注">📝</span>}
+                  </div>
+                )}
                 <span className={cn("text-[10px] font-black tabular-nums", spend ? "text-ink" : "text-transparent")}>
                   {spend ? `${currency}${Math.round(spend)}` : "·"}
                 </span>
@@ -137,6 +148,12 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
               )}
             >
               <span className="text-[12px] leading-none font-black">{dom(d)}</span>
+              {(ckEmoji || hasNote) && (
+                <span className="absolute top-0.5 right-0.5 flex items-center gap-[1px] text-[9px] leading-none">
+                  {ckEmoji && <span>{ckEmoji}</span>}
+                  {hasNote && (big ? <span>📝</span> : <span className="h-1.5 w-1.5 rounded-full bg-coral" />)}
+                </span>
+              )}
               <div className="mt-1 flex flex-wrap content-start justify-center gap-[3px]">
                 {big
                   ? acts.slice(0, 6).map((a) => <ActivityIcon key={a.id} icon={a.icon} color={a.color} size={20} />)

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
-import { scheduleShort, type ReminderKind } from "@/lib/stats";
+import { pStart, rangeSpend, scheduleShort, type ReminderKind } from "@/lib/stats";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon, type IconName } from "./Icon";
@@ -22,7 +22,8 @@ const TONE: Record<ReminderKind, { bg: string; badge: string; icon: IconName }> 
 };
 
 export function Reminders({ grid }: { grid?: boolean }) {
-  const { reminders, overall, today, tap, toast } = useStore();
+  const { reminders, overall, idx, prefs, currency, today, tap, toast } = useStore();
+  const ui = useUI();
   const [hidden, setHidden] = useState<string[]>(() => loadDismiss(today));
   useEffect(() => setHidden(loadDismiss(today)), [today]);
 
@@ -32,8 +33,13 @@ export function Reminders({ grid }: { grid?: boolean }) {
     writeJSON(KEYS.dismiss, { date: today, ids });
   };
 
+  const budget = prefs.budget && prefs.budget > 0 ? prefs.budget : 0;
+  const monthSpent = budget > 0 ? rangeSpend(idx, pStart(today, "month"), today) : 0;
+  const budgetPct = budget > 0 ? Math.round((monthSpent / budget) * 100) : 0;
+  const showBudget = budget > 0 && budgetPct >= 80 && !hidden.includes("budget-month");
+
   const list = reminders.filter((r) => !hidden.includes(r.id));
-  if (!list.length) return null;
+  if (!list.length && !showBudget) return null;
 
   return (
     <div
@@ -43,6 +49,44 @@ export function Reminders({ grid }: { grid?: boolean }) {
           : "no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pt-1 pb-2"
       )}
     >
+      {showBudget && (
+        <div
+          className={cn("doodle-sm flex min-w-0 shrink-0 items-center gap-2.5 py-2 pr-2 pl-2.5", grid ? "w-full" : "w-[268px]")}
+          style={{ background: budgetPct >= 100 ? "#ffe1dd" : "#fff0b8" }}
+        >
+          <button type="button" onClick={() => ui.setTab("trend")} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+            <div className="relative shrink-0">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-ink bg-white/85">
+                <Icon n="coin" size={26} />
+              </div>
+              <span
+                className="absolute -right-1.5 -bottom-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink"
+                style={{ background: budgetPct >= 100 ? "#ff7a70" : "#ffd23f" }}
+              >
+                <Icon n="bell" size={11} sw={3.2} />
+              </span>
+            </div>
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="truncate text-sm font-black">
+                {budgetPct >= 100 ? "本月支出已超预算" : `本月预算已用 ${budgetPct}%`}
+              </div>
+              <div className="truncate text-xs font-bold text-ink/60 tabular-nums">
+                {currency}
+                {Math.round(monthSpent)} / {currency}
+                {Math.round(budget)}
+              </div>
+            </div>
+          </button>
+          <button
+            type="button"
+            aria-label="忽略"
+            onClick={() => dismiss("budget-month")}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink/45 active:bg-white/60"
+          >
+            <Icon n="x" size={16} />
+          </button>
+        </div>
+      )}
       {list.map((r) => {
         const t = TONE[r.kind];
         const g = overall.paces.find((p) => p.act.id === r.act.id)?.g === "month" ? "本月" : "本周";
@@ -116,8 +160,9 @@ export function TrackCard() {
   const { overall } = useStore();
   const ui = useUI();
   const n = overall.tracked.length;
+  if (n === 0) return null;
   const pct = Math.round(overall.ratio * 100);
-  const color = n === 0 ? "#d9d2bd" : pct >= 90 ? "#4ed8a8" : pct >= 65 ? "#ffd23f" : "#ff7a70";
+  const color = pct >= 90 ? "#4ed8a8" : pct >= 65 ? "#ffd23f" : "#ff7a70";
   const chips = [...overall.tracked]
     .sort((a, b) => (a.status === "behind" ? -1 : 0) - (b.status === "behind" ? -1 : 0))
     .slice(0, 6);
@@ -125,31 +170,27 @@ export function TrackCard() {
   return (
     <button type="button" onClick={() => ui.setTab("trend", "track")} className="doodle press flex w-full items-center gap-3 p-3 text-left">
       <Ring value={Math.min(overall.ratio, 1)} size={76} color={color}>
-        {n === 0 ? <span className="text-2xl">🌱</span> : <span className="text-lg font-black tabular-nums">{pct}</span>}
+        <span className="text-lg font-black tabular-nums">{pct}</span>
       </Ring>
       <div className="min-w-0 flex-1">
-        {n === 0 ? (
-          <div className="text-sm font-bold text-ink-soft">…</div>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {chips.map((p) => (
-              <div key={p.act.id} className="relative">
-                <div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-ink"
-                  style={{ background: p.status === "behind" ? "#ffe1dd" : p.status === "ahead" ? "#d8f6ea" : "#fff" }}
-                >
-                  <ActivityIcon icon={p.act.icon} color={p.act.color} size={28} />
-                </div>
-                <span
-                  className="absolute -right-1.5 -bottom-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-ink"
-                  style={{ background: p.status === "behind" ? "#ff7a70" : p.status === "ahead" ? "#4ed8a8" : "#fff" }}
-                >
-                  <Icon n={p.status === "behind" ? "arrowDown" : p.status === "ahead" ? "arrowUp" : "check"} size={10} sw={3.4} />
-                </span>
+        <div className="flex flex-wrap gap-2">
+          {chips.map((p) => (
+            <div key={p.act.id} className="relative">
+              <div
+                className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-ink"
+                style={{ background: p.status === "behind" ? "#ffe1dd" : p.status === "ahead" ? "#d8f6ea" : "#fff" }}
+              >
+                <ActivityIcon icon={p.act.icon} color={p.act.color} size={28} />
               </div>
-            ))}
-          </div>
-        )}
+              <span
+                className="absolute -right-1.5 -bottom-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-ink"
+                style={{ background: p.status === "behind" ? "#ff7a70" : p.status === "ahead" ? "#4ed8a8" : "#fff" }}
+              >
+                <Icon n={p.status === "behind" ? "arrowDown" : p.status === "ahead" ? "arrowUp" : "check"} size={10} sw={3.4} />
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
       <Icon n="right" size={20} className="shrink-0 text-ink/40" />
     </button>

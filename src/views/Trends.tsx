@@ -99,7 +99,7 @@ function PaceRow({ p }: { p: Pace }) {
 }
 
 export default function Trends() {
-  const { idx, today, currency, overall, layout } = useStore();
+  const { idx, today, currency, overall, layout, prefs } = useStore();
   const ui = useUI();
   const wide = layout === "wide";
   const [g, setG] = useState<Gran>("week");
@@ -191,6 +191,9 @@ export default function Trends() {
   const catTotal = catList.reduce((s, [, v]) => s + v, 0);
   const lastSpend = spend.completed.length ? spend.completed[spend.completed.length - 1] : 0;
   const hasSpend = spend.vals.some((v) => v > 0);
+  const budget = prefs.budget && prefs.budget > 0 ? prefs.budget : 0;
+  const monthSpent = useMemo(() => rangeSpend(idx, pStart(today, "month"), today), [idx, today]);
+  const budgetPct = budget > 0 ? Math.round((monthSpent / budget) * 100) : 0;
 
   /* ───── 星期分布 ───── */
   const wk = weekdayTotals(idx, today, 12);
@@ -271,6 +274,27 @@ export default function Trends() {
       >
         {hasSpend ? (
           <>
+            {budget > 0 && (
+              <div className="mb-3 rounded-2xl border-2 border-ink/20 bg-cream/70 px-3 py-2">
+                <div className="mb-1 flex items-baseline justify-between text-xs font-black tabular-nums">
+                  <span>本月预算</span>
+                  <span className={budgetPct >= 100 ? "text-[#d94b41]" : ""}>
+                    {currency}
+                    {Math.round(monthSpent)} / {currency}
+                    {Math.round(budget)} ({budgetPct}%)
+                  </span>
+                </div>
+                <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white">
+                  <div
+                    className="h-full transition-all"
+                    style={{
+                      width: `${Math.min(100, budgetPct)}%`,
+                      background: budgetPct >= 100 ? "#ff7a70" : budgetPct >= 80 ? "#ffd23f" : "#4ed8a8",
+                    }}
+                  />
+                </div>
+              </div>
+            )}
             <BarChart bars={spendBars} height={wide ? 200 : 180} format={fmtMoney} />
             {catList.length > 0 && (
               <div className="mt-3 flex items-center gap-4 border-t-2 border-dashed border-ink/15 pt-3">
@@ -335,13 +359,18 @@ export default function Trends() {
               <PaceRow key={p.act.id} p={p} />
             ))}
           {untracked.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1 opacity-70">
-              <span className="text-lg">🌱</span>
-              {untracked.map((p) => (
-                <span key={p.act.id} className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-dashed border-ink/40 bg-white">
-                  <ActivityIcon icon={p.act.icon} color={p.act.color} size={24} />
-                </span>
-              ))}
+            <div className="space-y-1.5 pt-1 opacity-80">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-ink-soft">
+                <span className="text-base leading-none">🌱</span>
+                <span>累计满 2 个完整周期后开启节奏对比</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {untracked.map((p) => (
+                  <span key={p.act.id} title={`${p.act.name}（已满 ${p.periods}/2 ${p.g === "week" ? "周" : "月"}）`} className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-dashed border-ink/40 bg-white">
+                    <ActivityIcon icon={p.act.icon} color={p.act.color} size={24} />
+                  </span>
+                ))}
+              </div>
             </div>
           )}
           {idx.acts.length === 0 && <div className="py-6 text-center text-5xl opacity-60">🎯</div>}
@@ -355,11 +384,14 @@ export default function Trends() {
             const pts = d.vals.slice(Math.max(d.skip, 0)).slice(-N);
             if (pts.length < 2) {
               return (
-                <div key={d.act.id} className="flex items-center gap-3 rounded-2xl border-2 border-ink/10 px-2 py-1.5 opacity-60">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-dashed border-ink/40">
+                <div key={d.act.id} className="flex items-center gap-3 rounded-2xl border-2 border-ink/10 px-2 py-1.5 opacity-65">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-ink/40">
                     <ActivityIcon icon={d.act.icon} color={d.act.color} size={26} />
                   </span>
-                  <span className="text-lg">🌱</span>
+                  <div className="min-w-0 flex-1 text-xs font-bold text-ink-soft">
+                    <span className="mr-1 font-black text-ink">{d.act.name}</span>
+                    🌱 满 2 个{g === "week" ? "周" : "月"}后开启预测
+                  </div>
                 </div>
               );
             }

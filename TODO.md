@@ -177,6 +177,14 @@
 - [x] M21.3 验证:typegen / tsc / build / build_and_start 全过。
 - 后续想法(未排期):日详情内左右滑动切换前后一天(要避开 textarea/滚动冲突)、其余大弹层(活动编辑器、回看)也改用 `tall`+`header`、下拉关闭手势。
 
+## ✅ M22 — 体验打磨批:追踪优化 / 拍照升级 / 轻搜索 / 记账与图标 / CSV 导出 / 依赖清理
+> 用户需求(直接提出)。
+- [x] M22.1 追踪与趋势优化:主页 `TrackCard` 在 `overall.tracked.length === 0` 时直接隐藏(不再显示空白 `🌱` + `…`);修复 `overallPace` 改为以截至昨天 `expectedY` 为基准、含今日打卡为实际,避免周一/清晨掉到 0%;`paceOf` 允许周一/1 号起步的完整首周期计入;趋势页「追踪/预测」补充 `🌱` 解锁门槛说明
+- [x] M22.2 天气打卡与日历升级:`CheckinSheet` 支持前后摄像头切换(后置不镜像)与相册选图(`media.ts` 新增 `encodeImageFile` 复用 960p WebP/JPEG 管线,无摄像头兜底页也可直接选图);`CalendarView` 周/月视图展示天气打卡与综合备注角标
+- [x] M22.3 高频交互升级:新增全局轻搜索 `SearchSheet`(顶栏/侧栏入口,支持搜每日备注/记账/天气打卡地点,空输入展示最近备注);`ExpensePad` 支持桌面物理键盘输入与同分类最近 3 个常用金额 chips(`F-14`);支持每月预算(`prefs.budget`),主页 `Reminders` 满 80%/超支提醒 + 趋势支出卡预算进度条(`F-13`);`ActivityEditor` 新增涂鸦/emoji 中文别名搜索(`iconAliases.ts`,`F-11`)
+- [x] M22.4 数据导出与工程瘦身:设置页新增打卡 CSV / 记账 CSV 导出(UTF-8 BOM,`export.ts`)并注明 JSON 不含本地穿搭照片;移除模板遗留的 `src/db/*`、`drizzle.config.json` 与 `drizzle-orm`/`pg`/`dotenv`/`drizzle-kit`/`@types/pg` 依赖
+- [x] M22.5 验证:Node 构建 + `STATIC_EXPORT=1` 静态导出构建 + `next typegen` + `tsc --noEmit` + 全部纯函数单测通过
+
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查
 - [ ] `F-12` 归档活动历史(BUG-03 已按规则落地) + `F-16` 主题色联动(BUG-04 已落地) + `F-05` 限流增强 + `F-17` iOS 安装图解增强

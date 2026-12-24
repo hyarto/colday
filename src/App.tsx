@@ -91,6 +91,21 @@ function UpdateBtn({ size = 40 }: { size?: number }) {
   return null;
 }
 
+function SearchBtn({ size = 40 }: { size?: number }) {
+  const ui = useUI();
+  return (
+    <button
+      type="button"
+      aria-label="搜索"
+      onClick={() => ui.openSearch()}
+      className="doodle-sm press flex items-center justify-center rounded-full bg-white"
+      style={{ width: size, height: size }}
+    >
+      <Icon n="search" size={size * 0.5} />
+    </button>
+  );
+}
+
 function SyncBtn({ size = 40 }: { size?: number }) {
   const { sync } = useStore();
   const ui = useUI();
@@ -208,6 +223,7 @@ function Shell() {
               );
             })}
           </div>
+          <SearchBtn size={44} />
           <UpdateBtn size={44} />
           <SyncBtn />
         </nav>
@@ -215,6 +231,7 @@ function Shell() {
         <header className="flex shrink-0 items-center justify-between border-b-[2.5px] border-ink bg-sun px-4 py-2">
           <Logo />
           <div className="flex items-center gap-2">
+            <SearchBtn size={38} />
             <UpdateBtn size={38} />
             <SyncBtn size={38} />
           </div>

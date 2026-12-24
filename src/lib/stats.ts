@@ -188,7 +188,7 @@ export function paceOf(idx: Index, a: Activity, today: string): Pace {
   const counts: number[] = [];
   for (let i = 1; i <= 12; i++) {
     const s = pAdd(cur, g, -i);
-    if (s <= firstP) break; // 起始周期不完整，跳过
+    if (s < firstP || (s === firstP && ds[0] !== firstP)) break; // 起始周期不完整，跳过（周一/1号起步则算完整）
     counts.push(rangeCount(idx, a.id, s, pEnd(s, g)));
   }
   if (counts.length < 2) return { ...base, periods: counts.length };
@@ -217,9 +217,9 @@ export interface Overall {
 export function overallPace(idx: Index, today: string): Overall {
   const paces = idx.acts.map((a) => paceOf(idx, a, today));
   const tracked = paces.filter((p) => p.status !== "none" && p.avg > 0);
-  // 以“截至昨天”衡量，避免清晨全员落后
-  const sa = tracked.reduce((s, p) => s + Math.min(p.actual, p.expected * 1.5), 0);
-  const se = tracked.reduce((s, p) => s + p.expected, 0);
+  // 以“截至昨天应有”作分母、含今天实际作分子，避免清晨/周一全员落后，今日打卡也能即时补回
+  const sa = tracked.reduce((s, p) => s + Math.min(p.actual, p.expectedY * 1.5), 0);
+  const se = tracked.reduce((s, p) => s + p.expectedY, 0);
   return {
     paces,
     tracked,

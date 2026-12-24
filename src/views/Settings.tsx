@@ -3,6 +3,7 @@ import type { DB, EndpointKind } from "@/types";
 import { useStore, wipeSnapshotAt } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { scheduleShort } from "@/lib/stats";
+import { buildExpensesCSV, buildLogsCSV, downloadText } from "@/lib/export";
 import { whoami, errText, diagnose, type DiagStep } from "@/lib/sync";
 import { applyUpdate, canInstall, checkForUpdate, isIOS, isStandalone, onInstallChange, promptInstall, useUpdate } from "@/lib/pwa";
 import { cn } from "@/utils/cn";
@@ -95,12 +96,17 @@ export default function Settings() {
   };
 
   const exportJSON = () => {
-    const blob = new Blob([JSON.stringify(db)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `colday-${s.today}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    downloadText(JSON.stringify(db), `colday-${s.today}.json`, "application/json");
+  };
+
+  const exportLogsCSV = () => {
+    downloadText(buildLogsCSV(idx), `colday-logs-${s.today}.csv`, "text/csv;charset=utf-8");
+    toast("已导出打卡 CSV", "📄");
+  };
+
+  const exportExpensesCSV = () => {
+    downloadText(buildExpensesCSV(db), `colday-expenses-${s.today}.csv`, "text/csv;charset=utf-8");
+    toast("已导出记账 CSV", "📄");
   };
 
   const importJSON = async (f?: File) => {
@@ -500,6 +506,23 @@ export default function Settings() {
               ))}
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 text-sm font-black">💰 月预算</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="100"
+              className="field !py-1.5 !text-sm tabular-nums"
+              placeholder="不限（留空关闭提醒）"
+              value={prefs.budget ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value.trim();
+                const n = Number(raw);
+                s.setPrefs({ budget: raw && Number.isFinite(n) && n > 0 ? Math.round(n) : undefined });
+              }}
+            />
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <Btn color="#fff" onClick={exportJSON}>
               <Icon n="download" size={20} /> JSON
@@ -508,6 +531,17 @@ export default function Settings() {
               <Icon n="upload" size={20} /> JSON
             </Btn>
             <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void importJSON(e.target.files?.[0]); e.target.value = ""; }} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Btn color="#fff" onClick={exportLogsCSV}>
+              <Icon n="download" size={18} /> 打卡 CSV
+            </Btn>
+            <Btn color="#fff" onClick={exportExpensesCSV}>
+              <Icon n="download" size={18} /> 记账 CSV
+            </Btn>
+          </div>
+          <div className="text-[11px] font-bold text-ink-soft">
+            ℹ️ JSON 备份仅含文字、打卡与记账数据，不含本地穿搭照片（照片请通过云同步备份）。
           </div>
           {/* BUG-07/16:固定两个等宽格子 —— 左「安装 / 添加到主屏幕」,右「清空」 */}
           <div className="grid grid-cols-2 gap-2">

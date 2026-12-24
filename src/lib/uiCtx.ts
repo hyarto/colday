@@ -12,6 +12,8 @@ export interface UI {
   openCheckin: () => void;
   /** 回看天气/穿搭;可指定先看哪一天 */
   openGallery: (date?: string) => void;
+  /** 全局轻搜索(备注/记账/天气地点) */
+  openSearch: () => void;
 }
 
 export const UICtx = createContext<UI | null>(null);

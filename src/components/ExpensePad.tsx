@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { CATS } from "@/lib/consts";
 import { fmtMD, weekdayLabel } from "@/lib/date";
@@ -15,26 +15,71 @@ export function ExpensePad({ date, id, onClose }: { date: string; id?: string; o
   const [cat, setCat] = useState(editing?.cat ?? "food");
   const [note, setNote] = useState(editing?.note ?? "");
 
-  const press = (k: string) =>
-    setAmt((a) => {
-      if (k === "⌫") return a.slice(0, -1);
-      if (k === ".") return a.includes(".") ? a : (a || "0") + ".";
-      if (a.includes(".") && a.split(".")[1].length >= 2) return a;
-      if (a.replace(".", "").length >= 8) return a;
-      if (a === "0") return k;
-      return a + k;
-    });
+  const press = useCallback(
+    (k: string) =>
+      setAmt((a) => {
+        if (k === "⌫") return a.slice(0, -1);
+        if (k === ".") return a.includes(".") ? a : (a || "0") + ".";
+        if (a.includes(".") && a.split(".")[1].length >= 2) return a;
+        if (a.replace(".", "").length >= 8) return a;
+        if (a === "0") return k;
+        return a + k;
+      }),
+    []
+  );
 
   const val = parseFloat(amt) || 0;
   const color = CATS.find((c) => c.id === cat)?.color ?? "#ffd23f";
 
-  const save = () => {
+  /** 同分类最近 3 个不重复的常用金额 */
+  const recentAmts = useMemo(() => {
+    const seen = new Set<number>();
+    const out: number[] = [];
+    const list = Object.values(db.expenses)
+      .filter((e) => !e.deleted && e.cat === cat && e.amount > 0)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    for (const e of list) {
+      if (seen.has(e.amount)) continue;
+      seen.add(e.amount);
+      out.push(e.amount);
+      if (out.length >= 3) break;
+    }
+    return out;
+  }, [db.expenses, cat]);
+
+  const save = useCallback(() => {
     if (val <= 0) return;
     if (editing) updateExpense(editing.id, { amount: val, cat, note: note.trim() || undefined });
     else addExpense({ date, amount: val, cat, note: note.trim() || undefined });
     toast(`${currency}${val}`, CATS.find((c) => c.id === cat)?.emoji ?? "💰");
     onClose();
-  };
+  }, [val, editing, updateExpense, addExpense, date, cat, note, toast, currency, onClose]);
+
+  /** 桌面端物理键盘输入数字 / 小数点 / 退格 / 回车保存 */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const inInput = tag === "INPUT" || tag === "TEXTAREA";
+      if (e.key === "Enter") {
+        if (val > 0) {
+          e.preventDefault();
+          save();
+        }
+        return;
+      }
+      if (inInput) return;
+      if ((e.key >= "0" && e.key <= "9") || e.key === ".") {
+        e.preventDefault();
+        press(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        press("⌫");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [press, save, val]);
 
   return (
     <Sheet open onClose={onClose} z={70} maxW={420}>
@@ -83,6 +128,23 @@ export function ExpensePad({ date, id, onClose }: { date: string; id?: string; o
           </button>
         ))}
       </div>
+
+      {recentAmts.length > 0 && (
+        <div className="mb-2.5 flex items-center gap-1.5">
+          <span className="text-[11px] font-bold text-ink-soft">常用</span>
+          {recentAmts.map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setAmt(String(v))}
+              className="doodle-sm press bg-white px-2.5 py-1 text-xs font-black tabular-nums"
+            >
+              {currency}
+              {v}
+            </button>
+          ))}
+        </div>
+      )}
 
       <input
         className="field mb-3"

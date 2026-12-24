@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
-import { discardPhoto, encodeFrame, photoPath } from "@/lib/media";
+import { discardPhoto, encodeFrame, encodeImageFile, photoPath } from "@/lib/media";
 import { enforceLimit, putPhoto } from "@/lib/photoStore";
 import { locateWeather, permState, type Located } from "@/lib/weather";
 import { cn } from "@/utils/cn";
@@ -29,12 +29,14 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
   const prev = db.checkins?.[today] && !db.checkins[today].deleted ? db.checkins[today] : undefined;
 
   const [phase, setPhase] = useState<Phase>("starting");
+  const [facing, setFacing] = useState<"user" | "environment">("user");
   const [camErr, setCamErr] = useState("");
   const [shot, setShot] = useState<{ blob: Blob; w: number; h: number; url: string } | null>(null);
   const [loc, setLoc] = useState<Located | null>(null); // null = 还在取
   const [saving, setSaving] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const locP = useRef<Promise<Located> | null>(null);
   const alive = useRef(true);
@@ -54,7 +56,7 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
     return p;
   }, []);
 
-  const startCam = useCallback(async () => {
+  const startCam = useCallback(async (mode: "user" | "environment" = "user") => {
     setPhase("starting");
     stopStream();
     try {
@@ -62,7 +64,7 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
       if (!md?.getUserMedia) throw Object.assign(new Error("unsupported"), { name: window.isSecureContext === false ? "InsecureContext" : "NotFoundError" });
       let st: MediaStream;
       try {
-        st = await md.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+        st = await md.getUserMedia({ video: { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
       } catch (e) {
         if ((e as { name?: string }).name !== "OverconstrainedError") throw e;
         st = await md.getUserMedia({ video: true, audio: false });
@@ -77,6 +79,7 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
         v.srcObject = st;
         await v.play().catch(() => {});
       }
+      setCamErr("");
       setPhase("live");
     } catch (e) {
       if (!alive.current) return;
@@ -84,6 +87,12 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
       setPhase("nocam");
     }
   }, []);
+
+  const flipCam = () => {
+    const next = facing === "user" ? "environment" : "user";
+    setFacing(next);
+    void startCam(next);
+  };
 
   useEffect(() => {
     alive.current = true;
@@ -111,6 +120,7 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
     if (!v || phase !== "live") return;
     try {
       const r = await encodeFrame(v);
+      if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
       const url = URL.createObjectURL(r.blob);
       shotUrl.current = url;
       setShot({ ...r, url });
@@ -120,12 +130,31 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
     }
   };
 
+  const pickFile = async (f?: File) => {
+    if (!f) return;
+    try {
+      const r = await encodeImageFile(f);
+      if (!alive.current) return;
+      if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
+      const url = URL.createObjectURL(r.blob);
+      shotUrl.current = url;
+      setShot({ ...r, url });
+      setPhase("shot");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "图片无法读取", "⚠️");
+    }
+  };
+
   const retake = () => {
     if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
     shotUrl.current = null;
     setShot(null);
-    setPhase("live");
-    void videoRef.current?.play().catch(() => {});
+    if (streamRef.current) {
+      setPhase("live");
+      void videoRef.current?.play().catch(() => {});
+    } else {
+      setPhase("nocam");
+    }
   };
 
   const save = async () => {
@@ -190,7 +219,11 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
           playsInline
           muted
           autoPlay
-          className={cn("absolute inset-0 h-full w-full -scale-x-100 object-contain", phase === "live" ? "opacity-100" : "opacity-0")}
+          className={cn(
+            "absolute inset-0 h-full w-full object-contain",
+            facing === "user" && "-scale-x-100",
+            phase === "live" ? "opacity-100" : "opacity-0"
+          )}
         />
         {phase === "shot" && shot && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -202,7 +235,10 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
             <div className="text-6xl">🙈</div>
             <div className="text-base font-black">{camErr}</div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <button type="button" onClick={() => void startCam()} className="doodle-sm press bg-sun px-4 py-2 font-black text-ink">
+              <button type="button" onClick={() => fileRef.current?.click()} className="doodle-sm press flex items-center gap-1.5 bg-mint px-4 py-2 font-black text-ink">
+                <Icon n="image" size={18} /> 从相册选图
+              </button>
+              <button type="button" onClick={() => void startCam(facing)} className="doodle-sm press bg-sun px-4 py-2 font-black text-ink">
                 重试
               </button>
               <button type="button" onClick={() => void weatherOnly()} disabled={saving} className="doodle-sm press bg-sky px-4 py-2 font-black text-ink disabled:opacity-50">
@@ -214,7 +250,18 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
         {prev && phase !== "nocam" && <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-bold">今天已打卡,重拍会覆盖</div>}
       </div>
 
-      {/* 底栏:快门 / 重拍+保存 */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          void pickFile(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+
+      {/* 底栏:相册 / 快门 / 切换镜头 或 重拍+保存 */}
       <div className="relative z-10 flex items-center justify-center gap-8 px-6 pt-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.25rem)" }}>
         {phase === "shot" ? (
           <>
@@ -227,15 +274,34 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
           </>
         ) : (
           phase !== "nocam" && (
-            <button
-              type="button"
-              onClick={() => void snap()}
-              disabled={phase !== "live"}
-              aria-label="拍照"
-              className="press flex h-[76px] w-[76px] items-center justify-center rounded-full border-4 border-white disabled:opacity-40"
-            >
-              <span className="h-[58px] w-[58px] rounded-full bg-white" />
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                aria-label="从相册选图"
+                className="press flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/70 bg-white/15 text-white"
+              >
+                <Icon n="image" size={24} />
+              </button>
+              <button
+                type="button"
+                onClick={() => void snap()}
+                disabled={phase !== "live"}
+                aria-label="拍照"
+                className="press flex h-[76px] w-[76px] items-center justify-center rounded-full border-4 border-white disabled:opacity-40"
+              >
+                <span className="h-[58px] w-[58px] rounded-full bg-white" />
+              </button>
+              <button
+                type="button"
+                onClick={flipCam}
+                disabled={phase === "starting"}
+                aria-label={facing === "user" ? "切换到后置摄像头" : "切换到前置摄像头"}
+                className="press flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/70 bg-white/15 text-white disabled:opacity-40"
+              >
+                <Icon n="refresh" size={24} />
+              </button>
+            </>
           )
         )}
       </div>
