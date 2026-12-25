@@ -11,17 +11,85 @@ import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
 import { Btn, RoundBtn, Seg, Sheet, Toggle } from "@/components/ui";
 import { THEMES, patternOf, themeOf } from "@/lib/themes";
+import { playPop } from "@/lib/sound";
+import { followExpand } from "@/lib/scroll";
 import { PermPanel } from "@/components/PermPanel";
 
-function Panel({ icon, color, title, right, children, id }: { icon: IconName; color: string; title: string; right?: ReactNode; children: ReactNode; id?: string }) {
+const WIPE_PHRASE = "确认清空";
+
+function Panel({
+  icon,
+  color,
+  title,
+  right,
+  children,
+  id,
+  collapsible,
+  open = true,
+  onToggle,
+}: {
+  icon: IconName;
+  color: string;
+  title: string;
+  right?: ReactNode;
+  children: ReactNode;
+  id?: string;
+  collapsible?: boolean;
+  open?: boolean;
+  onToggle?: () => void;
+}) {
+  const secRef = useRef<HTMLElement>(null);
+  const wasOpen = useRef(open);
+
+  useEffect(() => {
+    if (!collapsible || open === wasOpen.current) return;
+    wasOpen.current = open;
+    return followExpand(secRef.current, {
+      pad: 16,
+      duration: open ? 230 : 190,
+      expand: open,
+    });
+  }, [open, collapsible]);
+
+  const headCls = cn(
+    "flex min-h-[52px] w-full items-center gap-2 px-3 py-2 text-left",
+    !collapsible || open ? "border-b-[2.5px] border-ink" : "border-b-0"
+  );
+  const motion = open
+    ? "duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+    : "duration-[180ms] ease-[cubic-bezier(0.4,0,0.2,1)]";
+
   return (
-    <section id={id} className="doodle overflow-hidden !p-0">
-      <div className="flex min-h-[52px] items-center gap-2 border-b-[2.5px] border-ink px-3 py-2" style={{ background: color }}>
-        <Icon n={icon} size={22} />
-        <div className="flex-1 text-base font-black">{title}</div>
-        {right}
-      </div>
-      <div className="p-3">{children}</div>
+    <section ref={secRef} id={id} className="doodle overflow-hidden !p-0">
+      {collapsible ? (
+        <button type="button" aria-expanded={open} onClick={onToggle} className={headCls} style={{ background: color }}>
+          <Icon n={icon} size={22} />
+          <div className="flex-1 text-base font-black">{title}</div>
+          {right}
+          <Icon n="down" size={18} sw={2.8} className={cn("shrink-0 text-ink/70 transition-transform duration-200", open && "rotate-180")} />
+        </button>
+      ) : (
+        <div className={headCls} style={{ background: color }}>
+          <Icon n={icon} size={22} />
+          <div className="flex-1 text-base font-black">{title}</div>
+          {right}
+        </div>
+      )}
+      {collapsible ? (
+        <div
+          className={cn("grid transition-[grid-template-rows,opacity]", motion, !open && "pointer-events-none")}
+          style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0 }}
+          aria-hidden={!open}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className={cn("p-3 transition-transform", motion, open ? "translate-y-0" : "-translate-y-1.5")}>
+              {children}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="p-3">{children}</div>
+      )}
     </section>
   );
 }
@@ -34,7 +102,11 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [showTok, setShowTok] = useState(false);
-  const [wipeAsk, setWipeAsk] = useState(false);
+  const [wipeOpen, setWipeOpen] = useState(false);
+  const [wipeText, setWipeText] = useState("");
+  const [syncOpen, setSyncOpen] = useState(false);
+  const syncOpenRef = useRef(syncOpen);
+  const [prefOpen, setPrefOpen] = useState(false);
   const [installable, setInstallable] = useState(canInstall());
   const [iosGuide, setIosGuide] = useState(false);
   const [showOver, setShowOver] = useState(false);
@@ -46,10 +118,20 @@ export default function Settings() {
   const updRef = useRef<HTMLDivElement>(null);
   const upd = useUpdate();
 
+  useEffect(() => {
+    syncOpenRef.current = syncOpen;
+  }, [syncOpen]);
   useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
   useEffect(() => {
-    if (ui.anchor === "sync") setTimeout(() => syncRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
-    if (ui.anchor === "update") setTimeout(() => updRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
+    if (ui.anchor === "sync") {
+      if (syncOpenRef.current) return followExpand(syncRef.current, { pad: 16, duration: 230, expand: true });
+      setSyncOpen(true);
+      return;
+    }
+    if (ui.anchor === "update") {
+      const t = window.setTimeout(() => updRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
+      return () => clearTimeout(t);
+    }
   }, [ui.anchor]);
 
   const connect = async () => {
@@ -186,13 +268,151 @@ export default function Settings() {
         </div>
       </Panel>
 
-      {/* 同步 */}
+      {/* 主题 */}
+      <Panel icon="spark" title="主题" color="#ffc2de">
+        <div className="grid grid-cols-3 gap-2">
+          {THEMES.map((t) => {
+            const on = themeOf(prefs.theme).id === t.id;
+            const pt = patternOf(t);
+            const ps = Math.round(pt.size * 0.65);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-label={t.name}
+                aria-pressed={on}
+                onClick={() => s.setPrefs({ theme: t.id })}
+                className={cn(
+                  "press relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 transition-all duration-150",
+                  on ? "scale-[1.02] border-ink shadow-hard-sm" : "border-ink/20 hover:border-ink/45"
+                )}
+                style={{
+                  backgroundColor: t.paper,
+                  backgroundImage: `${pt.image}, linear-gradient(180deg, ${t.paper} 0%, ${t.tint} 100%)`,
+                  backgroundSize: `${ps}px ${ps}px, 100% 100%`,
+                }}
+              >
+                <span className="flex w-full flex-col overflow-hidden rounded-lg border-2 border-ink bg-white/85">
+                  <span className="h-2.5 w-full border-b border-ink/40" style={{ background: t.bar }} />
+                  <span className="flex items-center justify-center gap-1.5 py-1.5">
+                    {t.blobs.map((c) => (
+                      <span key={c} className="h-2.5 w-2.5 rounded-full border border-ink/40" style={{ background: c }} />
+                    ))}
+                  </span>
+                </span>
+                <span className="flex items-center gap-1 leading-none">
+                  <span className="text-base">{t.emoji}</span>
+                  <span className="text-xs font-black">{t.name}</span>
+                </span>
+                {on && (
+                  <span className="animate-pop absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-white">
+                    <Icon n="check" size={11} sw={3.4} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-3">
+          <span className="flex items-center gap-2 text-sm font-black">
+            <span className="text-xl">🎞️</span>
+            <span>动态背景</span>
+          </span>
+          <Toggle on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
+        </div>
+        <div className="mt-2.5 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-2.5">
+          <span className="flex items-center gap-2 text-sm font-black">
+            <span className="text-xl">🔔</span>
+            <span>轻音效</span>
+          </span>
+          <Toggle
+            on={!!prefs.sound}
+            onChange={(v) => {
+              s.setPrefs({ sound: v });
+              if (v) playPop();
+            }}
+          />
+        </div>
+      </Panel>
+
+      {/* 应用更新 / 离线 */}
+      <div ref={updRef}>
+        <Panel
+          id="update"
+          icon="download"
+          title="更新"
+          color={upd.phase === "ready" ? "#4ed8a8" : "#b8e8ff"}
+          right={
+            <span className="doodle-sm flex items-center gap-1 bg-white px-2 py-0.5 text-xs font-black">
+              {upd.online ? "🟢" : "📴"} {upd.current ?? "—"}
+            </span>
+          }
+        >
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <span className={cn("text-4xl", upd.phase === "downloading" && "animate-floaty")}>
+                {upd.phase === "ready" ? "🎁" : upd.phase === "downloading" ? "📦" : upd.phase === "checking" ? "🔎" : upd.phase === "error" ? "😴" : upd.phase === "unsupported" ? "🚫" : "✅"}
+              </span>
+              <div className="min-w-0 flex-1 text-sm font-bold text-ink-soft">
+                {upd.phase === "ready" && <span className="text-ink">新版本 {upd.next ?? ""}</span>}
+                {upd.phase === "downloading" && "下载中…"}
+                {upd.phase === "checking" && "检查中…"}
+                {upd.phase === "uptodate" && "已是最新"}
+                {upd.phase === "idle" && (upd.offlineReady ? "离线可用" : "…")}
+                {upd.phase === "error" && (upd.error ?? "失败")}
+                {upd.phase === "unsupported" && "当前环境不支持离线/更新"}
+                {upd.checkedAt && upd.phase !== "ready" && upd.phase !== "unsupported" && (
+                  <div className="text-xs font-semibold opacity-70">{new Date(upd.checkedAt).toLocaleString()}</div>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs font-black">
+              <span className={cn("doodle-sm px-2 py-1", upd.offlineReady ? "bg-mint" : "bg-white text-ink/50")}>
+                <Icon n={upd.offlineReady ? "check" : "cloudOff"} size={14} className="mr-1 inline" />
+                离线
+              </span>
+              {upd.persisted !== null && (
+                <span className={cn("doodle-sm px-2 py-1", upd.persisted ? "bg-mint" : "bg-white text-ink/50")}>
+                  <Icon n="lock" size={14} className="mr-1 inline" />
+                  {upd.persisted ? "已固定" : "未固定"}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Btn
+                color="#fff"
+                disabled={upd.phase === "checking" || upd.phase === "downloading" || upd.phase === "unsupported"}
+                onClick={() => void checkForUpdate(false)}
+              >
+                <Icon n="refresh" size={20} className={cn((upd.phase === "checking" || upd.phase === "downloading") && "animate-[spin360_1s_linear_infinite]")} />
+              </Btn>
+              <Btn
+                color="#4ed8a8"
+                disabled={upd.phase !== "ready"}
+                onClick={() => {
+                  toast("更新中…", "🚀");
+                  applyUpdate();
+                }}
+              >
+                <Icon n="download" size={20} />
+              </Btn>
+            </div>
+          </div>
+        </Panel>
+      </div>
+
+      <PermPanel />
+
+      {/* 云同步(默认折叠,点顶栏同步按钮跳转过来自动展开) */}
       <div ref={syncRef}>
         <Panel
           id="sync"
           icon={bound ? "cloud" : "cloudOff"}
           title="云同步"
           color="#d9efff"
+          collapsible
+          open={syncOpen}
+          onToggle={() => setSyncOpen((v) => !v)}
           right={
             bound ? (
               <div className="flex shrink-0 items-center gap-1.5 text-xs font-black">
@@ -209,7 +429,9 @@ export default function Settings() {
                   </span>
                 )}
               </div>
-            ) : undefined
+            ) : (
+              <span className="text-xs font-bold text-ink/55">未开启</span>
+            )
           }
         >
           <div className="space-y-3">
@@ -367,130 +589,21 @@ export default function Settings() {
         </Panel>
       </div>
 
-      {/* 主题 */}
-      <Panel icon="spark" title="主题" color="#ffc2de">
-        <div className="grid grid-cols-3 gap-2">
-          {THEMES.map((t) => {
-            const on = themeOf(prefs.theme).id === t.id;
-            const pt = patternOf(t);
-            const ps = Math.round(pt.size * 0.65);
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-label={t.name}
-                aria-pressed={on}
-                onClick={() => s.setPrefs({ theme: t.id })}
-                className={cn(
-                  "press relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 transition-all duration-150",
-                  on ? "scale-[1.02] border-ink shadow-hard-sm" : "border-ink/20 hover:border-ink/45"
-                )}
-                style={{
-                  backgroundColor: t.paper,
-                  backgroundImage: `${pt.image}, linear-gradient(180deg, ${t.paper} 0%, ${t.tint} 100%)`,
-                  backgroundSize: `${ps}px ${ps}px, 100% 100%`,
-                }}
-              >
-                <span className="flex w-full flex-col overflow-hidden rounded-lg border-2 border-ink bg-white/85">
-                  <span className="h-2.5 w-full border-b border-ink/40" style={{ background: t.bar }} />
-                  <span className="flex items-center justify-center gap-1.5 py-1.5">
-                    {t.blobs.map((c) => (
-                      <span key={c} className="h-2.5 w-2.5 rounded-full border border-ink/40" style={{ background: c }} />
-                    ))}
-                  </span>
-                </span>
-                <span className="flex items-center gap-1 leading-none">
-                  <span className="text-base">{t.emoji}</span>
-                  <span className="text-xs font-black">{t.name}</span>
-                </span>
-                {on && (
-                  <span className="animate-pop absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-white">
-                    <Icon n="check" size={11} sw={3.4} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-3 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-3">
-          <span className="flex items-center gap-2 text-sm font-black">
-            <span className="text-xl">🎞️</span>
-            <span>动态背景</span>
+      {/* 视图与数据(默认折叠) */}
+      <Panel
+        icon="gear"
+        title="偏好与数据"
+        color="#ffe28a"
+        collapsible
+        open={prefOpen}
+        onToggle={() => setPrefOpen((v) => !v)}
+        right={
+          <span className="text-xs font-bold text-ink/60 tabular-nums">
+            {prefs.currency}
+            {prefs.budget ? ` · 预算 ${prefs.budget}` : ""}
           </span>
-          <Toggle on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
-        </div>
-      </Panel>
-
-      {/* 应用更新 / 离线 */}
-      <div ref={updRef}>
-        <Panel
-          id="update"
-          icon="download"
-          title="更新"
-          color={upd.phase === "ready" ? "#4ed8a8" : "#b8e8ff"}
-          right={
-            <span className="doodle-sm flex items-center gap-1 bg-white px-2 py-0.5 text-xs font-black">
-              {upd.online ? "🟢" : "📴"} {upd.current ?? "—"}
-            </span>
-          }
-        >
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <span className={cn("text-4xl", upd.phase === "downloading" && "animate-floaty")}>
-                {upd.phase === "ready" ? "🎁" : upd.phase === "downloading" ? "📦" : upd.phase === "checking" ? "🔎" : upd.phase === "error" ? "😴" : upd.phase === "unsupported" ? "🚫" : "✅"}
-              </span>
-              <div className="min-w-0 flex-1 text-sm font-bold text-ink-soft">
-                {upd.phase === "ready" && <span className="text-ink">新版本 {upd.next ?? ""}</span>}
-                {upd.phase === "downloading" && "下载中…"}
-                {upd.phase === "checking" && "检查中…"}
-                {upd.phase === "uptodate" && "已是最新"}
-                {upd.phase === "idle" && (upd.offlineReady ? "离线可用" : "…")}
-                {upd.phase === "error" && (upd.error ?? "失败")}
-                {upd.phase === "unsupported" && "当前环境不支持离线/更新"}
-                {upd.checkedAt && upd.phase !== "ready" && upd.phase !== "unsupported" && (
-                  <div className="text-xs font-semibold opacity-70">{new Date(upd.checkedAt).toLocaleString()}</div>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs font-black">
-              <span className={cn("doodle-sm px-2 py-1", upd.offlineReady ? "bg-mint" : "bg-white text-ink/50")}>
-                <Icon n={upd.offlineReady ? "check" : "cloudOff"} size={14} className="mr-1 inline" />
-                离线
-              </span>
-              {upd.persisted !== null && (
-                <span className={cn("doodle-sm px-2 py-1", upd.persisted ? "bg-mint" : "bg-white text-ink/50")}>
-                  <Icon n="lock" size={14} className="mr-1 inline" />
-                  {upd.persisted ? "已固定" : "未固定"}
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Btn
-                color="#fff"
-                disabled={upd.phase === "checking" || upd.phase === "downloading" || upd.phase === "unsupported"}
-                onClick={() => void checkForUpdate(false)}
-              >
-                <Icon n="refresh" size={20} className={cn((upd.phase === "checking" || upd.phase === "downloading") && "animate-[spin360_1s_linear_infinite]")} />
-              </Btn>
-              <Btn
-                color="#4ed8a8"
-                disabled={upd.phase !== "ready"}
-                onClick={() => {
-                  toast("更新中…", "🚀");
-                  applyUpdate();
-                }}
-              >
-                <Icon n="download" size={20} />
-              </Btn>
-            </div>
-          </div>
-        </Panel>
-      </div>
-
-      <PermPanel />
-
-      {/* 视图与数据 */}
-      <Panel icon="gear" title="偏好与数据" color="#ffe28a">
+        }
+      >
         <div className="space-y-3">
           <Seg<"auto" | "mobile" | "wide">
             className="w-full"
@@ -573,15 +686,13 @@ export default function Settings() {
               </Btn>
             )}
             <Btn
-              color={wipeAsk ? "#ff7a70" : "#ffe1dd"}
+              color="#ffe1dd"
               onClick={() => {
-                if (!wipeAsk) return setWipeAsk(true);
-                s.wipe();
-                setWipeAsk(false);
-                toast("已清空", "🧹");
+                setWipeText("");
+                setWipeOpen(true);
               }}
             >
-              <Icon n="trash" size={20} />
+              <Icon n="trash" size={20} /> 清空
             </Btn>
           </div>
           {canUndoWipe && (
@@ -596,43 +707,132 @@ export default function Settings() {
               <Icon n="refresh" size={20} /> ↩ 24h
             </Btn>
           )}
-          <Sheet open={iosGuide} onClose={() => setIosGuide(false)} z={70} maxW={420}>
-            <div className="mb-3 flex items-center gap-2">
-              <Icon n="download" size={24} />
-              <span className="flex-1 text-lg font-black">ColDay → 主屏幕</span>
-              <RoundBtn icon="x" color="#ffd9d4" onClick={() => setIosGuide(false)} label="关闭" />
-            </div>
-            <ol className="space-y-3 pb-2">
-              <li className="doodle-sm flex items-center gap-3 bg-white p-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun text-xl font-black">1</span>
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M12 15V3" />
-                  <path d="M8 7l4-4 4 4" />
-                  <path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
-                </svg>
-                <span className="flex-1 text-sm font-bold">Safari 底部「分享」</span>
-              </li>
-              <li className="doodle-sm flex items-center gap-3 bg-white p-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mint text-xl font-black">2</span>
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
-                  <path d="M12 8v8M8 12h8" />
-                </svg>
-                <span className="flex-1 text-sm font-bold">「添加到主屏幕」→「添加」</span>
-              </li>
-            </ol>
-          </Sheet>
         </div>
       </Panel>
     </>
   );
 
+  const modals = (
+    <>
+      <Sheet
+        open={wipeOpen}
+        onClose={() => {
+          setWipeOpen(false);
+          setWipeText("");
+        }}
+        z={70}
+        maxW={420}
+      >
+        <div className="mb-3 flex items-center gap-2">
+          <span className="text-2xl leading-none">⚠️</span>
+          <span className="flex-1 text-lg font-black">清空全部数据</span>
+          <RoundBtn
+            icon="x"
+            color="#ffd9d4"
+            onClick={() => {
+              setWipeOpen(false);
+              setWipeText("");
+            }}
+            label="关闭"
+          />
+        </div>
+        <div className="mb-3 rounded-2xl border-2 border-ink bg-[#fff1ef] p-3 text-xs leading-relaxed font-bold text-ink">
+          当前共有 <span className="font-black tabular-nums">{idx.all.length}</span> 个活动、
+          <span className="font-black tabular-nums">{Object.values(db.logs).filter((l) => !l.deleted && l.count > 0).length}</span> 条打卡、
+          <span className="font-black tabular-nums">{Object.values(db.expenses).filter((e) => !e.deleted).length}</span> 笔记账、
+          <span className="font-black tabular-nums">{[...idx.days.values()].filter((d) => d.note?.trim()).length}</span> 条备注。
+          清空后会保留 24 小时本地撤销快照；若已开启云同步，清空操作也会同步到云端。
+        </div>
+        <label className="mb-2 block text-xs font-bold text-ink-soft">
+          请输入{" "}
+          <code className="rounded-lg border border-ink/30 bg-cream px-1.5 py-0.5 font-black text-ink select-all">
+            {WIPE_PHRASE}
+          </code>{" "}
+          以继续：
+        </label>
+        <input
+          autoFocus
+          autoComplete="off"
+          className="field mb-3"
+          placeholder={WIPE_PHRASE}
+          value={wipeText}
+          onChange={(e) => setWipeText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && wipeText.trim() === WIPE_PHRASE) {
+              s.wipe();
+              setWipeOpen(false);
+              setWipeText("");
+              toast("已清空(24h 内可撤销)", "🧹");
+            }
+          }}
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <Btn
+            color="#fff"
+            onClick={() => {
+              setWipeOpen(false);
+              setWipeText("");
+            }}
+          >
+            取消
+          </Btn>
+          <Btn
+            color="#ff7a70"
+            disabled={wipeText.trim() !== WIPE_PHRASE}
+            onClick={() => {
+              s.wipe();
+              setWipeOpen(false);
+              setWipeText("");
+              toast("已清空(24h 内可撤销)", "🧹");
+            }}
+          >
+            确认清空全部数据
+          </Btn>
+        </div>
+      </Sheet>
+      <Sheet open={iosGuide} onClose={() => setIosGuide(false)} z={70} maxW={420}>
+        <div className="mb-3 flex items-center gap-2">
+          <Icon n="download" size={24} />
+          <span className="flex-1 text-lg font-black">ColDay → 主屏幕</span>
+          <RoundBtn icon="x" color="#ffd9d4" onClick={() => setIosGuide(false)} label="关闭" />
+        </div>
+        <ol className="space-y-3 pb-2">
+          <li className="doodle-sm flex items-center gap-3 bg-white p-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun text-xl font-black">1</span>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 15V3" />
+              <path d="M8 7l4-4 4 4" />
+              <path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
+            </svg>
+            <span className="flex-1 text-sm font-bold">Safari 底部「分享」</span>
+          </li>
+          <li className="doodle-sm flex items-center gap-3 bg-white p-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mint text-xl font-black">2</span>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2b2a33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+              <path d="M12 8v8M8 12h8" />
+            </svg>
+            <span className="flex-1 text-sm font-bold">「添加到主屏幕」→「添加」</span>
+          </li>
+        </ol>
+      </Sheet>
+    </>
+  );
+
   if (layout === "wide") {
     return (
-      <div className="h-full overflow-y-auto p-5">
-        <div className="stagger-cards mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
-      </div>
+      <>
+        <div className="h-full overflow-y-auto p-5">
+          <div className="stagger-cards mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
+        </div>
+        {modals}
+      </>
     );
   }
-  return <div className="stagger-cards space-y-4 p-4">{panels}</div>;
+  return (
+    <>
+      <div className="stagger-cards space-y-4 p-4">{panels}</div>
+      {modals}
+    </>
+  );
 }

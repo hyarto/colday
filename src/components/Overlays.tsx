@@ -54,7 +54,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const editor = useSheetSlot<string>();
   const gallery = useSheetSlot<{ date?: string }>();
   const search = useSheetSlot<boolean>();
-  const [cam, setCam] = useState(false);
+  const cam = useSheetSlot<boolean>();
 
   const setTab = useCallback((t: Tab, a?: string) => {
     setTabState((prev) => {
@@ -67,13 +67,13 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const openDay = useCallback((d: string) => day.show(d), [day.show]);
   const openExpense = useCallback((date: string, id?: string) => exp.show({ date, id }), [exp.show]);
   const openEditor = useCallback((id: string) => editor.show(id), [editor.show]);
-  const openCheckin = useCallback(() => setCam(true), []);
+  const openCheckin = useCallback(() => cam.show(true), [cam.show]);
   const openGallery = useCallback((date?: string) => gallery.show({ date }), [gallery.show]);
   const openSearch = useCallback(() => search.show(true), [search.show]);
 
   const value = useMemo<UI>(
-    () => ({ tab, tabDir, setTab, anchor, camOpen: cam, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch }),
-    [tab, tabDir, setTab, anchor, cam, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch]
+    () => ({ tab, tabDir, setTab, anchor, camOpen: cam.open, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch }),
+    [tab, tabDir, setTab, anchor, cam.open, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch]
   );
 
   return (
@@ -83,7 +83,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
       {editor.val && <ActivityEditor key={editor.val} open={editor.open} id={editor.val} onClose={editor.close} />}
       {gallery.val && <CheckinGallery key={gallery.val.date ?? "all"} open={gallery.open} date={gallery.val.date} onClose={gallery.close} />}
       {search.val && <SearchSheet open={search.open} onClose={search.close} />}
-      {cam && <CheckinSheet onClose={() => setCam(false)} />}
+      {cam.val && <CheckinSheet open={cam.open} onClose={cam.close} />}
       {exp.val && <ExpensePad key={exp.val.date + (exp.val.id ?? "")} open={exp.open} date={exp.val.date} id={exp.val.id} onClose={exp.close} />}
     </UICtx.Provider>
   );

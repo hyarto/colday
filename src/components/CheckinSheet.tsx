@@ -3,6 +3,7 @@ import { useStore } from "@/lib/store";
 import { discardPhoto, encodeFrame, encodeImageFile, photoPath } from "@/lib/media";
 import { enforceLimit, putPhoto } from "@/lib/photoStore";
 import { locateWeather, permState, type Located } from "@/lib/weather";
+import { playShutter } from "@/lib/sound";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { RoundBtn } from "./ui";
@@ -25,7 +26,7 @@ function camErrText(e: unknown): string {
  * 天气打卡 + OOTD(一个按钮):前置摄像头拍照 → 压到长边 ≤960 的低质量 WebP,
  * 同时取位置 + 当日天气;保存后照片进本地缓存并(同步开启时)上传 bucket。
  */
-export function CheckinSheet({ onClose }: { onClose: () => void }) {
+export function CheckinSheet({ onClose, open = true }: { onClose: () => void; open?: boolean }) {
   const s = useStore();
   const { today, db, prefs, toast } = s;
   const prev = db.checkins?.[today] && !db.checkins[today].deleted ? db.checkins[today] : undefined;
@@ -145,6 +146,7 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
       setFlash(true);
       setTimeout(() => alive.current && setFlash(false), 180);
       if (navigator.vibrate) navigator.vibrate(25);
+      if (prefs.sound) playShutter();
       const r = await encodeFrame(v);
       if (!alive.current) return;
       if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
@@ -251,9 +253,18 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
 
   const loading = loc === null;
   const err = loc?.error;
+  const leaving = !open;
 
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label="天气打卡与穿搭拍照">
+    <div
+      className={cn(
+        "fixed inset-0 z-[80] flex flex-col bg-black text-white",
+        leaving ? "pointer-events-none animate-fade-out" : "animate-fade"
+      )}
+      role="dialog"
+      aria-modal="true"
+      aria-label="天气打卡与穿搭拍照"
+    >
       {/* 顶栏:关闭 + 天气 */}
       <div className="relative z-10 flex items-center gap-3 px-3 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}>
         <RoundBtn icon="x" size={40} color="#fff" onClick={onClose} label="关闭" />

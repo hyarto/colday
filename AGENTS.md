@@ -176,3 +176,9 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 ## 主题视觉精修(M27,已完成,详见 TODO.md)
 - **手绘轻粒子与插画**:`themes.ts` 用 `particle` 替代 `glyphs`,底纹轻印降噪;`Backdrop.tsx` 的 `ParticleArt` 渲染同色系低透明度手绘 SVG 粒子(0 原生 Emoji),`SceneArt` 重绘 6 套柔和角落/底部插画(星夜为弯月+云雾+星座连线)并全部带缓动呼吸(受 `bgAnim && !camOpen` 控制)。
 - **实景主题卡与顺滑换肤**:`Settings.tsx` 主题卡直接铺入真实 `patternOf(t)` + 渐变与迷你顶栏预览,补上 `动态背景` 标签;`body`/顶栏/侧栏带 200~260ms 变色过渡。
+
+## 收尾细节抛光(M28,已完成,详见 TODO.md)
+- **冷启动零闪烁**:`layout.tsx` `<head>` 内联同步脚本在首帧前读取 `colday:prefs:v1` 写入主题 CSS 变量与 `theme-color`(与 `themes.ts` 同步维护)。
+- **焦点与键盘**:`Sheet` 延迟 170ms(且仅当 `sheetStack.length === 0`)归还焦点,彻底避免 `Enter` 尾事件重新触发背后打开按钮;`ExpensePad` 支持 capture 阶段 `Enter` 保存关闭与长按 `⌫` 清零。
+- **GitHub 式清空确认 & 设置折叠 & 自动滚入视口 & 轻音效**:`Settings.tsx` 清空数据改为输入 `确认清空` 才解锁危险按钮的确认弹层;「云同步」移至「偏好与数据」上方且二者默认折叠(`grid-template-rows` 220ms 展开/180ms 收起,`anchor="sync"` 时自动展开);`src/lib/scroll.ts` (`scrollIntoViewSoft`) 在设置折叠卡、日历周↔月平滑高度过渡、调色板展开超出视口时自动平滑滚入视野;新增纯 WebAudio `src/lib/sound.ts` 及 `prefs.sound` 开关(默认关)。
+- **其他抛光**:`CalendarView` 今日周几 `text-ink/80`;`Records` 筛选统计条带标签与 `animate-swap`;`CheckinGallery` 大图支持左右滑页;`OutfitViewer`/`CheckinSheet` 补全对称退场;`PermPanel` 文案更新。

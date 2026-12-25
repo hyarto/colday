@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { KEYS, safeGet, safeSet } from "@/lib/storage";
+import { followExpand } from "@/lib/scroll";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { addDays, addMonths, dom, fmtYM, monthStart, weekStart, WEEK_CN } from "@/lib/date";
@@ -21,6 +22,8 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
   const [cursor, setCursor] = useState(today);
   const [dir, setDir] = useState<-1 | 0 | 1>(0);
   const box = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const prevHRef = useRef<number | null>(null);
   const [w, setW] = useState(0);
 
   // 按自身容器宽度决定是否使用“大格子”（竖屏手机小、平板/横屏大）
@@ -35,10 +38,50 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
   const big = w >= 600;
 
   const setMode = (m: Mode) => {
+    if (m === mode) return;
+    prevHRef.current = bodyRef.current?.offsetHeight ?? null;
     setDir(0);
     setModeState(m);
     safeSet(KEYS.calMode, m);
   };
+
+  /** 周 ↔ 月切换时利落过渡高度，展开超出视口时同步平滑滚入视野 */
+  useLayoutEffect(() => {
+    const el = bodyRef.current;
+    const from = prevHRef.current;
+    prevHRef.current = null;
+    if (!el || from == null) return;
+    el.style.height = "";
+    el.style.transition = "";
+    el.style.overflow = "";
+    const to = el.scrollHeight;
+    if (Math.abs(to - from) <= 4) return;
+    const expanding = to > from;
+    el.style.height = `${from}px`;
+    el.style.overflow = "hidden";
+    void el.offsetHeight;
+    el.style.transition = expanding
+      ? "height 220ms cubic-bezier(0.22, 1, 0.36, 1)"
+      : "height 180ms cubic-bezier(0.4, 0, 0.2, 1)";
+    el.style.height = `${to}px`;
+    const stopFollow = followExpand(box.current, {
+      pad: 14,
+      duration: expanding ? 230 : 190,
+      expand: expanding,
+    });
+    const t = window.setTimeout(() => {
+      el.style.height = "";
+      el.style.overflow = "";
+      el.style.transition = "";
+    }, expanding ? 235 : 195);
+    return () => {
+      stopFollow();
+      clearTimeout(t);
+      el.style.height = "";
+      el.style.overflow = "";
+      el.style.transition = "";
+    };
+  }, [mode]);
 
   const ws = weekStart(cursor);
   const days = useMemo(
@@ -91,6 +134,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
         <RoundBtn icon="right" size={32} onClick={() => shift(1)} label="下一页" />
       </div>
 
+      <div ref={bodyRef}>
       {mode === "month" && (
         <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-black text-ink-soft">
           {WEEK_CN.map((x) => (
@@ -131,7 +175,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
                   isToday ? "!bg-sun" : future ? "!bg-white/60" : ""
                 )}
               >
-                <span className="text-[10.5px] font-bold text-ink-soft">周{WEEK_CN[i]}</span>
+                <span className={cn("text-[10.5px] font-bold", isToday ? "text-ink/80" : "text-ink-soft")}>周{WEEK_CN[i]}</span>
                 <span className={cn("text-lg leading-none font-black", isToday && "underline decoration-coral decoration-[3px] underline-offset-2")}>
                   {dom(d)}
                 </span>
@@ -204,6 +248,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
           {currency}
           {Math.round(totalSpend)}
         </span>
+      </div>
       </div>
     </section>
   );

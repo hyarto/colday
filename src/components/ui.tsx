@@ -112,8 +112,12 @@ export function Sheet({
       window.removeEventListener("keydown", h);
       const i = sheetStack.lastIndexOf(uid);
       if (i >= 0) sheetStack.splice(i, 1);
-      // 关闭后把焦点还给触发元素(如果它还在页面上)
-      if (prev && prev.isConnected && typeof prev.focus === "function") prev.focus({ preventScroll: true });
+      // 延迟到当前按键周期与退场动画结束后再归还焦点，避免 Enter 尾事件重新触发背后按钮，也不抢新开弹层的焦点
+      setTimeout(() => {
+        if (sheetStack.length === 0 && prev && prev.isConnected && typeof prev.focus === "function") {
+          prev.focus({ preventScroll: true });
+        }
+      }, 170);
     };
   }, [open, uid]);
   if (!rendered) return null;

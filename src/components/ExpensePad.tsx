@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { CATS } from "@/lib/consts";
 import { fmtMD, weekdayLabel } from "@/lib/date";
+import { playPop } from "@/lib/sound";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
@@ -9,11 +10,21 @@ import { RoundBtn, Sheet } from "./ui";
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"];
 
 export function ExpensePad({ date, id, onClose, open = true }: { date: string; id?: string; onClose: () => void; open?: boolean }) {
-  const { db, addExpense, updateExpense, removeExpense, currency, toast } = useStore();
+  const { db, prefs, addExpense, updateExpense, removeExpense, currency, toast } = useStore();
   const editing = id ? db.expenses[id] : undefined;
   const [amt, setAmt] = useState(editing ? String(editing.amount) : "");
   const [cat, setCat] = useState(editing?.cat ?? "food");
   const [note, setNote] = useState(editing?.note ?? "");
+  const bsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bsCleared = useRef(false);
+
+  const cancelBs = () => {
+    if (bsTimer.current) {
+      clearTimeout(bsTimer.current);
+      bsTimer.current = null;
+    }
+  };
+  useEffect(() => cancelBs, []);
 
   const press = useCallback(
     (k: string) =>
@@ -51,12 +62,14 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
     if (val <= 0) return;
     if (editing) updateExpense(editing.id, { amount: val, cat, note: note.trim() || undefined });
     else addExpense({ date, amount: val, cat, note: note.trim() || undefined });
+    if (prefs.sound) playPop();
     toast(`${currency}${val}`, CATS.find((c) => c.id === cat)?.emoji ?? "💰");
     onClose();
-  }, [val, editing, updateExpense, addExpense, date, cat, note, toast, currency, onClose]);
+  }, [val, editing, updateExpense, addExpense, date, cat, note, prefs.sound, toast, currency, onClose]);
 
-  /** 桌面端物理键盘输入数字 / 小数点 / 退格 / 回车保存 */
+  /** 桌面端物理键盘输入数字 / 小数点 / 退格 / 回车保存(capture 阶段拦住聚焦按钮的默认 Enter 点击) */
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -64,6 +77,8 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
       if (e.key === "Enter") {
         if (val > 0) {
           e.preventDefault();
+          e.stopPropagation();
+          (document.activeElement as HTMLElement | null)?.blur?.();
           save();
         }
         return;
@@ -77,9 +92,9 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
         press("⌫");
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [press, save, val]);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, press, save, val]);
 
   return (
     <Sheet open={open} onClose={onClose} z={70} maxW={420}>
@@ -157,16 +172,43 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
       />
 
       <div className="grid grid-cols-3 gap-2">
-        {KEYS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => press(k)}
-            className="doodle-sm press h-12 bg-white text-2xl font-black"
-          >
-            {k === "⌫" ? <Icon n="backspace" size={28} className="mx-auto" /> : k}
-          </button>
-        ))}
+        {KEYS.map((k) => {
+          const isBs = k === "⌫";
+          return (
+            <button
+              key={k}
+              type="button"
+              onClick={() => {
+                if (isBs && bsCleared.current) {
+                  bsCleared.current = false;
+                  return;
+                }
+                press(k);
+              }}
+              onPointerDown={
+                isBs
+                  ? () => {
+                      bsCleared.current = false;
+                      cancelBs();
+                      bsTimer.current = setTimeout(() => {
+                        bsTimer.current = null;
+                        bsCleared.current = true;
+                        setAmt("");
+                        if (navigator.vibrate) navigator.vibrate(18);
+                      }, 450);
+                    }
+                  : undefined
+              }
+              onPointerUp={isBs ? cancelBs : undefined}
+              onPointerLeave={isBs ? cancelBs : undefined}
+              onPointerCancel={isBs ? cancelBs : undefined}
+              aria-label={isBs ? "退格(长按清零)" : k}
+              className="doodle-sm press h-12 bg-white text-2xl font-black"
+            >
+              {isBs ? <Icon n="backspace" size={28} className="mx-auto" /> : k}
+            </button>
+          );
+        })}
       </div>
 
       <button

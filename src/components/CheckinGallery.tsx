@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { discardPhoto } from "@/lib/media";
@@ -20,12 +20,30 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
   const c = list[i];
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
+  const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   useEffect(() => setConfirmDel(false), [date]);
   if (!c) return null;
   const older = list[i + 1];
   const newer = list[i - 1];
   const isToday = c.date === s.today;
   const hasPhoto = !!c.file;
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (t) swipeRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const st = swipeRef.current;
+    swipeRef.current = null;
+    const t = e.changedTouches[0];
+    if (!st || !t) return;
+    const dx = t.clientX - st.x;
+    const dy = t.clientY - st.y;
+    if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - st.t < 600) {
+      if (dx > 0 && older) onDate(older.date, -1);
+      else if (dx < 0 && newer) onDate(newer.date, 1);
+    }
+  };
 
   const refreshWeather = async () => {
     setBusy(true);
@@ -37,7 +55,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
   };
 
   return (
-    <>
+    <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="relative mb-3 flex items-center justify-center">
         <div className="doodle aspect-[3/4] max-h-[58dvh] w-full max-w-[420px] overflow-hidden bg-white !p-0">
           {hasPhoto ? <PhotoImg c={c} remote fit="contain" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-7xl">{c.weather ? wmo(c.weather.code).emoji : "🌡️"}</div>}
@@ -94,7 +112,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
           <Icon n="trash" size={18} /> {confirmDel ? "确认删除?" : "删除"}
         </button>
       </div>
-    </>
+    </div>
   );
 }
 

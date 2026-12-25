@@ -90,10 +90,10 @@ export function OutfitCard({ c, caption, onOpen, className }: { c: Checkin; capt
 }
 
 /** 卡片放大查看:大图 + 天气明细 + 当天备注/做的事情;可「换一个」/「去看这一天」 */
-export function OutfitViewer({ c, caption, onClose, onShuffle }: { c: Checkin; caption?: string; onClose: () => void; onShuffle?: () => void }) {
+export function OutfitViewer({ c, caption, onClose, onShuffle, open = true }: { c: Checkin; caption?: string; onClose: () => void; onShuffle?: () => void; open?: boolean }) {
   const ui = useUI();
   return (
-    <Sheet open onClose={onClose} z={56} maxW={560}>
+    <Sheet open={open} onClose={onClose} z={56} maxW={560}>
       <div className="mb-3 flex items-center gap-2">
         <div className="flex flex-1 flex-col leading-tight">
           <div className="text-xl font-black">

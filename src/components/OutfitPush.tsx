@@ -103,7 +103,7 @@ export function OutfitPush() {
       <div className="p-2">
         <OutfitCard c={chosen.c} caption={caption} onOpen={() => setOpen(true)} className="!border-0 !shadow-none" />
       </div>
-      {open && <OutfitViewer c={chosen.c} caption={caption} onClose={() => setOpen(false)} onShuffle={canShuffle ? shuffle : undefined} />}
+      <OutfitViewer open={open} c={chosen.c} caption={caption} onClose={() => setOpen(false)} onShuffle={canShuffle ? shuffle : undefined} />
     </section>
   );
 }

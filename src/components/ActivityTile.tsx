@@ -4,6 +4,7 @@ import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { countOn, isDue } from "@/lib/stats";
 import { isDarkColor } from "@/lib/palette";
+import { playCrown, playPop, playUncheck } from "@/lib/sound";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
@@ -28,7 +29,7 @@ export function ActivityTile({
   compact?: boolean;
   showDue?: boolean;
 }) {
-  const { idx, tap } = useStore();
+  const { idx, tap, prefs, today } = useStore();
   const ui = useUI();
   const [burst, setBurst] = useState(0);
   const lpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,6 +75,16 @@ export function ActivityTile({
       return;
     }
     if (!done) setBurst((b) => b + 1);
+    if (prefs.sound) {
+      if (done) {
+        playUncheck();
+      } else {
+        const todo = date === today ? idx.acts.filter((a) => isDue(idx, a, today)) : [];
+        const finishesAll = todo.length > 0 && todo.every((a) => a.id === act.id || countOn(idx, a.id, today) > 0);
+        if (finishesAll) playCrown();
+        else playPop();
+      }
+    }
     tap(act.id, date);
     if (navigator.vibrate) navigator.vibrate(10);
   };

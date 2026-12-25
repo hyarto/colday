@@ -10,11 +10,12 @@ import { Reminders, TrackCard } from "@/components/Reminders";
 import { TodayCard } from "@/components/TodayCard";
 import { OutfitPush } from "@/components/OutfitPush";
 
-function Stat({ icon, value, color }: { icon: IconName; value: string; color: string }) {
+function Stat({ icon, value, label, color }: { icon: IconName; value: string; label: string; color: string }) {
   return (
     <div className="doodle-sm flex flex-1 flex-col items-center gap-0.5 py-2" style={{ background: color }}>
       <Icon n={icon} size={20} />
-      <span className="text-base font-black tabular-nums">{value}</span>
+      <span className="text-base leading-tight font-black tabular-nums">{value}</span>
+      <span className="text-[10px] leading-none font-bold text-ink/65">{label}</span>
     </div>
   );
 }
@@ -63,11 +64,11 @@ export default function Records() {
         ))}
       </div>
       {stats && (
-        <div className="flex gap-2">
-          <Stat icon="check" value={String(stats.total)} color="#d8f6ea" />
-          <Stat icon="flame" value={String(stats.streak)} color="#ffe1dd" />
-          <Stat icon="target" value={stats.avg} color="#d9efff" />
-          <Stat icon="zzz" value={stats.last} color="#fff0b8" />
+        <div key={filter} className="animate-swap flex gap-2">
+          <Stat icon="check" value={String(stats.total)} label="总计" color="#d8f6ea" />
+          <Stat icon="flame" value={String(stats.streak)} label="连击" color="#ffe1dd" />
+          <Stat icon="target" value={stats.avg} label="频率" color="#d9efff" />
+          <Stat icon="zzz" value={stats.last} label="最近" color="#fff0b8" />
         </div>
       )}
       <CalendarView filterId={filter} />

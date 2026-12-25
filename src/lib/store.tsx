@@ -42,6 +42,7 @@ const defaultPrefs = (): Prefs => ({
   welcomed: false,
   theme: "candy",
   bgAnim: true,
+  sound: false,
   customColors: [],
   sync: {
     enabled: false,

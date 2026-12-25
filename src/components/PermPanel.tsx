@@ -79,7 +79,7 @@ export function PermPanel() {
         <div className="flex-1 text-base font-black">权限 · 天气打卡</div>
       </div>
       <div className="space-y-3 p-3">
-        {row("camera", "前置摄像头(穿搭拍照)", cam, () => void askCam(), busy === "cam")}
+        {row("camera", "摄像头(穿搭拍照)", cam, () => void askCam(), busy === "cam")}
         {row("target", "位置(查当日天气)", geo, () => void askGeo(), busy === "geo")}
         {(cam === "denied" || geo === "denied") && <div className="text-xs font-bold text-ink-soft">被拒绝后只能在系统 / 浏览器的网站设置里重新打开。</div>}
         <div className="text-xs font-bold text-ink-soft">

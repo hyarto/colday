@@ -114,6 +114,8 @@ export interface Prefs {
   welcomed: boolean;
   theme: string;
   bgAnim: boolean;
+  /** 极简 WebAudio 轻音效开关(默认关闭) */
+  sound?: boolean;
   /** 每月消费预算(空/≤0 表示不启用) */
   budget?: number;
   /** 收藏的自定义活动颜色(#rrggbb,最多 12 个)。M17 新增,可选:旧数据没有该字段 */
