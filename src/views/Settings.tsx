@@ -10,7 +10,7 @@ import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
 import { Btn, RoundBtn, Seg, Sheet, Toggle } from "@/components/ui";
-import { THEMES, themeOf } from "@/lib/themes";
+import { THEMES, patternOf, themeOf } from "@/lib/themes";
 import { PermPanel } from "@/components/PermPanel";
 
 function Panel({ icon, color, title, right, children, id }: { icon: IconName; color: string; title: string; right?: ReactNode; children: ReactNode; id?: string }) {
@@ -372,6 +372,8 @@ export default function Settings() {
         <div className="grid grid-cols-3 gap-2">
           {THEMES.map((t) => {
             const on = themeOf(prefs.theme).id === t.id;
+            const pt = patternOf(t);
+            const ps = Math.round(pt.size * 0.65);
             return (
               <button
                 key={t.id}
@@ -379,19 +381,30 @@ export default function Settings() {
                 aria-label={t.name}
                 aria-pressed={on}
                 onClick={() => s.setPrefs({ theme: t.id })}
-                className={cn("press relative flex flex-col items-center gap-1 rounded-2xl border-2 p-2", on ? "border-ink shadow-hard-sm" : "border-ink/20")}
-                style={{ background: t.paper }}
+                className={cn(
+                  "press relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 transition-all duration-150",
+                  on ? "scale-[1.02] border-ink shadow-hard-sm" : "border-ink/20 hover:border-ink/45"
+                )}
+                style={{
+                  backgroundColor: t.paper,
+                  backgroundImage: `${pt.image}, linear-gradient(180deg, ${t.paper} 0%, ${t.tint} 100%)`,
+                  backgroundSize: `${ps}px ${ps}px, 100% 100%`,
+                }}
               >
-                <span className="flex h-8 w-full overflow-hidden rounded-lg border-2 border-ink">
-                  <span className="flex-1" style={{ background: t.bar }} />
-                  {t.blobs.map((c) => (
-                    <span key={c} className="flex-1" style={{ background: c }} />
-                  ))}
+                <span className="flex w-full flex-col overflow-hidden rounded-lg border-2 border-ink bg-white/85">
+                  <span className="h-2.5 w-full border-b border-ink/40" style={{ background: t.bar }} />
+                  <span className="flex items-center justify-center gap-1.5 py-1.5">
+                    {t.blobs.map((c) => (
+                      <span key={c} className="h-2.5 w-2.5 rounded-full border border-ink/40" style={{ background: c }} />
+                    ))}
+                  </span>
                 </span>
-                <span className="text-xl leading-none">{t.emoji}</span>
-                <span className="text-xs font-black">{t.name}</span>
+                <span className="flex items-center gap-1 leading-none">
+                  <span className="text-base">{t.emoji}</span>
+                  <span className="text-xs font-black">{t.name}</span>
+                </span>
                 {on && (
-                  <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-white">
+                  <span className="animate-pop absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink bg-white">
                     <Icon n="check" size={11} sw={3.4} />
                   </span>
                 )}
@@ -402,6 +415,7 @@ export default function Settings() {
         <div className="mt-3 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-3">
           <span className="flex items-center gap-2 text-sm font-black">
             <span className="text-xl">🎞️</span>
+            <span>动态背景</span>
           </span>
           <Toggle on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
         </div>
@@ -616,9 +630,9 @@ export default function Settings() {
   if (layout === "wide") {
     return (
       <div className="h-full overflow-y-auto p-5">
-        <div className="mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
+        <div className="stagger-cards mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
       </div>
     );
   }
-  return <div className="space-y-4 p-4">{panels}</div>;
+  return <div className="stagger-cards space-y-4 p-4">{panels}</div>;
 }

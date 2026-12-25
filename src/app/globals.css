@@ -23,6 +23,13 @@
   --animate-sheet: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-fade: fade 0.2s ease-out;
   --animate-swap: swapIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-from-right: slideFromRight 0.19s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-from-left: slideFromLeft 0.19s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-sheet-out: sheetOut 0.15s ease-in forwards;
+  --animate-fade-out: fadeOut 0.15s ease-in forwards;
+  --animate-toast-in: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-toast-out: toastOut 0.18s ease-in forwards;
+  --animate-num-pop: numPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-slide-in: slideIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
@@ -55,6 +62,35 @@
 @keyframes swapIn {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes sheetOut {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(34px); opacity: 0; }
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-8px) scale(0.96); }
+}
+@keyframes numPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1); }
 }
 @keyframes barUp {
   from { transform: scaleY(0); opacity: 0.4; }
@@ -101,6 +137,7 @@ body {
   background-image: var(--pattern, radial-gradient(#ecd9a6 1.3px, transparent 1.3px)), var(--wash, none);
   background-size: var(--pattern-size, 22px) var(--pattern-size, 22px), 100% 100%;
   background-attachment: scroll, fixed;
+  transition: background-color 260ms ease;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
@@ -191,6 +228,14 @@ button {
     stroke-dasharray: 100;
     animation: lineDraw 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+  .stagger-cards > * {
+    animation: swapIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger-cards > *:nth-child(2) { animation-delay: 26ms; }
+  .stagger-cards > *:nth-child(3) { animation-delay: 52ms; }
+  .stagger-cards > *:nth-child(4) { animation-delay: 78ms; }
+  .stagger-cards > *:nth-child(5) { animation-delay: 104ms; }
+  .stagger-cards > *:nth-child(6) { animation-delay: 130ms; }
   .field {
     width: 100%;
     background: #fff;
@@ -257,7 +302,7 @@ button {
 /* ───── 动态背景 ───── */
 .bd-p {
   position: absolute;
-  opacity: 0.5;
+  opacity: 0.38;
   will-change: transform, opacity;
 }
 .bd-float { animation: bdFloat ease-in-out infinite; }
@@ -268,9 +313,13 @@ button {
 .bd-blob { animation: bdBlob ease-in-out infinite alternate; }
 .bd-wave { animation: bdWave linear infinite; left: 0; }
 .bd-sun { animation: bdSun 9s ease-in-out infinite; }
-.bd-rainbow { animation: bdSway 10s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-.bd-branch { animation: bdSway 8s ease-in-out infinite alternate; transform-origin: 100% 0; }
-.bd-moon { animation: bdMoon 7s ease-in-out infinite; }
+.bd-rainbow { animation: bdSway 11s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.bd-branch { animation: bdSway 9s ease-in-out infinite alternate; transform-origin: 100% 0; }
+.bd-moon { animation: bdMoon 10s ease-in-out infinite; }
+.bd-hill { animation: bdHill 14s ease-in-out infinite alternate; }
+.bd-hill-2 { animation: bdHill2 18s ease-in-out infinite alternate; }
+.bd-cloud-drift { animation: bdCloudDrift 13s ease-in-out infinite alternate; }
+.bd-petal-sway { animation: bdPetalSway 6s ease-in-out infinite alternate; }
 
 @keyframes bdFloat {
   0%, 100% { transform: translate(0, 0) rotate(-8deg); }
@@ -278,13 +327,13 @@ button {
 }
 @keyframes bdRise {
   0% { transform: translate(0, 105vh) scale(0.8); opacity: 0; }
-  10% { opacity: 0.6; }
+  10% { opacity: 0.48; }
   50% { transform: translate(var(--sway), 50vh) scale(1); }
   100% { transform: translate(0, -12vh) scale(1.1); opacity: 0; }
 }
 @keyframes bdFall {
   0% { transform: translate(0, -10vh) rotate(0); opacity: 0; }
-  10% { opacity: 0.65; }
+  10% { opacity: 0.5; }
   50% { transform: translate(var(--sway), 50vh) rotate(180deg); }
   100% { transform: translate(calc(var(--sway) * -0.5), 108vh) rotate(360deg); opacity: 0; }
 }
@@ -293,8 +342,8 @@ button {
   100% { transform: translateX(120vw); }
 }
 @keyframes bdTwinkle {
-  0%, 100% { transform: scale(0.6) rotate(0); opacity: 0.15; }
-  50% { transform: scale(1.15) rotate(20deg); opacity: 0.85; }
+  0%, 100% { transform: scale(0.65) rotate(0); opacity: 0.14; }
+  50% { transform: scale(1.12) rotate(18deg); opacity: 0.62; }
 }
 @keyframes bdBlob {
   from { transform: translate(0, 0) scale(1); }
@@ -313,8 +362,24 @@ button {
   50% { transform: translate(-50%, -16px); }
 }
 @keyframes bdMoon {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(-10px) rotate(6deg); }
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+@keyframes bdHill {
+  from { transform: translate(0, 0); }
+  to { transform: translate(10px, -4px); }
+}
+@keyframes bdHill2 {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-12px, 3px); }
+}
+@keyframes bdCloudDrift {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}
+@keyframes bdPetalSway {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-6px, 5px); }
 }
 
 /* M21:统一高度的底部弹层(日详情):顶部间距固定,头部固定,仅内容滚动 */

@@ -71,7 +71,7 @@ function ActivityPicker({ date, onClose, onSettings }: { date: string; onClose: 
   );
 }
 
-export function DayDetail({ date, onClose, onDate }: { date: string; onClose: () => void; onDate: (d: string) => void }) {
+export function DayDetail({ date, onClose, onDate, open = true }: { date: string; onClose: () => void; onDate: (d: string) => void; open?: boolean }) {
   const s = useStore();
   const ui = useUI();
   const { idx, today, currency } = s;
@@ -81,8 +81,14 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
   const spend = idx.spendByDate.get(date) ?? 0;
   const meta = idx.days.get(date);
   const [picking, setPicking] = useState(false);
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
   const ck = s.db.checkins?.[date] && !s.db.checkins[date].deleted ? s.db.checkins[date] : undefined;
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
+
+  const goDate = (next: string) => {
+    setDir(next > date ? 1 : next < date ? -1 : 0);
+    onDate(next);
+  };
 
   const onTouchStart = (e: React.TouchEvent) => {
     if ((e.target as HTMLElement | null)?.closest("input,textarea,select")) return;
@@ -97,19 +103,19 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
     const dx = t.clientX - st.x;
     const dy = t.clientY - st.y;
     if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st.t < 600) {
-      onDate(addDays(date, dx < 0 ? 1 : -1));
+      goDate(addDays(date, dx < 0 ? 1 : -1));
     }
   };
 
   return (
     <Sheet
-      open
+      open={open}
       onClose={onClose}
       z={50}
       tall
       header={
         <div className="flex items-center gap-2">
-          <RoundBtn icon="left" size={38} onClick={() => onDate(addDays(date, -1))} label="前一天" />
+          <RoundBtn icon="left" size={38} onClick={() => goDate(addDays(date, -1))} label="前一天" />
           <div className="flex flex-1 flex-col items-center leading-tight">
             <div className="flex items-center gap-2 text-xl font-black">
               {fmtMD(date)}
@@ -117,13 +123,18 @@ export function DayDetail({ date, onClose, onDate }: { date: string; onClose: ()
             </div>
             <div className="text-xs font-bold text-ink-soft">{weekdayLabel(date)}</div>
           </div>
-          <RoundBtn icon="right" size={38} onClick={() => onDate(addDays(date, 1))} label="后一天" />
+          <RoundBtn icon="right" size={38} onClick={() => goDate(addDays(date, 1))} label="后一天" />
           <RoundBtn icon="x" size={38} color="#ffd9d4" onClick={onClose} label="关闭" />
         </div>
       }
     >
       {/* 心情 */}
-      <div key={date} className="animate-swap" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div
+        key={date}
+        className={dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : "animate-swap"}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
       <div className="mb-4 flex items-center justify-between gap-1 px-1">
         {MOODS.map((m, i) => (
           <button

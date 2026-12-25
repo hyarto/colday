@@ -32,6 +32,13 @@ export function Sheet({
   const uid = useId();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [rendered, setRendered] = useState(open);
+  if (open && !rendered) setRendered(true);
+  useEffect(() => {
+    if (open) return;
+    const t = setTimeout(() => setRendered(false), 155);
+    return () => clearTimeout(t);
+  }, [open]);
   const dragRef = useRef<{ y0: number; t0: number; active: boolean } | null>(null);
 
   const onDragStart = (e: React.TouchEvent) => {
@@ -109,17 +116,29 @@ export function Sheet({
       if (prev && prev.isConnected && typeof prev.focus === "function") prev.focus({ preventScroll: true });
     };
   }, [open, uid]);
-  if (!open) return null;
+  if (!rendered) return null;
   const wide = layout === "wide";
+  const leaving = !open;
   return (
     <div
-      className={cn("fixed inset-0 flex justify-center", wide ? "items-center p-4" : "items-end")}
+      className={cn(
+        "fixed inset-0 flex justify-center",
+        wide ? "items-center p-4" : "items-end",
+        leaving && "pointer-events-none"
+      )}
       style={{ zIndex: z }}
     >
-      <div className="absolute inset-0 animate-fade touch-none bg-ink/45" onClick={onClose} />
       <div
         className={cn(
-          "relative flex w-full animate-sheet flex-col border-[2.5px] border-ink bg-paper outline-none",
+          "absolute inset-0 touch-none bg-ink/45 backdrop-blur-[2px]",
+          leaving ? "animate-fade-out" : "animate-fade"
+        )}
+        onClick={onClose}
+      />
+      <div
+        className={cn(
+          "relative flex w-full flex-col border-[2.5px] border-ink bg-paper outline-none",
+          leaving ? "animate-sheet-out" : "animate-sheet",
           wide
             ? cn("rounded-[28px] shadow-hard-lg", tall ? "h-[min(860px,calc(100dvh-2rem))]" : "max-h-full")
             : cn("rounded-t-[28px] border-b-0 shadow-[0_-4px_0_0_#2b2a33]", tall ? "sheet-tall" : "max-h-[93dvh]")

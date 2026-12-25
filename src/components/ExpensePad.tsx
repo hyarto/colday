@@ -8,7 +8,7 @@ import { RoundBtn, Sheet } from "./ui";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"];
 
-export function ExpensePad({ date, id, onClose }: { date: string; id?: string; onClose: () => void }) {
+export function ExpensePad({ date, id, onClose, open = true }: { date: string; id?: string; onClose: () => void; open?: boolean }) {
   const { db, addExpense, updateExpense, removeExpense, currency, toast } = useStore();
   const editing = id ? db.expenses[id] : undefined;
   const [amt, setAmt] = useState(editing ? String(editing.amount) : "");
@@ -82,7 +82,7 @@ export function ExpensePad({ date, id, onClose }: { date: string; id?: string; o
   }, [press, save, val]);
 
   return (
-    <Sheet open onClose={onClose} z={70} maxW={420}>
+    <Sheet open={open} onClose={onClose} z={70} maxW={420}>
       <div className="mb-3 flex items-center gap-2">
         <div className="doodle-sm bg-white px-3 py-1 text-sm font-black">
           {fmtMD(date)} · {weekdayLabel(date)}
@@ -108,7 +108,9 @@ export function ExpensePad({ date, id, onClose }: { date: string; id?: string; o
         style={{ background: color + "55" }}
       >
         <span className="text-2xl font-black text-ink/60">{currency}</span>
-        <span className="min-w-0 truncate text-right text-5xl font-black tabular-nums">{amt || "0"}</span>
+        <span key={amt} className="animate-num-pop min-w-0 truncate text-right text-5xl font-black tabular-nums">
+          {amt || "0"}
+        </span>
       </div>
 
       <div className="mb-3 grid grid-cols-4 gap-2">

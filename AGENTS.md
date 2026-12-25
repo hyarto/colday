@@ -167,3 +167,12 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 
 ## 拍照延迟倒计时(M25,已完成,详见 TODO.md)
 - `CheckinSheet` 支持 `关 / 3s / 5s / 10s` 延迟拍摄:全屏大号倒计时(`animate-pop`)、倒计时期间点快门或按 Esc 可取消、拍照瞬间快门闪白 + 轻震动。
+
+## 空间流水转场与闭环质感(M26,已完成,详见 TODO.md)
+- **方向感转场**:`Overlays.tsx` 维护 `tabDir`(-1/0/1) 驱动主页面左右滑入;`App.tsx` 的 `SideNav` / `BottomNav` 带滑动胶囊;`CalendarView` / `DayDetail` / `CheckinGallery` 翻页均按方向左右滑入。
+- **弹层对称退场**:`Sheet` 在 `open=false` 后保留 155ms 播完 `animate-sheet-out` + `animate-fade-out`(配 `backdrop-blur-[2px]` 与 `pointer-events-none`);`Overlays.tsx` 用 `useSheetSlot` 配合 170ms 延迟卸载。
+- **触感与省电**:Toast 移到移动顶栏下方并带退场淡出;`ExpensePad`/`TodayCard` 金额 `animate-num-pop`;`ActivityTile` 支持右键/长按 450ms 编辑且不误触打卡;`Backdrop` 在 `ui.camOpen` 时暂停动画。
+
+## 主题视觉精修(M27,已完成,详见 TODO.md)
+- **手绘轻粒子与插画**:`themes.ts` 用 `particle` 替代 `glyphs`,底纹轻印降噪;`Backdrop.tsx` 的 `ParticleArt` 渲染同色系低透明度手绘 SVG 粒子(0 原生 Emoji),`SceneArt` 重绘 6 套柔和角落/底部插画(星夜为弯月+云雾+星座连线)并全部带缓动呼吸(受 `bgAnim && !camOpen` 控制)。
+- **实景主题卡与顺滑换肤**:`Settings.tsx` 主题卡直接铺入真实 `patternOf(t)` + 渐变与迷你顶栏预览,补上 `动态背景` 标签;`body`/顶栏/侧栏带 200~260ms 变色过渡。

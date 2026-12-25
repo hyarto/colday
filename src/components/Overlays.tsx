@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Tab } from "@/types";
 import { UICtx, type UI } from "@/lib/uiCtx";
 import { DayDetail } from "./DayDetail";
@@ -8,41 +8,83 @@ import { CheckinSheet } from "./CheckinSheet";
 import { CheckinGallery } from "./CheckinGallery";
 import { SearchSheet } from "./SearchSheet";
 
+const TAB_ORDER: Record<Tab, number> = { log: 0, trend: 1, settings: 2 };
+
+/** 弹层延迟卸载槽位:关闭时先置 open=false 播完退场动画,170ms 后再清空数据 */
+function useSheetSlot<T>() {
+  const [slot, setSlot] = useState<{ val: T | null; open: boolean }>({ val: null, open: false });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimer = () => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+  };
+
+  useEffect(() => clearTimer, []);
+
+  const show = useCallback((val: T) => {
+    clearTimer();
+    setSlot({ val, open: true });
+  }, []);
+
+  const update = useCallback((val: T) => {
+    setSlot((s) => (s.open ? { val, open: true } : s));
+  }, []);
+
+  const close = useCallback(() => {
+    clearTimer();
+    setSlot((s) => (s.val === null ? s : { ...s, open: false }));
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setSlot({ val: null, open: false });
+    }, 170);
+  }, []);
+
+  return { val: slot.val, open: slot.open, show, update, close };
+}
+
 export function UIProvider({ children }: { children: ReactNode }) {
   const [tab, setTabState] = useState<Tab>("log");
+  const [tabDir, setTabDir] = useState<-1 | 0 | 1>(0);
   const [anchor, setAnchor] = useState<string | null>(null);
-  const [day, setDay] = useState<string | null>(null);
-  const [exp, setExp] = useState<{ date: string; id?: string } | null>(null);
-  const [editor, setEditor] = useState<string | null>(null);
+  const day = useSheetSlot<string>();
+  const exp = useSheetSlot<{ date: string; id?: string }>();
+  const editor = useSheetSlot<string>();
+  const gallery = useSheetSlot<{ date?: string }>();
+  const search = useSheetSlot<boolean>();
   const [cam, setCam] = useState(false);
-  const [gallery, setGallery] = useState<{ date?: string } | null>(null);
-  const [search, setSearch] = useState(false);
 
   const setTab = useCallback((t: Tab, a?: string) => {
-    setTabState(t);
+    setTabState((prev) => {
+      const diff = TAB_ORDER[t] - TAB_ORDER[prev];
+      setTabDir(diff > 0 ? 1 : diff < 0 ? -1 : 0);
+      return t;
+    });
     setAnchor(a ?? null);
   }, []);
-  const openDay = useCallback((d: string) => setDay(d), []);
-  const openExpense = useCallback((date: string, id?: string) => setExp({ date, id }), []);
-  const openEditor = useCallback((id: string) => setEditor(id), []);
+  const openDay = useCallback((d: string) => day.show(d), [day.show]);
+  const openExpense = useCallback((date: string, id?: string) => exp.show({ date, id }), [exp.show]);
+  const openEditor = useCallback((id: string) => editor.show(id), [editor.show]);
   const openCheckin = useCallback(() => setCam(true), []);
-  const openGallery = useCallback((date?: string) => setGallery({ date }), []);
-  const openSearch = useCallback(() => setSearch(true), []);
+  const openGallery = useCallback((date?: string) => gallery.show({ date }), [gallery.show]);
+  const openSearch = useCallback(() => search.show(true), [search.show]);
 
   const value = useMemo<UI>(
-    () => ({ tab, setTab, anchor, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch }),
-    [tab, setTab, anchor, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch]
+    () => ({ tab, tabDir, setTab, anchor, camOpen: cam, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch }),
+    [tab, tabDir, setTab, anchor, cam, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch]
   );
 
   return (
     <UICtx.Provider value={value}>
       {children}
-      {day && <DayDetail date={day} onClose={() => setDay(null)} onDate={setDay} />}
-      {editor && <ActivityEditor key={editor} id={editor} onClose={() => setEditor(null)} />}
-      {gallery && <CheckinGallery key={gallery.date ?? "all"} date={gallery.date} onClose={() => setGallery(null)} />}
-      {search && <SearchSheet onClose={() => setSearch(false)} />}
+      {day.val && <DayDetail open={day.open} date={day.val} onClose={day.close} onDate={day.update} />}
+      {editor.val && <ActivityEditor key={editor.val} open={editor.open} id={editor.val} onClose={editor.close} />}
+      {gallery.val && <CheckinGallery key={gallery.val.date ?? "all"} open={gallery.open} date={gallery.val.date} onClose={gallery.close} />}
+      {search.val && <SearchSheet open={search.open} onClose={search.close} />}
       {cam && <CheckinSheet onClose={() => setCam(false)} />}
-      {exp && <ExpensePad key={exp.date + (exp.id ?? "")} date={exp.date} id={exp.id} onClose={() => setExp(null)} />}
+      {exp.val && <ExpensePad key={exp.val.date + (exp.val.id ?? "")} open={exp.open} date={exp.val.date} id={exp.val.id} onClose={exp.close} />}
     </UICtx.Provider>
   );
 }

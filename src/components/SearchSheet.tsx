@@ -17,7 +17,7 @@ type Hit =
 
 const MAX_HITS = 80;
 
-export function SearchSheet({ onClose }: { onClose: () => void }) {
+export function SearchSheet({ onClose, open = true }: { onClose: () => void; open?: boolean }) {
   const { db, idx, currency } = useStore();
   const ui = useUI();
   const [q, setQ] = useState("");
@@ -79,7 +79,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet
-      open
+      open={open}
       onClose={onClose}
       z={52}
       tall

@@ -99,6 +99,7 @@ export interface Toast {
   id: number;
   text: string;
   emoji: string;
+  leaving?: boolean;
 }
 
 export interface Store {
@@ -509,6 +510,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((text: string, emoji = "✨") => {
     const id = Date.now() + Math.random();
     setToasts((t) => [...t.slice(-2), { id, text, emoji }]);
+    setTimeout(() => setToasts((t) => t.map((x) => (x.id === id ? { ...x, leaving: true } : x))), 2000);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2200);
   }, []);
   toastRef.current = toast;

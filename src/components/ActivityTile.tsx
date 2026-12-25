@@ -1,6 +1,7 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Activity } from "@/types";
 import { useStore } from "@/lib/store";
+import { useUI } from "@/lib/uiCtx";
 import { countOn, isDue } from "@/lib/stats";
 import { isDarkColor } from "@/lib/palette";
 import { cn } from "@/utils/cn";
@@ -28,14 +29,50 @@ export function ActivityTile({
   showDue?: boolean;
 }) {
   const { idx, tap } = useStore();
+  const ui = useUI();
   const [burst, setBurst] = useState(0);
+  const lpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lpOrigin = useRef<{ x: number; y: number } | null>(null);
+  const longPressed = useRef(false);
   const n = countOn(idx, act.id, date);
   const done = n > 0;
   const due = showDue && !done && isDue(idx, act, date);
   const box = compact ? 44 : 56;
   const darkBg = done && isDarkColor(act.color);
 
+  const cancelLongPress = () => {
+    if (lpTimer.current) {
+      clearTimeout(lpTimer.current);
+      lpTimer.current = null;
+    }
+    lpOrigin.current = null;
+  };
+  useEffect(() => cancelLongPress, []);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    longPressed.current = false;
+    lpOrigin.current = { x: t.clientX, y: t.clientY };
+    lpTimer.current = setTimeout(() => {
+      lpTimer.current = null;
+      longPressed.current = true;
+      if (navigator.vibrate) navigator.vibrate(20);
+      ui.openEditor(act.id);
+    }, 450);
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    const o = lpOrigin.current;
+    const t = e.touches[0];
+    if (!o || !t) return;
+    if (Math.hypot(t.clientX - o.x, t.clientY - o.y) > 10) cancelLongPress();
+  };
+
   const press = () => {
+    if (longPressed.current) {
+      longPressed.current = false;
+      return;
+    }
     if (!done) setBurst((b) => b + 1);
     tap(act.id, date);
     if (navigator.vibrate) navigator.vibrate(10);
@@ -46,6 +83,15 @@ export function ActivityTile({
       <button
         type="button"
         onClick={press}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          cancelLongPress();
+          ui.openEditor(act.id);
+        }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={cancelLongPress}
+        onTouchCancel={cancelLongPress}
         aria-pressed={done}
         style={{ background: done ? act.color : "#fff" }}
         className={cn(

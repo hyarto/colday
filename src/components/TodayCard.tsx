@@ -49,8 +49,11 @@ export function TodayCard() {
                   return (
                     <span
                       key={a.id}
-                      className={cn("h-4 w-4 rounded-full border-2 border-ink", done && "animate-pop")}
-                      style={{ background: done ? a.color : "#fff" }}
+                      className={cn(
+                        "h-4 w-4 rounded-full border-2 transition-colors duration-150",
+                        done ? "animate-pop border-ink" : "border-dashed border-ink/50 bg-white/75"
+                      )}
+                      style={done ? { background: a.color } : undefined}
                     />
                   );
                 })}
@@ -84,7 +87,13 @@ export function TodayCard() {
           className="doodle-sm press flex shrink-0 items-center gap-1 bg-white py-1.5 pr-1.5 pl-2 sm:gap-1.5 sm:pl-2.5"
         >
           <Icon n="coin" size={20} className="shrink-0" />
-          <span className="max-w-[4.8rem] truncate text-sm font-black tabular-nums sm:max-w-none sm:text-base">
+          <span
+            key={spend}
+            className={cn(
+              "max-w-[4.8rem] truncate text-sm font-black tabular-nums sm:max-w-none sm:text-base",
+              spend > 0 && "animate-num-pop"
+            )}
+          >
             {currency}
             {Math.round(spend * 100) / 100}
           </span>

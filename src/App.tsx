@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { StoreProvider, useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { UIProvider } from "@/components/Overlays";
@@ -183,12 +184,155 @@ function MediaSync() {
   return null;
 }
 
+function SideNav() {
+  const ui = useUI();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const readyRef = useRef(false);
+  const [pill, setPill] = useState<{ top: number; height: number; anim: boolean } | null>(null);
+  const activeIdx = TABS.findIndex((t) => t.id === ui.tab);
+  const activeColor = TABS[activeIdx]?.color ?? "#ffd23f";
+
+  useLayoutEffect(() => {
+    const measure = (anim: boolean) => {
+      const btn = btnRefs.current[activeIdx];
+      if (!btn) return;
+      setPill({ top: btn.offsetTop, height: btn.offsetHeight, anim });
+    };
+    measure(readyRef.current);
+    readyRef.current = true;
+    const wrap = wrapRef.current;
+    if (!wrap || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measure(false));
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [activeIdx]);
+
+  return (
+    <div ref={wrapRef} className="relative mt-2 flex flex-1 flex-col gap-3">
+      {pill && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-0 left-0 rounded-2xl border-[2.5px] border-ink shadow-hard-sm"
+          style={{
+            height: pill.height,
+            background: activeColor,
+            transform: `translateY(${pill.top}px)`,
+            transition: pill.anim
+              ? "transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease"
+              : "none",
+          }}
+        />
+      )}
+      {TABS.map((t, i) => {
+        const on = ui.tab === t.id;
+        return (
+          <button
+            key={t.id}
+            ref={(el) => {
+              btnRefs.current[i] = el;
+            }}
+            type="button"
+            aria-label={t.label}
+            aria-current={on ? "page" : undefined}
+            onClick={() => ui.setTab(t.id)}
+            className={cn(
+              "press relative z-[1] flex w-[64px] flex-col items-center gap-0.5 rounded-2xl border-[2.5px] py-2 transition-colors duration-150",
+              on ? (pill ? "border-transparent text-ink" : "border-ink shadow-hard-sm") : "border-transparent text-ink/60 hover:text-ink"
+            )}
+            style={{ background: on && !pill ? t.color : "transparent" }}
+          >
+            <Icon n={t.icon} size={26} />
+            <span className="text-[11px] font-black">{t.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function BottomNav() {
+  const ui = useUI();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const readyRef = useRef(false);
+  const [pill, setPill] = useState<{ left: number; anim: boolean } | null>(null);
+  const activeIdx = TABS.findIndex((t) => t.id === ui.tab);
+  const activeColor = TABS[activeIdx]?.color ?? "#ffd23f";
+
+  useLayoutEffect(() => {
+    const measure = (anim: boolean) => {
+      const btn = btnRefs.current[activeIdx];
+      if (!btn) return;
+      setPill({ left: btn.offsetLeft + btn.offsetWidth / 2 - 28, anim });
+    };
+    measure(readyRef.current);
+    readyRef.current = true;
+    const wrap = wrapRef.current;
+    if (!wrap || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measure(false));
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [activeIdx]);
+
+  return (
+    <nav
+      className="shrink-0 border-t-[2.5px] border-ink bg-cream/95 px-2 pt-1.5 shadow-[0_-2px_10px_rgba(43,42,51,0.06)] backdrop-blur-sm"
+      style={{ paddingBottom: "calc(0.4rem + env(safe-area-inset-bottom))" }}
+    >
+      <div ref={wrapRef} className="relative flex items-stretch justify-around">
+        {pill && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-0 left-0 h-9 w-14 rounded-full border-2 border-ink shadow-hard-sm"
+            style={{
+              background: activeColor,
+              transform: `translate(${pill.left}px, -4px)`,
+              transition: pill.anim
+                ? "transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease"
+                : "none",
+            }}
+          />
+        )}
+        {TABS.map((t, i) => {
+          const on = ui.tab === t.id;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => {
+                btnRefs.current[i] = el;
+              }}
+              type="button"
+              aria-label={t.label}
+              aria-current={on ? "page" : undefined}
+              onClick={() => ui.setTab(t.id)}
+              className="relative z-[1] flex flex-1 flex-col items-center gap-0.5"
+            >
+              <span
+                className={cn(
+                  "flex h-9 w-14 items-center justify-center rounded-full border-2 transition-transform duration-150",
+                  on ? (pill ? "-translate-y-1 border-transparent text-ink" : "-translate-y-1 border-ink shadow-hard-sm") : "border-transparent text-ink/55"
+                )}
+                style={{ background: on && !pill ? t.color : "transparent" }}
+              >
+                <Icon n={t.icon} size={24} />
+              </span>
+              <span className={cn("text-[10.5px] font-black transition-colors duration-150", on ? "text-ink" : "text-ink/50")}>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 function Shell() {
   const { layout, toasts, prefs, idx } = useStore();
   const ui = useUI();
   const wide = layout === "wide";
   const page = ui.tab === "log" ? <Records /> : ui.tab === "trend" ? <Trends /> : <Settings />;
   const showWelcome = !prefs.welcomed && idx.all.length === 0;
+  const pageAnim = ui.tabDir > 0 ? "animate-from-right" : ui.tabDir < 0 ? "animate-from-left" : "animate-fade";
 
   return (
     <>
@@ -200,35 +344,15 @@ function Shell() {
     >
       {/* 顶栏 / 侧栏 */}
       {wide ? (
-        <nav className="flex w-[84px] shrink-0 flex-col items-center gap-3 border-r-[2.5px] border-ink bg-cream py-4">
+        <nav className="flex w-[84px] shrink-0 flex-col items-center gap-3 border-r-[2.5px] border-ink bg-cream py-4 transition-colors duration-200">
           <Logo compact />
-          <div className="mt-2 flex flex-1 flex-col gap-3">
-            {TABS.map((t) => {
-              const on = ui.tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  aria-label={t.label}
-                  onClick={() => ui.setTab(t.id)}
-                  className={cn(
-                    "press flex w-[64px] flex-col items-center gap-0.5 rounded-2xl border-[2.5px] py-2 transition-all duration-150",
-                    on ? "border-ink shadow-hard-sm" : "border-transparent text-ink/60"
-                  )}
-                  style={{ background: on ? t.color : "transparent" }}
-                >
-                  <Icon n={t.icon} size={26} />
-                  <span className="text-[11px] font-black">{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <SideNav />
           <SearchBtn size={44} />
           <UpdateBtn size={44} />
           <SyncBtn />
         </nav>
       ) : (
-        <header className="flex shrink-0 items-center justify-between border-b-[2.5px] border-ink bg-sun px-4 py-2">
+        <header className="flex shrink-0 items-center justify-between border-b-[2.5px] border-ink bg-sun px-4 py-2 transition-colors duration-200">
           <Logo />
           <div className="flex items-center gap-2">
             <SearchBtn size={38} />
@@ -238,45 +362,25 @@ function Shell() {
         </header>
       )}
 
-      <main key={ui.tab} className={cn("min-h-0 flex-1 animate-swap", wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}>
+      <main key={ui.tab} className={cn("min-h-0 flex-1", pageAnim, wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}>
         {page}
       </main>
 
-      {!wide && (
-        <nav
-          className="flex shrink-0 items-stretch justify-around border-t-[2.5px] border-ink bg-cream px-2 pt-1.5"
-          style={{ paddingBottom: "calc(0.4rem + env(safe-area-inset-bottom))" }}
-        >
-          {TABS.map((t) => {
-            const on = ui.tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-label={t.label}
-                onClick={() => ui.setTab(t.id)}
-                className="flex flex-1 flex-col items-center gap-0.5"
-              >
-                <span
-                  className={cn(
-                    "flex h-9 w-14 items-center justify-center rounded-full border-2 transition-all",
-                    on ? "-translate-y-1 border-ink shadow-hard-sm" : "border-transparent text-ink/55"
-                  )}
-                  style={{ background: on ? t.color : "transparent" }}
-                >
-                  <Icon n={t.icon} size={24} />
-                </span>
-                <span className={cn("text-[10.5px] font-black", on ? "text-ink" : "text-ink/50")}>{t.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      )}
+      {!wide && <BottomNav />}
 
-      {/* 轻提示 */}
-      <div className="pointer-events-none fixed top-3 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2" style={{ marginTop: "env(safe-area-inset-top)" }}>
+      {/* 轻提示(移动端置于顶栏下方,不遮挡 Logo 与操作按钮) */}
+      <div
+        className={cn("pointer-events-none fixed left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2", wide ? "top-3" : "top-[60px]")}
+        style={{ marginTop: "env(safe-area-inset-top)" }}
+      >
         {toasts.map((t) => (
-          <div key={t.id} className="doodle-sm animate-pop flex items-center gap-2 bg-white px-3 py-1.5 text-sm font-black">
+          <div
+            key={t.id}
+            className={cn(
+              "doodle-sm flex items-center gap-2 bg-white px-3 py-1.5 text-sm font-black",
+              t.leaving ? "animate-toast-out" : "animate-toast-in"
+            )}
+          >
             <span className="text-lg">{t.emoji}</span>
             {t.text}
           </div>

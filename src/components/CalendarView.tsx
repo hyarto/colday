@@ -19,6 +19,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
   const ui = useUI();
   const [mode, setModeState] = useState<Mode>(() => (safeGet(KEYS.calMode) === "month" ? "month" : "week"));
   const [cursor, setCursor] = useState(today);
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
   const box = useRef<HTMLElement>(null);
   const [w, setW] = useState(0);
 
@@ -34,6 +35,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
   const big = w >= 600;
 
   const setMode = (m: Mode) => {
+    setDir(0);
     setModeState(m);
     safeSet(KEYS.calMode, m);
   };
@@ -46,7 +48,10 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
   const title = mode === "week" ? `${md(ws)}–${md(addDays(ws, 6))}` : fmtYM(cursor);
   const atNow = mode === "week" ? ws === weekStart(today) : monthStart(cursor) === monthStart(today);
 
-  const shift = (n: number) => setCursor((c) => (mode === "week" ? addDays(c, 7 * n) : addMonths(c, n)));
+  const shift = (n: number) => {
+    setDir(n > 0 ? 1 : -1);
+    setCursor((c) => (mode === "week" ? addDays(c, 7 * n) : addMonths(c, n)));
+  };
 
   const doneOn = (d: string) =>
     (idx.logsByDate.get(d) ?? [])
@@ -70,7 +75,18 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
           ]}
         />
         <div className="min-w-0 flex-1 text-center text-[13px] font-black whitespace-nowrap tabular-nums sm:text-[15px]">{title}</div>
-        {!atNow && <RoundBtn icon="refresh" size={32} color="#ffd23f" onClick={() => setCursor(today)} label="回到今天" />}
+        {!atNow && (
+          <RoundBtn
+            icon="refresh"
+            size={32}
+            color="#ffd23f"
+            onClick={() => {
+              setDir(cursor < today ? 1 : cursor > today ? -1 : 0);
+              setCursor(today);
+            }}
+            label="回到今天"
+          />
+        )}
         <RoundBtn icon="left" size={32} onClick={() => shift(-1)} label="上一页" />
         <RoundBtn icon="right" size={32} onClick={() => shift(1)} label="下一页" />
       </div>
@@ -83,7 +99,14 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
         </div>
       )}
 
-      <div key={`${mode}-${mode === "week" ? ws : cursor.slice(0, 7)}`} className={cn("animate-swap grid grid-cols-7", mode === "week" ? "gap-1.5" : "gap-1")}>
+      <div
+        key={`${mode}-${mode === "week" ? ws : cursor.slice(0, 7)}`}
+        className={cn(
+          dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : "animate-swap",
+          "grid grid-cols-7",
+          mode === "week" ? "gap-1.5" : "gap-1"
+        )}
+      >
         {days.map((d, i) => {
           const acts = doneOn(d);
           const spend = idx.spendByDate.get(d) ?? 0;

@@ -55,7 +55,7 @@ function GroupChips({ items, value, onChange }: { items: { id: string; label: st
   );
 }
 
-export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: () => void }) {
+export function ActivityEditor({ id, onClose, open = true }: { id: string | "new"; onClose: () => void; open?: boolean }) {
   const { db, idx, today, prefs, setPrefs, saveActivity, deleteActivity, setArchived, toast } = useStore();
   const editing = id !== "new" ? db.activities[id] : undefined;
   const n = idx.all.length;
@@ -185,7 +185,7 @@ export function ActivityEditor({ id, onClose }: { id: string | "new"; onClose: (
 
   return (
     <Sheet
-      open
+      open={open}
       onClose={onClose}
       z={60}
       tall

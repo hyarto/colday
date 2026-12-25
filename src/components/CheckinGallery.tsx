@@ -13,7 +13,7 @@ import type { Checkin } from "@/types";
 
 const PAGE = 60;
 
-function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date: string; onDate: (d: string) => void; onBack: () => void; onClose: () => void }) {
+function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date: string; onDate: (d: string, dir?: -1 | 0 | 1) => void; onBack: () => void; onClose: () => void }) {
   const s = useStore();
   const ui = useUI();
   const i = list.findIndex((c) => c.date === date);
@@ -42,8 +42,8 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
         <div className="doodle aspect-[3/4] max-h-[58dvh] w-full max-w-[420px] overflow-hidden bg-white !p-0">
           {hasPhoto ? <PhotoImg c={c} remote fit="contain" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-7xl">{c.weather ? wmo(c.weather.code).emoji : "🌡️"}</div>}
         </div>
-        {older && <RoundBtn icon="left" size={40} onClick={() => onDate(older.date)} label="更早一天" className="absolute left-0" />}
-        {newer && <RoundBtn icon="right" size={40} onClick={() => onDate(newer.date)} label="更近一天" className="absolute right-0" />}
+        {older && <RoundBtn icon="left" size={40} onClick={() => onDate(older.date, -1)} label="更早一天" className="absolute left-0" />}
+        {newer && <RoundBtn icon="right" size={40} onClick={() => onDate(newer.date, 1)} label="更近一天" className="absolute right-0" />}
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -105,7 +105,7 @@ function stripMeta(c: Checkin) {
   return rest;
 }
 
-export function CheckinGallery({ date, onClose }: { date?: string; onClose: () => void }) {
+export function CheckinGallery({ date, onClose, open = true }: { date?: string; onClose: () => void; open?: boolean }) {
   const s = useStore();
   const ui = useUI();
   const list = useMemo(
@@ -116,6 +116,7 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
     [s.db.checkins]
   );
   const [sel, setSel] = useState<string | null>(date && list.some((c) => c.date === date) ? date : null);
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
   const selOk = sel && list.some((c) => c.date === sel) ? sel : null; // 条目被同步删掉时回到网格
   const [shown, setShown] = useState(PAGE);
   const [local, setLocal] = useState<number | null>(null);
@@ -123,11 +124,16 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
     void listMeta().then((m) => setLocal(m.length));
   }, [list.length]);
 
+  const openDate = (d: string | null, nextDir: -1 | 0 | 1 = 0) => {
+    setDir(nextDir);
+    setSel(d);
+  };
+
   const selItem = selOk ? list.find((c) => c.date === selOk) : undefined;
 
   return (
     <Sheet
-      open
+      open={open}
       onClose={onClose}
       z={55}
       maxW={640}
@@ -135,7 +141,7 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
       header={
         selItem ? (
           <div className="flex items-center gap-2">
-            <RoundBtn icon="left" size={38} onClick={() => setSel(null)} label="返回网格" />
+            <RoundBtn icon="left" size={38} onClick={() => openDate(null, 0)} label="返回网格" />
             <div className="flex flex-1 flex-col items-center leading-tight">
               <div className="text-xl font-black">{fmtMD(selItem.date)}</div>
               <div className="text-xs font-bold text-ink-soft">
@@ -167,9 +173,12 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
         )
       }
     >
-      <div key={selOk ?? "grid"} className="animate-swap">
+      <div
+        key={selOk ?? "grid"}
+        className={dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : "animate-swap"}
+      >
       {selOk ? (
-        <Viewer list={list} date={selOk} onDate={setSel} onBack={() => setSel(null)} onClose={onClose} />
+        <Viewer list={list} date={selOk} onDate={(d, nd) => openDate(d, nd ?? 0)} onBack={() => openDate(null, 0)} onClose={onClose} />
       ) : (
         <>
           {list.length === 0 ? (
@@ -180,7 +189,7 @@ export function CheckinGallery({ date, onClose }: { date?: string; onClose: () =
                 {list.slice(0, shown).map((c) => {
                   const w = c.weather ? wmo(c.weather.code) : null;
                   return (
-                    <button key={c.id} type="button" onClick={() => setSel(c.date)} className="doodle-sm press relative aspect-[3/4] overflow-hidden bg-white !p-0" aria-label={`${c.date} 的打卡`}>
+                    <button key={c.id} type="button" onClick={() => openDate(c.date, 0)} className="doodle-sm press relative aspect-[3/4] overflow-hidden bg-white !p-0" aria-label={`${c.date} 的打卡`}>
                       {c.file ? <PhotoImg c={c} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{w?.emoji ?? "🌡️"}</div>}
                       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/70 to-transparent px-1.5 pt-4 pb-1 text-[11px] font-black text-white">
                         <span>{c.date.slice(5).replace("-", "/")}</span>

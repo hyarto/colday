@@ -3,8 +3,12 @@ import type { Tab } from "@/types";
 
 export interface UI {
   tab: Tab;
+  /** 最近一次主标签切换方向: 1=向右切, -1=向左切, 0=首次/同页 */
+  tabDir: -1 | 0 | 1;
   setTab: (t: Tab, anchor?: string) => void;
   anchor: string | null;
+  /** 全屏拍照页是否打开(用于暂停底层动态背景省电) */
+  camOpen: boolean;
   openDay: (date: string) => void;
   openExpense: (date: string, id?: string) => void;
   openEditor: (id: string | "new") => void;
