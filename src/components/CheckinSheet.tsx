@@ -9,6 +9,8 @@ import { RoundBtn } from "./ui";
 import { WeatherLine } from "./WeatherBits";
 
 type Phase = "starting" | "live" | "shot" | "nocam";
+const TIMERS = [0, 3, 5, 10] as const;
+type TimerSec = (typeof TIMERS)[number];
 
 function camErrText(e: unknown): string {
   const n = (e as { name?: string })?.name ?? "";
@@ -30,6 +32,9 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
 
   const [phase, setPhase] = useState<Phase>("starting");
   const [facing, setFacing] = useState<"user" | "environment">("user");
+  const [timer, setTimer] = useState<TimerSec>(0);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [flash, setFlash] = useState(false);
   const [camErr, setCamErr] = useState("");
   const [shot, setShot] = useState<{ blob: Blob; w: number; h: number; url: string } | null>(null);
   const [loc, setLoc] = useState<Located | null>(null); // null = 还在取
@@ -41,6 +46,15 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
   const locP = useRef<Promise<Located> | null>(null);
   const alive = useRef(true);
   const shotUrl = useRef<string | null>(null);
+  const cdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelCountdown = useCallback(() => {
+    if (cdRef.current) {
+      clearTimeout(cdRef.current);
+      cdRef.current = null;
+    }
+    setCountdown(null);
+  }, []);
 
   const stopStream = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -89,6 +103,7 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
   }, []);
 
   const flipCam = () => {
+    cancelCountdown();
     const next = facing === "user" ? "environment" : "user";
     setFacing(next);
     void startCam(next);
@@ -104,22 +119,34 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
       if (st !== "granted" && st !== "denied") await Promise.race([first, new Promise((r) => setTimeout(r, 8000))]);
       if (alive.current) void startCam();
     })();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (cdRef.current) {
+        cancelCountdown();
+        return;
+      }
+      onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       alive.current = false;
       window.removeEventListener("keydown", onKey);
+      cancelCountdown();
       stopStream();
       if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const snap = async () => {
+  const snap = useCallback(async () => {
     const v = videoRef.current;
-    if (!v || phase !== "live") return;
+    if (!v) return;
     try {
+      setFlash(true);
+      setTimeout(() => alive.current && setFlash(false), 180);
+      if (navigator.vibrate) navigator.vibrate(25);
       const r = await encodeFrame(v);
+      if (!alive.current) return;
       if (shotUrl.current) URL.revokeObjectURL(shotUrl.current);
       const url = URL.createObjectURL(r.blob);
       shotUrl.current = url;
@@ -128,6 +155,35 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
     } catch (e) {
       toast(e instanceof Error ? e.message : "拍照失败", "⚠️");
     }
+  }, [toast]);
+
+  const onShutter = () => {
+    if (countdown !== null) {
+      cancelCountdown();
+      return;
+    }
+    if (phase !== "live") return;
+    if (timer === 0) {
+      void snap();
+      return;
+    }
+    let left: number = timer;
+    setCountdown(left);
+    if (navigator.vibrate) navigator.vibrate(12);
+    const tick = () => {
+      left -= 1;
+      if (!alive.current) return;
+      if (left <= 0) {
+        cdRef.current = null;
+        setCountdown(null);
+        void snap();
+        return;
+      }
+      setCountdown(left);
+      if (navigator.vibrate) navigator.vibrate(12);
+      cdRef.current = setTimeout(tick, 1000);
+    };
+    cdRef.current = setTimeout(tick, 1000);
   };
 
   const pickFile = async (f?: File) => {
@@ -247,7 +303,20 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         )}
-        {prev && phase !== "nocam" && <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-bold">今天已打卡,重拍会覆盖</div>}
+        {prev && phase !== "nocam" && countdown === null && (
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-xs font-bold">今天已打卡,重拍会覆盖</div>
+        )}
+        {countdown !== null && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25">
+            <span
+              key={countdown}
+              className="animate-pop text-[116px] leading-none font-black text-white tabular-nums drop-shadow-[0_6px_0_rgba(43,42,51,0.85)]"
+            >
+              {countdown}
+            </span>
+          </div>
+        )}
+        {flash && <div className="pointer-events-none absolute inset-0 bg-white/85" />}
       </div>
 
       <input
@@ -260,6 +329,34 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
           e.target.value = "";
         }}
       />
+
+      {/* 延迟拍摄档位:关 / 3s / 5s / 10s */}
+      {phase === "live" && countdown === null && (
+        <div className="relative z-10 flex justify-center pt-2">
+          <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/55 p-1">
+            <span className="pl-2 pr-0.5 text-xs leading-none" aria-hidden>
+              ⏱️
+            </span>
+            {TIMERS.map((sec) => {
+              const on = timer === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setTimer(sec)}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-xs font-black tabular-nums transition-colors duration-150",
+                    on ? "bg-sun text-ink" : "text-white/80 hover:text-white"
+                  )}
+                >
+                  {sec === 0 ? "关" : `${sec}s`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 底栏:相册 / 快门 / 切换镜头 或 重拍+保存 */}
       <div className="relative z-10 flex items-center justify-center gap-8 px-6 pt-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.25rem)" }}>
@@ -277,27 +374,39 @@ export function CheckinSheet({ onClose }: { onClose: () => void }) {
             <>
               <button
                 type="button"
-                onClick={() => fileRef.current?.click()}
+                onClick={() => {
+                  cancelCountdown();
+                  fileRef.current?.click();
+                }}
+                disabled={countdown !== null}
                 aria-label="从相册选图"
-                className="press flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/70 bg-white/15 text-white"
+                className="press flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/70 bg-white/15 text-white disabled:opacity-35"
               >
                 <Icon n="image" size={24} />
               </button>
               <button
                 type="button"
-                onClick={() => void snap()}
-                disabled={phase !== "live"}
-                aria-label="拍照"
-                className="press flex h-[76px] w-[76px] items-center justify-center rounded-full border-4 border-white disabled:opacity-40"
+                onClick={onShutter}
+                disabled={phase !== "live" && countdown === null}
+                aria-label={countdown !== null ? "取消倒计时" : timer > 0 ? `延迟 ${timer} 秒拍照` : "拍照"}
+                className="press relative flex h-[76px] w-[76px] items-center justify-center rounded-full border-4 border-white disabled:opacity-40"
               >
-                <span className="h-[58px] w-[58px] rounded-full bg-white" />
+                {countdown !== null ? (
+                  <span className="flex h-[46px] w-[46px] items-center justify-center rounded-2xl bg-coral text-white">
+                    <Icon n="x" size={26} sw={3.2} />
+                  </span>
+                ) : (
+                  <span className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-white text-sm font-black text-ink tabular-nums">
+                    {timer > 0 ? `${timer}s` : ""}
+                  </span>
+                )}
               </button>
               <button
                 type="button"
                 onClick={flipCam}
-                disabled={phase === "starting"}
+                disabled={phase === "starting" || countdown !== null}
                 aria-label={facing === "user" ? "切换到后置摄像头" : "切换到前置摄像头"}
-                className="press flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/70 bg-white/15 text-white disabled:opacity-40"
+                className="press flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/70 bg-white/15 text-white disabled:opacity-35"
               >
                 <Icon n="refresh" size={24} />
               </button>

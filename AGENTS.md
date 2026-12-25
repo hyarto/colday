@@ -164,3 +164,6 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - **滑动高亮胶囊**:`Seg`(`ui.tsx`)用 `offsetLeft`/`offsetWidth` + `ResizeObserver` 驱动 190ms 滑动胶囊,避免 `getBoundingClientRect` 受弹层 `transform` 影响。
 - **利落切换动效**:`globals.css` 定义 `animate-swap`(180ms 轻抬 5px + 淡入)覆盖全站选项/分页/日期/调色板切换;注意同级多个重挂动画容器必须用不同 key(如 `spend-${g}` / `cats-${g}`)。
 - **图表入场动效**:`BarChart` 错峰向上生长、`Ring`/`Donut` 纯 CSS `stroke-dasharray` 扫入(单项 100% 闭合无缺口)、`MiniTrend` `pathLength=100` 描线、预算/分类/星期柱状图错峰入场,全部受 `prefers-reduced-motion` 自动关闭。
+
+## 拍照延迟倒计时(M25,已完成,详见 TODO.md)
+- `CheckinSheet` 支持 `关 / 3s / 5s / 10s` 延迟拍摄:全屏大号倒计时(`animate-pop`)、倒计时期间点快门或按 Esc 可取消、拍照瞬间快门闪白 + 轻震动。
