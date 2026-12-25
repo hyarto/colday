@@ -450,11 +450,11 @@ export default function Trends() {
   if (wide) {
     return (
       <div className="h-full overflow-y-auto p-5">
-        <div className="stagger-cards mx-auto max-w-[1200px] columns-2 gap-5 [&>section]:mb-5 [&>section]:break-inside-avoid">
+        <div className="mx-auto max-w-[1200px] columns-2 gap-5 [&>section]:mb-5 [&>section]:break-inside-avoid">
           {cards}
         </div>
       </div>
     );
   }
-  return <div className="stagger-cards space-y-4 p-4">{cards}</div>;
+  return <div className="space-y-4 p-4">{cards}</div>;
 }

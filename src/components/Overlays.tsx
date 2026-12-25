@@ -39,15 +39,14 @@ function useSheetSlot<T>() {
     timer.current = setTimeout(() => {
       timer.current = null;
       setSlot({ val: null, open: false });
-    }, 170);
+    }, 210);
   }, []);
 
   return { val: slot.val, open: slot.open, show, update, close };
 }
 
 export function UIProvider({ children }: { children: ReactNode }) {
-  const [tab, setTabState] = useState<Tab>("log");
-  const [tabDir, setTabDir] = useState<-1 | 0 | 1>(0);
+  const [nav, setNav] = useState<{ tab: Tab; dir: -1 | 0 | 1 }>({ tab: "log", dir: 0 });
   const [anchor, setAnchor] = useState<string | null>(null);
   const day = useSheetSlot<string>();
   const exp = useSheetSlot<{ date: string; id?: string }>();
@@ -57,10 +56,10 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const cam = useSheetSlot<boolean>();
 
   const setTab = useCallback((t: Tab, a?: string) => {
-    setTabState((prev) => {
-      const diff = TAB_ORDER[t] - TAB_ORDER[prev];
-      setTabDir(diff > 0 ? 1 : diff < 0 ? -1 : 0);
-      return t;
+    setNav((prev) => {
+      if (prev.tab === t) return prev;
+      const diff = TAB_ORDER[t] - TAB_ORDER[prev.tab];
+      return { tab: t, dir: diff > 0 ? 1 : diff < 0 ? -1 : 0 };
     });
     setAnchor(a ?? null);
   }, []);
@@ -72,8 +71,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const openSearch = useCallback(() => search.show(true), [search.show]);
 
   const value = useMemo<UI>(
-    () => ({ tab, tabDir, setTab, anchor, camOpen: cam.open, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch }),
-    [tab, tabDir, setTab, anchor, cam.open, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch]
+    () => ({ tab: nav.tab, tabDir: nav.dir, setTab, anchor, camOpen: cam.open, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch }),
+    [nav.tab, nav.dir, setTab, anchor, cam.open, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch]
   );
 
   return (

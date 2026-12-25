@@ -32,40 +32,84 @@ export function Sheet({
   const uid = useId();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [dragClosing, setDragClosing] = useState(false);
+  const [dragFade, setDragFade] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [rendered, setRendered] = useState(open);
-  if (open && !rendered) setRendered(true);
+  const rafRef = useRef<number | null>(null);
+  if (open && !rendered) {
+    setRendered(true);
+    if (dragClosing) setDragClosing(false);
+    if (dragFade) setDragFade(false);
+    if (touched) setTouched(false);
+    if (dragY !== 0) setDragY(0);
+  }
   useEffect(() => {
-    if (open) return;
-    const t = setTimeout(() => setRendered(false), 155);
-    return () => clearTimeout(t);
+    if (open) {
+      if (rafRef.current != null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      return;
+    }
+    const t = setTimeout(() => {
+      setRendered(false);
+      setDragClosing(false);
+      setDragFade(false);
+      setTouched(false);
+      setDragY(0);
+    }, 190);
+    return () => {
+      clearTimeout(t);
+      if (rafRef.current != null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
   }, [open]);
-  const dragRef = useRef<{ y0: number; t0: number; active: boolean } | null>(null);
+  const dragRef = useRef<{ y0: number; y: number; t0: number; active: boolean } | null>(null);
 
   const onDragStart = (e: React.TouchEvent) => {
     const tag = (e.target as HTMLElement | null)?.closest("input,textarea,select,button,a");
     if (tag) return;
     const t = e.touches[0];
     if (!t) return;
-    dragRef.current = { y0: t.clientY, t0: Date.now(), active: true };
+    dragRef.current = { y0: t.clientY, y: 0, t0: Date.now(), active: true };
     setDragging(true);
+    setTouched(true);
   };
   const onDragMove = (e: React.TouchEvent) => {
     const d = dragRef.current;
     const t = e.touches[0];
     if (!d?.active || !t) return;
-    const dy = t.clientY - d.y0;
-    if (dy > 0) setDragY(dy);
+    const dy = Math.max(0, t.clientY - d.y0);
+    d.y = dy;
+    setDragY(dy);
+  };
+  const onDragCancel = () => {
+    dragRef.current = null;
+    setDragging(false);
+    setDragY(0);
   };
   const onDragEnd = () => {
     const d = dragRef.current;
     dragRef.current = null;
     setDragging(false);
     if (!d?.active) return;
+    const dy = d.y;
     const dt = Math.max(1, Date.now() - d.t0);
-    const vy = dragY / dt;
-    if (dragY >= 90 || (vy > 0.45 && dragY >= 36)) {
-      setDragY(0);
+    const vy = dy / dt;
+    if (dy >= 90 || (vy > 0.45 && dy >= 36)) {
+      const targetY = Math.max((boxRef.current?.offsetHeight ?? 480) + 24, dy + 240);
+      setDragClosing(true);
+      setDragY(dy);
       closeRef.current();
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        setDragY(targetY);
+        setDragFade(true);
+      });
     } else {
       setDragY(0);
     }
@@ -135,22 +179,40 @@ export function Sheet({
       <div
         className={cn(
           "absolute inset-0 touch-none bg-ink/45 backdrop-blur-[2px]",
-          leaving ? "animate-fade-out" : "animate-fade"
+          leaving ? (dragClosing ? "" : "animate-fade-out") : touched ? "" : "animate-fade"
         )}
+        style={
+          !wide && (dragging || dragY > 0 || dragClosing)
+            ? {
+                opacity: dragClosing ? (dragFade ? 0 : Math.max(0.2, 1 - dragY / 420)) : Math.max(0.2, 1 - dragY / 420),
+                transition: dragging ? "none" : dragClosing ? "opacity 160ms ease-in" : "opacity 180ms ease-out",
+              }
+            : undefined
+        }
         onClick={onClose}
       />
       <div
         className={cn(
           "relative flex w-full flex-col border-[2.5px] border-ink bg-paper outline-none",
-          leaving ? "animate-sheet-out" : "animate-sheet",
+          leaving ? (dragClosing ? "" : "animate-sheet-out") : touched ? "" : "animate-sheet",
           wide
             ? cn("rounded-[28px] shadow-hard-lg", tall ? "h-[min(860px,calc(100dvh-2rem))]" : "max-h-full")
             : cn("rounded-t-[28px] border-b-0 shadow-[0_-4px_0_0_#2b2a33]", tall ? "sheet-tall" : "max-h-[93dvh]")
         )}
         style={{
           maxWidth: wide ? maxW : undefined,
-          transform: !wide && dragY > 0 ? `translateY(${dragY}px)` : undefined,
-          transition: !wide && dragging ? "none" : !wide ? "transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1)" : undefined,
+          transform: !wide && dragY > 0 ? `translate3d(0, ${dragY}px, 0)` : undefined,
+          opacity: !wide && dragClosing ? (dragFade ? 0 : 1) : undefined,
+          transition: !wide
+            ? dragging
+              ? "none"
+              : dragClosing
+                ? "transform 165ms cubic-bezier(0.32, 0, 0.67, 0), opacity 150ms ease-in"
+                : touched
+                  ? "transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1)"
+                  : undefined
+            : undefined,
+          willChange: !wide && (dragging || dragClosing) ? "transform, opacity" : undefined,
         }}
         role="dialog"
         aria-modal="true"
@@ -163,7 +225,7 @@ export function Sheet({
             onTouchStart={onDragStart}
             onTouchMove={onDragMove}
             onTouchEnd={onDragEnd}
-            onTouchCancel={onDragEnd}
+            onTouchCancel={onDragCancel}
             className="flex shrink-0 touch-none justify-center pt-2.5 pb-1"
           >
             <div className="h-1.5 w-10 rounded-full bg-ink/25" />
@@ -174,8 +236,8 @@ export function Sheet({
             onTouchStart={!wide ? onDragStart : undefined}
             onTouchMove={!wide ? onDragMove : undefined}
             onTouchEnd={!wide ? onDragEnd : undefined}
-            onTouchCancel={!wide ? onDragEnd : undefined}
-            className="shrink-0 border-b-2 border-ink/10 px-4 pt-1.5 pb-2.5"
+            onTouchCancel={!wide ? onDragCancel : undefined}
+            className={cn("shrink-0 border-b-2 border-ink/10 px-4 pt-1.5 pb-2.5", !wide && "touch-none")}
           >
             {header}
           </div>

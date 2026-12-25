@@ -823,7 +823,7 @@ export default function Settings() {
     return (
       <>
         <div className="h-full overflow-y-auto p-5">
-          <div className="stagger-cards mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
+          <div className="mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
         </div>
         {modals}
       </>
@@ -831,7 +831,7 @@ export default function Settings() {
   }
   return (
     <>
-      <div className="stagger-cards space-y-4 p-4">{panels}</div>
+      <div className="space-y-4 p-4">{panels}</div>
       {modals}
     </>
   );

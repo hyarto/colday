@@ -329,10 +329,15 @@ function BottomNav() {
 function Shell() {
   const { layout, toasts, prefs, idx } = useStore();
   const ui = useUI();
+  const mainRef = useRef<HTMLElement>(null);
   const wide = layout === "wide";
   const page = ui.tab === "log" ? <Records /> : ui.tab === "trend" ? <Trends /> : <Settings />;
   const showWelcome = !prefs.welcomed && idx.all.length === 0;
-  const pageAnim = ui.tabDir > 0 ? "animate-from-right" : ui.tabDir < 0 ? "animate-from-left" : "animate-fade";
+  const pageAnim = ui.tabDir > 0 ? "animate-page-right" : ui.tabDir < 0 ? "animate-page-left" : "animate-fade";
+
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [ui.tab]);
 
   return (
     <>
@@ -362,8 +367,13 @@ function Shell() {
         </header>
       )}
 
-      <main key={ui.tab} className={cn("min-h-0 flex-1", pageAnim, wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}>
-        {page}
+      <main
+        ref={mainRef}
+        className={cn("min-h-0 flex-1 overflow-x-hidden", wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}
+      >
+        <div key={ui.tab} className={cn(pageAnim, wide && "h-full")} style={{ willChange: "transform, opacity" }}>
+          {page}
+        </div>
       </main>
 
       {!wide && <BottomNav />}
