@@ -154,3 +154,6 @@ export function Icon({
     </svg>
   );
 }
+
+/** 画作总览脚本(scripts/preview-art.mjs)用 */
+export const ICON_NAMES = Object.keys(P) as (keyof typeof P)[];
