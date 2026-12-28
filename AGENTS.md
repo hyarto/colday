@@ -13,6 +13,9 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 多主题动态背景(设置里切换)
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
 
+## 当前进行中:M32(安卓渲染修复 + 绘图 polish)
+- 进度以 `TODO.md` 的 M32 勾选为准;中断后从第一个未勾项继续。
+
 ## feat/ 提案与缺陷台账(跨对话工作台,优先读)
 - **新对话开始的读取顺序**:`AGENTS.md`(本文件) → `TODO.md` → `feat/README.md` → 需要时再进 `feat/BUGS.md` / `feat/FEATURES.md` / `feat/AUDIT.md`。
 - `feat/` 只放**还没写成代码的东西**:`BUGS.md`(缺陷台账 BUG-xx)、`FEATURES.md`(功能提案 F-xx)、`AUDIT.md`(审查覆盖清单)、`README.md`(状态总览 + 从提案到里程碑的流转规则)。
