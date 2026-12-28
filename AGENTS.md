@@ -13,6 +13,9 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 多主题动态背景(设置里切换)
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
 
+## 进行中:M33(全站动画检查 / 安卓闪屏)
+- 进度以 `TODO.md` 的 M33 清单为准,从第一个未勾选项继续。
+
 ## 最近完成:M32(安卓渲染修复 + 绘图 polish)
 - 代码已完成并推送;**安卓真机效果尚未确认**,见 `TODO.md` M32 的「待真机确认」。
 
