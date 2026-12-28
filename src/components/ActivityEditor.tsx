@@ -14,6 +14,7 @@ import { ActivityIcon } from "./ActivityIcon";
 import { ColorPicker } from "./ColorPicker";
 import { Icon } from "./Icon";
 import { Btn, RoundBtn, Seg, Sheet } from "./ui";
+import { Doo } from "@/components/art/Doo";
 
 type IconTab = "doodle" | "emoji" | "img";
 type PresetTab = "leisure" | "pet" | "clean" | "care";
@@ -48,7 +49,7 @@ function GroupChips({ items, value, onChange }: { items: { id: string; label: st
             i === value ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white"
           )}
         >
-          {g.label}
+          <Doo e={g.label} size={24} />
         </button>
       ))}
     </div>
@@ -220,10 +221,10 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
             value={pt}
             onChange={setPt}
             options={[
-              { v: "leisure", label: "🎡 休闲" },
-              { v: "pet", label: "🐾 宠物" },
-              { v: "clean", label: "🧹 清洁" },
-              { v: "care", label: "🧴 护理" },
+              { v: "leisure", label: <><Doo e="🎡" size={16} /> 休闲</> },
+              { v: "pet", label: <><Doo e="🐾" size={16} /> 宠物</> },
+              { v: "clean", label: <><Doo e="🧹" size={16} /> 清洁</> },
+              { v: "care", label: <><Doo e="🧴" size={16} /> 护理</> },
             ]}
           />
           <div key={pt} className="no-scrollbar animate-swap -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -250,9 +251,9 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
         value={tab}
         onChange={setTab}
         options={[
-          { v: "doodle", label: "🎨" },
-          { v: "emoji", label: "😀" },
-          { v: "img", label: "🖼️" },
+          { v: "doodle", label: <Doo e="🎨" size={22} /> },
+          { v: "emoji", label: <Doo e="😀" size={22} /> },
+          { v: "img", label: <Doo e="🖼️" size={22} /> },
         ]}
       />
       {(tab === "doodle" || tab === "emoji") && (
@@ -403,8 +404,8 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
           ]}
         />
         <div key={kind} className="animate-swap">
-        {kind === "free" && <div className="py-1 text-center text-3xl opacity-70">🫧</div>}
-        {kind === "daily" && <div className="py-1 text-center text-3xl opacity-70">📅</div>}
+        {kind === "free" && <div className="flex justify-center py-1"><Doo e="🫧" size={40} /></div>}
+        {kind === "daily" && <div className="flex justify-center py-1"><Doo e="📅" size={40} /></div>}
         {kind === "weekly" && (
           <div className="flex justify-between gap-1">
             {WEEK_CN.map((w, i) => (

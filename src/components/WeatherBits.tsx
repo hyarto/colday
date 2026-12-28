@@ -4,11 +4,12 @@ import type { Checkin, Weather } from "@/types";
 import { usePhoto } from "@/lib/media";
 import { fmtTemp, wmo } from "@/lib/weather";
 import { cn } from "@/utils/cn";
+import { Doo } from "@/components/art/Doo";
 
 /** 一行天气:☀️ 23° 晴 · 深圳 */
 export function WeatherLine({ w, place, loading, className }: { w?: Weather; place?: string; loading?: boolean; className?: string }) {
-  if (loading) return <span className={cn("animate-pulse text-sm font-black", className)}>📍 定位中…</span>;
-  if (!w) return <span className={cn("text-sm font-black opacity-80", className)}>{place ? `📍 ${place}` : "🌡️ 暂无天气"}</span>;
+  if (loading) return <span className={cn("animate-pulse text-sm font-black", className)}><Doo e="📍" size={15} /> 定位中…</span>;
+  if (!w) return <span className={cn("text-sm font-black opacity-80", className)}>{place ? <><Doo e="📍" size={15} /> {place}</> : <><Doo e="🌡️" size={15} /> 暂无天气</>}</span>;
   const m = wmo(w.code);
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm font-black", className)}>
@@ -68,7 +69,7 @@ export function PhotoImg({ c, remote = false, className, fit = "cover" }: { c: C
         className
       )}
     >
-      <span className={cn("text-4xl", p.status === "loading" && "late-in")}>{p.status === "loading" ? "⏳" : p.status === "cloud" ? "☁️" : p.status === "error" ? "⚠️" : (c.weather ? <WxIcon code={c.weather.code} size={44} /> : "🌡️")}</span>
+      <span className={cn("text-4xl", p.status === "loading" && "late-in")}>{p.status === "loading" ? <Doo e="⏳" size={44} /> : p.status === "cloud" ? <Doo e="☁️" size={48} /> : p.status === "error" ? <Doo e="⚠️" size={44} /> : (c.weather ? <WxIcon code={c.weather.code} size={44} /> : <Doo e="🌡️" size={44} />)}</span>
       {p.status === "error" && p.err && <span className="px-2 text-[11px] font-bold text-ink-soft">{p.err}</span>}
       {p.status === "error" && (
         <button type="button" onClick={p.retry} className="doodle-sm press bg-white px-2 py-0.5 text-xs font-black">

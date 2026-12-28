@@ -4,6 +4,7 @@ import { useUI } from "@/lib/uiCtx";
 import { pStart, rangeSpend, scheduleShort, type ReminderKind } from "@/lib/stats";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
+import { Doo } from "@/components/art/Doo";
 import { Icon, type IconName } from "./Icon";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { RoundBtn } from "./ui";
@@ -101,7 +102,7 @@ export function Reminders({ grid }: { grid?: boolean }) {
           r.kind === "low"
             ? `差约 ${r.n} 次`
             : r.kind === "high"
-              ? `多约 ${r.n} 次 🔥`
+              ? <>多约 {r.n} 次 <Doo e="🔥" size={13} /></>
               : r.kind === "due"
                 ? r.inferred
                   ? "按你的习惯"

@@ -12,6 +12,7 @@ import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
 import { RoundBtn, Seg } from "./ui";
+import { Doo } from "@/components/art/Doo";
 
 type Mode = "week" | "month";
 const md = (s: string) => `${Number(s.slice(5, 7))}/${dom(s)}`;
@@ -163,7 +164,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
           const mood = meta?.mood;
           const hasNote = !!meta?.note?.trim();
           const ck = db.checkins?.[d] && !db.checkins[d].deleted ? db.checkins[d] : undefined;
-          const ckIcon = ck ? ck.weather ? <WxIcon code={ck.weather.code} size={big ? 20 : 15} /> : "📷" : null;
+          const ckIcon = ck ? ck.weather ? <WxIcon code={ck.weather.code} size={big ? 20 : 15} /> : <Doo e="📷" size={15} /> : null;
 
           if (mode === "week") {
             return (
@@ -193,7 +194,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
                   <div className="flex items-center justify-center gap-0.5 leading-none">
                     {mood != null && <MoodFace mood={mood} size={big ? 20 : 15} />}
                     {ckIcon && <span className="text-xs" title="天气与穿搭">{ckIcon}</span>}
-                    {hasNote && <span className="text-[11px]" title="有备注">📝</span>}
+                    {hasNote && <span className="flex" title="有备注"><Doo e="📝" size={13} /></span>}
                   </div>
                 )}
                 <span className={cn("text-[10px] font-black tabular-nums", spend ? "text-ink" : "text-transparent")}>
@@ -220,7 +221,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
               {(ckIcon || hasNote) && (
                 <span className="absolute top-0.5 right-0.5 flex items-center gap-[1px] text-[9px] leading-none">
                   {ckIcon && <span>{ckIcon}</span>}
-                  {hasNote && (big ? <span>📝</span> : <span className="h-1.5 w-1.5 rounded-full bg-coral" />)}
+                  {hasNote && (big ? <Doo e="📝" size={18} /> : <span className="h-1.5 w-1.5 rounded-full bg-coral" />)}
                 </span>
               )}
               <div className="mt-1 flex flex-wrap content-start justify-center gap-[3px]">

@@ -9,6 +9,7 @@ import { fmtTemp, wmo } from "@/lib/weather";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { Empty, RoundBtn, Seg, Sheet } from "./ui";
+import { Doo } from "@/components/art/Doo";
 
 type Kind = "all" | "note" | "exp" | "checkin";
 
@@ -116,9 +117,9 @@ export function SearchSheet({ onClose, open = true }: { onClose: () => void; ope
             onChange={setKind}
             options={[
               { v: "all", label: "全部" },
-              { v: "note", label: "📝 备注" },
-              { v: "exp", label: "💰 记账" },
-              { v: "checkin", label: "🌤️ 打卡" },
+              { v: "note", label: <><Doo e="📝" size={14} /> 备注</> },
+              { v: "exp", label: <><Doo e="💰" size={14} /> 记账</> },
+              { v: "checkin", label: <><Doo e="🌤️" size={16} /> 打卡</> },
             ]}
           />
         </div>
@@ -143,7 +144,7 @@ export function SearchSheet({ onClose, open = true }: { onClose: () => void; ope
                   className="doodle-sm press flex w-full flex-col gap-1 bg-white p-2.5 text-left"
                 >
                   <div className="flex items-center gap-1.5 text-xs font-black text-ink-soft">
-                    <span>📝</span>
+                    <Doo e="📝" size={15} />
                     <span className="text-ink">{fmtMD(h.date)}</span>
                     <span>{weekdayLabel(h.date)}</span>
                     {h.mood != null && MOODS[h.mood] && <span className="ml-auto flex leading-none"><MoodFace mood={h.mood} size={20} /></span>}
@@ -188,7 +189,7 @@ export function SearchSheet({ onClose, open = true }: { onClose: () => void; ope
                 className="doodle-sm press flex w-full items-center gap-2.5 bg-white p-2.5 text-left"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-sky/40 text-xl">
-                  {h.emoji}
+                  <Doo e={h.emoji} size={28} />
                 </span>
                 <div className="min-w-0 flex-1 leading-tight">
                   <div className="truncate text-sm font-black">{h.text}</div>

@@ -204,7 +204,7 @@ function mix(hex: string, to: string, w: number) {
   return "#" + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
 }
 
-export function ActivityIcon({ icon, color, size = 40 }: { icon: IconSpec; color: string; size?: number }) {
+export function ActivityIcon({ icon, color, size = 40, sw = 2.6 }: { icon: IconSpec; color: string; size?: number; sw?: number }) {
   const gid = "ag" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   if (icon.t === "img") {
     return (
@@ -235,7 +235,7 @@ export function ActivityIcon({ icon, color, size = 40 }: { icon: IconSpec; color
       viewBox="0 0 48 48"
       fill="none"
       stroke={INK}
-      strokeWidth={2.6}
+      strokeWidth={sw}
       strokeLinecap="round"
       strokeLinejoin="round"
       className="pointer-events-none"

@@ -4,6 +4,7 @@ import { useStore } from "@/lib/store";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { MAX_LOCAL, listMeta } from "@/lib/photoStore";
+import { Doo } from "@/components/art/Doo";
 
 const LABEL: Record<PermState, string> = { granted: "已允许", denied: "已拒绝", prompt: "未询问", unknown: "未知" };
 const COLOR: Record<PermState, string> = { granted: "#4ed8a8", denied: "#ff7a70", prompt: "#ffd23f", unknown: "#e5e2ee" };
@@ -83,7 +84,7 @@ export function PermPanel() {
         {row("target", "位置(查当日天气)", geo, () => void askGeo(), busy === "geo")}
         {(cam === "denied" || geo === "denied") && <div className="text-xs font-bold text-ink-soft">被拒绝后只能在系统 / 浏览器的网站设置里重新打开。</div>}
         <div className="text-xs font-bold text-ink-soft">
-          📷 本地缓存 {cached ?? "–"}/{MAX_LOCAL} 张(超出自动清理已上传的最早照片,云端仍保留)
+          <Doo e="📷" size={14} /> 本地缓存 {cached ?? "–"}/{MAX_LOCAL} 张(超出自动清理已上传的最早照片,云端仍保留)
         </div>
       </div>
     </section>

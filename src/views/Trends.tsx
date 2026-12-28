@@ -26,6 +26,7 @@ import { BarChart, Donut, MiniTrend, Ring, type BarItem } from "@/components/Cha
 import { Icon, type IconName } from "@/components/Icon";
 import { Seg } from "@/components/ui";
 import { WeatherCard } from "@/components/WeatherCard";
+import { Doo } from "@/components/art/Doo";
 
 function Card({ icon, color, title, right, children, refEl }: { icon: IconName; color: string; title?: ReactNode; right?: ReactNode; children: ReactNode; refEl?: React.Ref<HTMLElement> }) {
   return (
@@ -366,7 +367,7 @@ export default function Trends() {
         }
         right={
           <Ring value={Math.min(overall.ratio, 1)} size={52} stroke={7} color={ringColor}>
-            <span className="text-sm font-black tabular-nums">{overall.tracked.length ? pct : "🌱"}</span>
+            <span className="text-sm font-black tabular-nums">{overall.tracked.length ? pct : <Doo e="🌱" size={24} />}</span>
           </Ring>
         }
       >
@@ -379,7 +380,7 @@ export default function Trends() {
           {untracked.length > 0 && (
             <div className="space-y-1.5 pt-1 opacity-80">
               <div className="flex items-center gap-1.5 text-xs font-bold text-ink-soft">
-                <span className="text-base leading-none">🌱</span>
+                <Doo e="🌱" size={20} />
                 <span>累计满 2 个完整周期后开启节奏对比</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -408,7 +409,7 @@ export default function Trends() {
                   </span>
                   <div className="min-w-0 flex-1 text-xs font-bold text-ink-soft">
                     <span className="mr-1 font-black text-ink">{d.act.name}</span>
-                    🌱 满 2 个{g === "week" ? "周" : "月"}后开启预测
+                    <Doo e="🌱" size={16} /> 满 2 个{g === "week" ? "周" : "月"}后开启预测
                   </div>
                 </div>
               );

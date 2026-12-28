@@ -17,6 +17,7 @@ import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { RoundBtn } from "./ui";
 import { skyKind, WeatherScene, WxIcon, type SkyKind } from "./art/WeatherArt";
+import { Doo } from "@/components/art/Doo";
 
 interface TimelineDay extends ForecastDay {
   /** 来自本地天气打卡 / OOTD */
@@ -576,7 +577,7 @@ export function WeatherCard() {
   if (allDays.length === 0) {
     return (
       <section className="doodle flex items-center gap-3 p-3" style={{ background: theme.paper }} aria-label="天气走势">
-        <span className="animate-floaty text-3xl">⛅</span>
+        <span className="animate-floaty"><Doo e="⛅" size={40} /></span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-black">天气预报暂时连不上</div>
           <div className="truncate text-xs font-bold text-ink-soft">{err || "检查网络或位置权限后重试"}</div>
@@ -681,7 +682,7 @@ export function WeatherCard() {
             </span>
           </div>
           <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-ink/70 tabular-nums">
-            <span className="max-w-[6.5rem] truncate">📍 {placeLabel}</span>
+            <span className="max-w-[6.5rem] truncate"><Doo e="📍" size={13} /> {placeLabel}</span>
             <span>·</span>
             <span>
               {Math.round(activeDay.lo)}~{Math.round(activeDay.hi)}°
@@ -689,7 +690,7 @@ export function WeatherCard() {
             {humPct != null && (
               <>
                 <span>·</span>
-                <span>💧{humPct}%</span>
+                <span><Doo e="💧" size={13} />{humPct}%</span>
               </>
             )}
             {stale && <span className="rounded bg-white/75 px-1 text-[9.5px]">离线</span>}
@@ -801,7 +802,7 @@ export function WeatherCard() {
                         onClick={() => (activeDay.hasPhoto ? ui.openGallery(activeDay.date) : ui.openDay(activeDay.date))}
                         className="rounded-full border border-ink/40 bg-white/80 px-1.5 py-0.5 text-[10.5px] font-black"
                       >
-                        {activeDay.hasPhoto ? "📷 看当日穿搭" : "📝 看当日记录"}
+                        <Doo e={activeDay.hasPhoto ? "📷" : "📝"} size={14} /> {activeDay.hasPhoto ? "看当日穿搭" : "看当日记录"}
                       </button>
                     )}
                     {isToday && (
@@ -819,7 +820,7 @@ export function WeatherCard() {
 
               <div key={`m-${activeDay.date}`} className="animate-swap mt-2.5 grid grid-cols-4 gap-1.5">
                 <div className="rounded-xl border-2 border-ink/15 bg-white/85 px-1.5 py-1.5 text-center">
-                  <div className="text-[10px] font-bold text-ink-soft">🌡️ {isToday ? "温差" : "日期"}</div>
+                  <div className="text-[10px] font-bold text-ink-soft"><Doo e="🌡️" size={13} /> {isToday ? "温差" : "日期"}</div>
                   <div className="mt-0.5 text-[12px] leading-tight font-black whitespace-nowrap tabular-nums">
                     {isToday ? `${Math.round(activeDay.lo)}~${Math.round(activeDay.hi)}°` : shortMD(activeDay.date)}
                   </div>
@@ -829,7 +830,7 @@ export function WeatherCard() {
                 </div>
 
                 <div className="rounded-xl border-2 border-ink/15 bg-white/85 px-1.5 py-1.5 text-center">
-                  <div className="text-[10px] font-bold text-ink-soft">💧 湿度</div>
+                  <div className="text-[10px] font-bold text-ink-soft"><Doo e="💧" size={13} /> 湿度</div>
                   <div className="mt-0.5 text-[12px] leading-tight font-black tabular-nums">{humPct != null ? `${humPct}%` : "–"}</div>
                   <div className="mx-auto mt-1 h-1.5 w-10 overflow-hidden rounded-full border border-ink/25 bg-cream/80">
                     <div className="chart-bar-right h-full rounded-full" style={{ width: `${humPct ?? 0}%`, background: pal.loLine }} />
@@ -837,13 +838,13 @@ export function WeatherCard() {
                 </div>
 
                 <div className="rounded-xl border-2 border-ink/15 bg-white/85 px-1.5 py-1.5 text-center">
-                  <div className="text-[10px] font-bold text-ink-soft">☔ 降雨</div>
+                  <div className="text-[10px] font-bold text-ink-soft"><Doo e="☔" size={13} /> 降雨</div>
                   <div className="mt-0.5 text-[12px] leading-tight font-black whitespace-nowrap tabular-nums">{rainPrimary}</div>
                   <div className="mt-0.5 truncate text-[9.5px] font-bold text-ink-soft tabular-nums">{rainSub}</div>
                 </div>
 
                 <div className="rounded-xl border-2 border-ink/15 bg-white/85 px-1.5 py-1.5 text-center">
-                  <div className="text-[10px] font-bold text-ink-soft">💨 风速</div>
+                  <div className="text-[10px] font-bold text-ink-soft"><Doo e="💨" size={13} /> 风速</div>
                   <div className="mt-0.5 text-[12px] leading-tight font-black whitespace-nowrap tabular-nums">
                     {windVal != null ? `${Math.round(windVal)}km/h` : "–"}
                   </div>
@@ -916,7 +917,7 @@ export function WeatherCard() {
                     >
                       {d.fromCheckin && (
                         <span className="absolute top-1 right-1 text-[8px] leading-none" title="含天气/穿搭打卡">
-                          {d.hasPhoto ? "📷" : "•"}
+                          {d.hasPhoto ? <Doo e="📷" size={12} /> : "•"}
                         </span>
                       )}
                       <span className="text-[11px] leading-tight font-black">{dayTag(d.date, today)}</span>
@@ -926,7 +927,7 @@ export function WeatherCard() {
                         {Math.round(d.hi)}°/{Math.round(d.lo)}°
                       </span>
                       <span className={cn("mt-0.5 text-[9.5px] leading-none font-black tabular-nums", hasRain ? "text-[#2684d4]" : "text-ink/20")}>
-                        {rainChip ? `💧${rainChip}` : "·"}
+                        {rainChip ? <><Doo e="💧" size={10} />{rainChip}</> : "·"}
                       </span>
                     </button>
                   );

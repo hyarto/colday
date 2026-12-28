@@ -15,6 +15,8 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 
 ## 进行中:M34(图标/绘图检查升级)
 - 进度看 `TODO.md` M34。画作总览:`npm i --no-save esbuild && node scripts/preview-art.mjs`(输出 `.preview/`,含越界/缺图检查)。
+- **画风规矩**:界面装饰图标不要直接写系统 emoji,用 `<Doo e="📝" />`(`components/art/Doo.tsx`,按字符映射手绘图;新字符先在里面补画)。
+  placeholder 只能放字符串 → 写文字。新增涂鸦跑一次总览脚本,必须 `clipped=无 overlap=无`。
 
 ## 最近完成:M33(动画审计 / 安卓闪屏 / OOTD 显示)
 - 已推送;**安卓真机效果尚未确认**,见 `TODO.md` M33「待真机确认」。

@@ -4,6 +4,7 @@ import { cn } from "@/utils/cn";
 import { useStore } from "@/lib/store";
 import { holdOverlay } from "@/lib/platform";
 import { Icon, type IconName } from "./Icon";
+import { Doo } from "@/components/art/Doo";
 
 /* ───── 弹层 ───── */
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -437,7 +438,7 @@ export function SectionTitle({ icon, children, right }: { icon?: ReactNode; chil
 export function Empty({ emoji = "🫧", art, children }: { emoji?: string; art?: IllusKind; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 py-8 text-ink-soft">
-      <div className="animate-floaty text-5xl">{art ? <Illus kind={art} size={140} /> : emoji}</div>
+      <div className="animate-floaty text-5xl">{art ? <Illus kind={art} size={140} /> : <Doo e={emoji} size={64} />}</div>
       {children && <div className="text-sm font-bold">{children}</div>}
     </div>
   );

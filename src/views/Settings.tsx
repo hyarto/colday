@@ -14,6 +14,7 @@ import { THEMES, patternOf, themeOf } from "@/lib/themes";
 import { playPop } from "@/lib/sound";
 import { followExpand } from "@/lib/scroll";
 import { PermPanel } from "@/components/PermPanel";
+import { Doo } from "@/components/art/Doo";
 
 const WIPE_PHRASE = "确认清空";
 
@@ -306,7 +307,7 @@ export default function Settings() {
                   </span>
                 </span>
                 <span className="flex items-center gap-1 leading-none">
-                  <span className="text-base">{t.emoji}</span>
+                  <Doo e={t.emoji} size={18} />
                   <span className="text-xs font-black">{t.name}</span>
                 </span>
                 {on && (
@@ -320,14 +321,14 @@ export default function Settings() {
         </div>
         <div className="mt-3 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-3">
           <span className="flex items-center gap-2 text-sm font-black">
-            <span className="text-xl">🎞️</span>
+            <Doo e="🎞️" size={24} />
             <span>动态背景</span>
           </span>
           <Toggle on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
         </div>
         <div className="mt-2.5 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-2.5">
           <span className="flex items-center gap-2 text-sm font-black">
-            <span className="text-xl">🔔</span>
+            <Doo e="🔔" size={24} />
             <span>轻音效</span>
           </span>
           <Toggle
@@ -349,14 +350,14 @@ export default function Settings() {
           color={upd.phase === "ready" ? "#4ed8a8" : "#b8e8ff"}
           right={
             <span className="doodle-sm flex items-center gap-1 bg-white px-2 py-0.5 text-xs font-black">
-              {upd.online ? "🟢" : "📴"} {upd.current ?? "—"}
+              <Doo e={upd.online ? "🟢" : "📴"} size={14} /> {upd.current ?? "—"}
             </span>
           }
         >
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <span className={cn("text-4xl", upd.phase === "downloading" && "animate-floaty")}>
-                {upd.phase === "ready" ? "🎁" : upd.phase === "downloading" ? "📦" : upd.phase === "checking" ? "🔎" : upd.phase === "error" ? "😴" : upd.phase === "unsupported" ? "🚫" : "✅"}
+                <Doo e={upd.phase === "ready" ? "🎁" : upd.phase === "downloading" ? "📦" : upd.phase === "checking" ? "🔎" : upd.phase === "error" ? "😴" : upd.phase === "unsupported" ? "🚫" : "✅"} size={40} />
               </span>
               <div className="min-w-0 flex-1 text-sm font-bold text-ink-soft">
                 {upd.phase === "ready" && <span className="text-ink">新版本 {upd.next ?? ""}</span>}
@@ -467,8 +468,8 @@ export default function Settings() {
               value={cfg.kind}
               onChange={(v) => s.setSyncCfg({ kind: v })}
               options={[
-                { v: "bucket", label: "🪣 Bucket" },
-                { v: "dataset", label: "📦 Dataset" },
+                { v: "bucket", label: <><Doo e="🪣" size={16} /> Bucket</> },
+                { v: "dataset", label: <><Doo e="📦" size={16} /> Dataset</> },
               ]}
             />
 
@@ -494,10 +495,10 @@ export default function Settings() {
               value={cfg.endpoint}
               onChange={(v) => s.setSyncCfg({ endpoint: v })}
               options={[
-                { v: "relay", label: "🚀 中转" },
-                { v: "direct", label: "🌐 直连" },
-                { v: "mirror", label: "🪞 镜像" },
-                { v: "custom", label: "✏️" },
+                { v: "relay", label: <><Doo e="🚀" size={15} /> 中转</> },
+                { v: "direct", label: <><Doo e="🌐" size={15} /> 直连</> },
+                { v: "mirror", label: <><Doo e="🪞" size={15} /> 镜像</> },
+                { v: "custom", label: <Doo e="✏️" size={18} /> },
               ]}
             />
             {cfg.endpoint === "custom" && (
@@ -528,7 +529,7 @@ export default function Settings() {
                     key={st.id}
                     className={cn("flex items-center gap-1.5 rounded-lg border-2 border-ink px-2 py-1", st.ok ? "bg-mint" : "bg-[#ffe1dd]")}
                   >
-                    <span className="text-base">{{ net: "🌐", token: "🔑", bucket: "🪣", read: "📥" }[st.id]}</span>
+                    <Doo e={{ net: "🌐", token: "🔑", bucket: "🪣", read: "📥" }[st.id]} size={18} />
                     <span className="min-w-0 break-words">{st.note}</span>
                   </div>
                 ))}
@@ -639,7 +640,7 @@ export default function Settings() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="shrink-0 text-sm font-black">💰 月预算</span>
+            <span className="shrink-0 text-sm font-black"><Doo e="💰" size={18} /> 月预算</span>
             <input
               type="number"
               inputMode="decimal"
@@ -729,7 +730,7 @@ export default function Settings() {
         maxW={420}
       >
         <div className="mb-3 flex items-center gap-2">
-          <span className="text-2xl leading-none">⚠️</span>
+          <Doo e="⚠️" size={30} />
           <span className="flex-1 text-lg font-black">清空全部数据</span>
           <RoundBtn
             icon="x"

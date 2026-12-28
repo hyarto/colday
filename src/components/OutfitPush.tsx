@@ -6,6 +6,7 @@ import { fmtTemp, quietWeather, wmo } from "@/lib/weather";
 import type { Checkin, Weather } from "@/types";
 import { RoundBtn } from "./ui";
 import { OutfitCard, OutfitViewer } from "./OutfitCard";
+import { Doo } from "@/components/art/Doo";
 
 interface Saved {
   day: string; // 推荐生成的日期(每天重新抽)
@@ -90,7 +91,7 @@ export function OutfitPush() {
   return (
     <section className="doodle overflow-hidden !p-0" aria-label="今日穿搭推荐">
       <div className="flex min-h-[48px] items-center gap-2 border-b-[2.5px] border-ink bg-mint/70 px-3 py-1.5">
-        <span className="text-xl leading-none">👗</span>
+        <Doo e="👗" size={24} />
         <div className="min-w-0 flex-1 leading-tight">
           <div className="text-base font-black">今日穿搭推荐</div>
           <div className="text-[11px] font-bold text-ink-soft">

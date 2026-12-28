@@ -10,6 +10,7 @@ import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { RoundBtn } from "./ui";
 import { WeatherLine } from "./WeatherBits";
+import { Doo } from "@/components/art/Doo";
 
 type Phase = "starting" | "live" | "shot" | "nocam";
 const TIMERS = [0, 3, 5, 10] as const;
@@ -300,7 +301,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
           // eslint-disable-next-line @next/next/no-img-element
           <img src={shot.url} alt="刚拍的照片" className="absolute inset-0 h-full w-full object-contain" />
         )}
-        {phase === "starting" && <div className="absolute inset-0 flex items-center justify-center text-5xl"><span className="animate-pulse">📷</span></div>}
+        {phase === "starting" && <div className="absolute inset-0 flex items-center justify-center text-5xl"><span className="animate-pulse"><Doo e="📷" size={64} /></span></div>}
         {phase === "nocam" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
             <div className="rounded-3xl bg-white/95 p-2">

@@ -7,7 +7,8 @@
 - [x] M34.2 涂鸦:修 5 个裁切(broom/puzzle/car/ship/panda);重画 swim/waves/shoe/dish/cake/burger/flower/facemask/pot;删除 doodles.tsx 里 11 个永远被覆盖的同名死代码(总览脚本:clipped=无 missing=无 overlap=无)
 - [x] M34.3 天气:夜晚改胖月牙(脸在月亮内)、雪改六角雪花、太阳加腮红;记账 fun 手柄与表情不再重叠
 - [x] M34.4 齿轮重画(原来像太阳);导航选中态双色填充(`Icon duo`);今日待办圆点改为「色点/彩色打勾」(原虚线圆小尺寸像碎菱形)
-- [ ] M34.5 真实浏览器走查(360/390/横版、6 主题、场景插画),修发现的 bug
+- [x] M34.5 界面内装饰性系统 emoji → 手绘 `components/art/Doo.tsx`(toast/分段/页签/天气指标/空态/设置页;用户自选 emoji 图标与 emoji 选择器保持原样)
+- [ ] M34.5b 真实浏览器走查(360/390/横版、6 主题、场景插画),修发现的 bug
 - [ ] M34.6 全量验证(typegen/tsc/build/build_and_start/静态导出)+ 文档收尾
 
 基线结论:PWA 图标(16 张)、心情脸、空状态插画质量好,**保持不动**。

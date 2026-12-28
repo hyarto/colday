@@ -11,6 +11,7 @@ import { Empty, RoundBtn, Sheet } from "./ui";
 import { PhotoImg, PhotoStage, WeatherDetail, WeatherLine } from "./WeatherBits";
 import { DayFacts } from "./OutfitCard";
 import type { Checkin } from "@/types";
+import { Doo } from "@/components/art/Doo";
 
 const PAGE = 60;
 
@@ -68,7 +69,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
     <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className={wide ? "flex items-start gap-4" : undefined}>
       <div className={wide ? "sticky top-0 flex shrink-0 items-center justify-center" : "relative mb-3 flex items-center justify-center"} style={wide ? { width: `min(460px, 46vw, calc(${maxH} * ${(c.file && c.w && c.h ? c.w / c.h : 3 / 4).toFixed(4)}))` } : undefined}>
         <PhotoStage c={c} maxH={maxH} maxW={wide ? "100%" : "420px"}>
-          {hasPhoto ? undefined : <div className="absolute inset-0 flex items-center justify-center bg-sky/30 text-7xl">{c.weather ? <WxIcon code={c.weather.code} size={120} /> : "🌡️"}</div>}
+          {hasPhoto ? undefined : <div className="absolute inset-0 flex items-center justify-center bg-sky/30 text-7xl">{c.weather ? <WxIcon code={c.weather.code} size={120} /> : <Doo e="🌡️" size={96} />}</div>}
         </PhotoStage>
         {older && <RoundBtn icon="left" size={40} onClick={() => onDate(older.date, -1)} label="更早一天" className="absolute left-0" />}
         {newer && <RoundBtn icon="right" size={40} onClick={() => onDate(newer.date, 1)} label="更近一天" className="absolute right-0" />}
@@ -87,12 +88,12 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
         <WeatherDetail c={c} />
       </div>
       <DayFacts date={c.date} />
-      {hasPhoto && !c.up && <div className="mb-2 text-center text-xs font-bold text-ink-soft">☁️ 照片还没上传到 bucket{s.prefs.sync.enabled ? "(稍后自动上传)" : "(开启同步后自动上传)"}</div>}
+      {hasPhoto && !c.up && <div className="mb-2 text-center text-xs font-bold text-ink-soft"><Doo e="☁️" size={16} /> 照片还没上传到 bucket{s.prefs.sync.enabled ? "(稍后自动上传)" : "(开启同步后自动上传)"}</div>}
 
       <div className="flex flex-wrap items-center justify-center gap-2">
         {!c.weather && isToday && (
           <button type="button" onClick={() => void refreshWeather()} disabled={busy} className="doodle-sm press bg-sky px-3 py-2 text-sm font-black disabled:opacity-50">
-            {busy ? "获取中…" : "🌤️ 补天气"}
+            {busy ? "获取中…" : <><Doo e="🌤️" size={16} /> 补天气</>}
           </button>
         )}
         {isToday && (
@@ -194,7 +195,7 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
         ) : (
           <div className="flex items-center gap-2">
             <div className="flex-1">
-              <div className="text-lg font-black">🌤️ 天气 · 穿搭</div>
+              <div className="text-lg font-black"><Doo e="🌤️" size={22} /> 天气 · 穿搭</div>
               <div className="text-xs font-bold text-ink-soft">
                 共 {list.length} 天{local != null && ` · 本地缓存 ${local}/${MAX_LOCAL} 张`}
               </div>
@@ -231,7 +232,7 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
                 {list.slice(0, shown).map((c) => {
                   return (
                     <button key={c.id} type="button" onClick={() => openDate(c.date, 0)} className="doodle-sm press relative aspect-[3/4] overflow-hidden bg-white !p-0" aria-label={`${c.date} 的打卡`}>
-                      {c.file ? <PhotoImg c={c} className="absolute inset-0" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{c.weather ? <WxIcon code={c.weather.code} size={48} /> : "🌡️"}</div>}
+                      {c.file ? <PhotoImg c={c} className="absolute inset-0" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{c.weather ? <WxIcon code={c.weather.code} size={48} /> : <Doo e="🌡️" size={44} />}</div>}
                       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/70 to-transparent px-1.5 pt-4 pb-1 text-[11px] font-black text-white">
                         <span>{c.date.slice(5).replace("-", "/")}</span>
                         <span>

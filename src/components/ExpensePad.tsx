@@ -171,7 +171,7 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
 
       <input
         className="field mb-3 squat:mb-0"
-        placeholder="✏️"
+        placeholder="备注(可不填)"
         value={note}
         maxLength={40}
         onChange={(e) => setNote(e.target.value)}

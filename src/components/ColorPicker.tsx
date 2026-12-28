@@ -3,6 +3,7 @@ import { PALETTE, hexToHsl, hslToHex, isDarkColor, normHex, pickUnusedColor } fr
 import { followExpand } from "@/lib/scroll";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
+import { Doo } from "@/components/art/Doo";
 
 /**
  * 活动颜色选择器(M17)。
@@ -114,7 +115,7 @@ export function ColorPicker({
           onClick={reroll}
           className="doodle-sm press flex h-11 items-center gap-1 px-3 text-sm font-black"
         >
-          <span className="text-lg leading-none">🎲</span>
+          <Doo e="🎲" size={22} />
           <span>换一个</span>
         </button>
       </div>
@@ -144,7 +145,7 @@ export function ColorPicker({
               )}
 
               <div className="space-y-2.5">
-                <div className="text-xs font-black text-ink-soft">🎨 自定义</div>
+                <div className="text-xs font-black text-ink-soft"><Doo e="🎨" size={15} /> 自定义</div>
                 <label className="flex items-center gap-2 text-xs font-black">
                   <span className="w-5 shrink-0 text-center">色</span>
                   <input
@@ -200,7 +201,7 @@ export function ColorPicker({
                     className="doodle-sm press relative flex h-9 cursor-pointer items-center gap-1 px-2.5 text-xs font-black"
                     title="系统取色器"
                   >
-                    <span>💧 取色器</span>
+                    <span><Doo e="💧" size={14} /> 取色器</span>
                     <input
                       type="color"
                       value={value}

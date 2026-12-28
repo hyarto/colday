@@ -12,6 +12,7 @@ import { ActivityTile } from "./ActivityTile";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
 import { PhotoImg, WeatherLine } from "./WeatherBits";
+import { Doo } from "@/components/art/Doo";
 
 /** 每日综合备注:输入即 500ms 防抖保存 + blur + 卸载兜底(BUG-01 的模式) */
 function DayNote({ value, onSave }: { value: string; onSave: (v: string) => void }) {
@@ -40,7 +41,7 @@ function DayNote({ value, onSave }: { value: string; onSave: (v: string) => void
     <textarea
       rows={7}
       className="field min-h-[11rem] w-full resize-y !py-2.5 !text-base leading-relaxed"
-      placeholder="📝"
+      placeholder="写点今天的小事…"
       aria-label="今日备注"
       value={v}
       onChange={(e) => setV(e.target.value)}
@@ -167,7 +168,7 @@ export function DayDetail({ date, onClose, onDate, open = true }: { date: string
       {ck ? (
         <button type="button" onClick={() => ui.openGallery(date)} className="doodle-sm press mb-4 flex w-full items-center gap-3 bg-white p-2 text-left" aria-label="查看天气与穿搭">
           <div className="h-[84px] w-[63px] shrink-0 overflow-hidden rounded-xl border-2 border-ink">
-            {ck.file ? <PhotoImg c={ck} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-3xl">{ck.weather ? <WxIcon code={ck.weather.code} size={40} /> : "🌡️"}</div>}
+            {ck.file ? <PhotoImg c={ck} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-3xl">{ck.weather ? <WxIcon code={ck.weather.code} size={40} /> : <Doo e="🌡️" size={36} />}</div>}
           </div>
           <div className="min-w-0 flex-1 space-y-0.5">
             <WeatherLine w={ck.weather} place={ck.place} />
@@ -190,7 +191,7 @@ export function DayDetail({ date, onClose, onDate, open = true }: { date: string
             }}
             className="doodle-sm press mb-4 flex w-full items-center justify-center gap-2 bg-sky/40 py-2.5 font-black"
           >
-            <Icon n="camera" size={22} /> 🌤️ 天气打卡 + 穿搭
+            <Icon n="camera" size={22} /> <Doo e="🌤️" size={18} /> 天气打卡 + 穿搭
           </button>
         )
       )}

@@ -13,6 +13,7 @@ import { cn } from "@/utils/cn";
 import Records from "@/views/Records";
 import Trends from "@/views/Trends";
 import Settings from "@/views/Settings";
+import { Doo } from "@/components/art/Doo";
 
 const TABS: { id: Tab; icon: IconName; color: string; label: string }[] = [
   { id: "log", icon: "home", color: "#ffd23f", label: "主页" },
@@ -95,7 +96,7 @@ function UpdateBtn({ size = 40 }: { size?: number }) {
         className="flex items-center justify-center rounded-full border-2 border-ink/40 bg-white/70 text-base"
         style={{ width: size * 0.8, height: size * 0.8 }}
       >
-        📴
+        <Doo e="📴" size={22} />
       </span>
     );
   }
@@ -165,7 +166,7 @@ function Welcome() {
             }}
             className="doodle press flex w-full items-center gap-3 bg-sun p-3"
           >
-            <span className="text-3xl">🌱</span>
+            <Doo e="🌱" size={36} />
             <span className="flex-1 text-left text-lg font-black">新建活动</span>
             <Icon n="plus" size={22} />
           </button>
@@ -177,7 +178,7 @@ function Welcome() {
             }}
             className="doodle press flex w-full items-center gap-3 bg-sky p-3"
           >
-            <span className="text-3xl">☁️</span>
+            <Doo e="☁️" size={40} />
             <span className="flex-1 text-left text-lg font-black">Hugging Face</span>
             <Icon n="right" size={22} />
           </button>
@@ -400,7 +401,7 @@ function Shell() {
               t.leaving ? "animate-toast-out" : "animate-toast-in"
             )}
           >
-            <span className="animate-pop inline-block text-lg">{t.emoji}</span>
+            <span className="animate-pop inline-flex text-lg"><Doo e={t.emoji} size={22} /></span>
             {t.text}
           </div>
         ))}

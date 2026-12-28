@@ -29,6 +29,7 @@ import { WeatherScene } from "../src/components/art/WeatherArt";
 import { SceneArt } from "../src/components/SceneArt";
 import { Icon, ICON_NAMES } from "../src/components/Icon";
 import { THEMES } from "../src/lib/themes";
+import { Doo, DOO_KEYS } from "../src/components/art/Doo";
 
 export const groups = DOODLE_GROUPS;
 export const libs = { MORE, REFINED, PETS, LEISURE, CARE };
@@ -41,6 +42,7 @@ export const art = () => [
   ...(["chart", "money", "target", "crystal", "search", "note", "camera", "welcome"] as const).map((k) => ({ label: k, w: 240, h: 180, svg: html(<Illus kind={k} size={240} />) })),
 ];
 export const ui = () => ICON_NAMES.map((n) => ({ label: n, w: 72, h: 72, svg: html(<Icon n={n} size={48} />) }));
+export const doo = () => DOO_KEYS.map((e) => ({ label: e.codePointAt(0).toString(16), w: 48, h: 48, svg: html(<Doo e={e} size={40} />).replace(/^<span[^>]*>/, "").replace(/<\\/span>$/, "") }));
 export const scenes = () => THEMES.map((t) => ({ theme: t, markup: html(<SceneArt scene={t.scene} animated={false} />) }));
 `
 );
@@ -94,6 +96,7 @@ const PER = 48;
 for (let p = 0; p * PER < all.length; p++) {
   await sheet(`doodles-${p + 1}`, all.slice(p * PER, (p + 1) * PER).map((k, i) => ({ label: k, w: 80, h: 80, svg: m.doodle(k, COLORS[i % COLORS.length]) })), 8, 100, 104);
 }
+await sheet("doo", m.doo(), 10, 60, 68);
 await sheet("art", m.art(), 5, 250, 204);
 await sheet("ui-icons", m.ui(), 10, 76, 80);
 
