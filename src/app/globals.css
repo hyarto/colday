@@ -413,8 +413,9 @@ button {
   to { transform: rotate(2deg); }
 }
 @keyframes bdSun {
-  0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, -16px); }
+  /* 居中由 Tailwind 的 translate 属性负责,这里只做上下浮动(叠加 -50% 会整体偏左) */
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
 }
 @keyframes bdMoon {
   0%, 100% { transform: translateY(0) rotate(-3deg); }

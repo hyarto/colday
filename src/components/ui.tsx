@@ -38,7 +38,8 @@ export function Sheet({
   const [touched, setTouched] = useState(false);
   const [rendered, setRendered] = useState(open);
   const rafRef = useRef<number | null>(null);
-  if (open && !rendered) {
+  // M32:下滑关闭后、卸载前又被打开时,也要清掉拖拽关闭状态,否则弹层停在透明且挡住页面
+  if (open && (!rendered || dragClosing)) {
     setRendered(true);
     if (dragClosing) setDragClosing(false);
     if (dragFade) setDragFade(false);
