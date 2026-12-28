@@ -7,7 +7,6 @@ import { ActivityIcon } from "@/components/ActivityIcon";
 import { CalendarView } from "@/components/CalendarView";
 import { Icon, type IconName } from "@/components/Icon";
 import { Reminders } from "@/components/Reminders";
-import { WeatherCard } from "@/components/WeatherCard";
 import { TodayCard } from "@/components/TodayCard";
 import { OutfitPush } from "@/components/OutfitPush";
 
@@ -83,7 +82,6 @@ export default function Records() {
         <div className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">
           <TodayCard />
           <OutfitPush />
-          <WeatherCard />
         </div>
         <div className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto px-1 pt-1 pb-4">
           <Reminders grid />
@@ -98,7 +96,6 @@ export default function Records() {
       <Reminders />
       <TodayCard />
       <OutfitPush />
-      <WeatherCard />
       {calendar}
     </div>
   );

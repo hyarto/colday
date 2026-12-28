@@ -23,6 +23,7 @@ import { ActivityIcon } from "@/components/ActivityIcon";
 import { BarChart, Donut, MiniTrend, Ring, type BarItem } from "@/components/Charts";
 import { Icon, type IconName } from "@/components/Icon";
 import { Seg } from "@/components/ui";
+import { WeatherCard } from "@/components/WeatherCard";
 
 function Card({ icon, color, title, right, children, refEl }: { icon: IconName; color: string; title?: ReactNode; right?: ReactNode; children: ReactNode; refEl?: React.Ref<HTMLElement> }) {
   return (
@@ -207,6 +208,9 @@ export default function Trends() {
 
   const cards = (
     <>
+      {/* 天气走势（默认展示温度曲线，点击展开湿度/降雨/逐日明细） */}
+      <WeatherCard />
+
       {/* 频率 */}
       <Card
         icon="flame"

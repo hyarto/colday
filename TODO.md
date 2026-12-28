@@ -231,10 +231,10 @@
 - [x] M29.1 修复 `Sheet` 下拉关闭闪一下(`ui.tsx` / `Overlays.tsx`):下拉达到阈值后不再先归零 `dragY` 再播 `animate-sheet-out`,改为从当前手指位置 `translate3d(0, dy, 0)` 经下一帧直接顺滑滑出屏底并同步淡出遮罩;移动端弹层 `header` 补 `touch-none`、`onTouchCancel` 仅回弹不误关、并记录 `touched` 避免回弹重播入场动画;`useSheetSlot` 卸载延迟调至 210ms 对齐
 - [x] M29.2 修复底栏切「趋势/设置」瞬切感(`Overlays.tsx` / `App.tsx` / `globals.css` / `Trends.tsx` / `Settings.tsx`):将 `tab` 与 `tabDir` 合并为单一原子状态(根除 React 19 状态更新器内嵌套 `setTabDir` 导致的错帧/方向不同步);移除 `Trends` 与 `Settings` 上与水平滑入冲突的 `stagger-cards` 垂直延迟淡入;外层壳加 `overflow-hidden`,保持 `<main key={ui.tab}>` 独立挂载避免复用滚动容器与 `will-change`/`both` 引发 iOS WebKit 偶发切页空白,配合非驻留合成层的 `pageFromRight`/`pageFromLeft`(`36px`、`opacity 0.35→1`、`210ms`)实现稳定统一的水平滑入
 
-## ✅ M30 — 主页天气预报卡(取代进度追踪,含过往与未来预报+手绘动效)
+## ✅ M30 — 趋势页天气走势卡(移除主页进度追踪,全历史左滑曲线+主题×天气联动)
 > 用户需求(直接提出),基于免费免 Key 的 Open-Meteo 预报 API 实现。
-- [x] M30.1 预报数据层(`src/lib/weather.ts` / `src/lib/storage.ts`):新增 `fetchForecast` / `loadForecast` / `readCachedForecast` 与 `KEYS.wxForecast`(30 分钟本地缓存),一次拉取当前实时天气 + 过往 3 天 + 今天 + 未来 5 天(共 9 天)的最高/最低温、体感温度、日均湿度、降水量(mm)、降水概率(%)与风速;静默加载不弹权限窗(已授权 GPS → 上次位置 → IP 兜底),点定位/刷新按钮主动 GPS 更新并同步刷新 `wxCache` 供穿搭推荐复用
-- [x] M30.2 动态天气预报卡(`src/components/WeatherCard.tsx` / `src/app/globals.css` / `src/views/Records.tsx` / `src/components/Reminders.tsx`):取代主页原 `TrackCard`(趋势页进度追踪保留);按所选日期天气动态切换粉彩天空渐变与 7 套手绘涂鸦 SVG 动效(晴/夜月/晴转多云/阴雾/降雨/飘雪/雷暴),含数字跳动温度、4 项核心指标(温差/湿度动态水条/降雨/风速)、过往 3 天·今天·未来 5 天交互时间轴(自动居中到今天)与可折叠 9 天温差降雨双曲线 SVG 图(`followExpand` 同步跟滚)
+- [x] M30.1 预报与历史数据层(`src/lib/weather.ts` / `src/lib/storage.ts`):新增 `fetchForecast` / `loadForecast` / `readCachedForecast` / `readWeatherHistory` 与 `KEYS.wxForecast`(30 分钟缓存)、`KEYS.wxHistory`(自动归档最多 365 天历史每日天气);Open-Meteo 一次拉取实时 + 过往 3 天 + 今天 + 未来 5 天,并与 `db.checkins` 中随 OOTD 保存的所有历史天气按日期合并
+- [x] M30.2 趋势页天气走势与联动(`src/components/WeatherCard.tsx` / `src/app/globals.css` / `src/views/Trends.tsx` / `src/views/Records.tsx` / `src/components/Reminders.tsx`):移出主页原 `TrackCard` 并将 `WeatherCard` 整体置于趋势页顶部;默认展示「主题×天气联动顶栏(混色渐变 + 主题底纹 + 迷你手绘动效天气) + 可持续向左滑动直至最早本地历史记录的温度/降雨双曲线图(连续日期画彩带实线、断档日期虚线桥接,初始停在今天+未来预报右侧,点击节点切日期)」;点击顶栏或底部提示条经 `followExpand` 平滑展开完整明细(大号 7 套天气手绘 SVG 动效、4 项指标含动态湿度条、全部历史与预报逐日横条,含 OOTD 打卡的日期可直接点「📷 看当日穿搭」)
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查

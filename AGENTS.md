@@ -183,6 +183,6 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - **GitHub 式清空确认 & 设置折叠 & 自动滚入视口 & 轻音效**:`Settings.tsx` 清空数据改为输入 `确认清空` 才解锁危险按钮的确认弹层;「云同步」移至「偏好与数据」上方且二者默认折叠(`grid-template-rows` 220ms 展开/180ms 收起,`anchor="sync"` 时自动展开);`src/lib/scroll.ts` (`scrollIntoViewSoft`) 在设置折叠卡、日历周↔月平滑高度过渡、调色板展开超出视口时自动平滑滚入视野;新增纯 WebAudio `src/lib/sound.ts` 及 `prefs.sound` 开关(默认关)。
 - **其他抛光**:`CalendarView` 今日周几 `text-ink/80`;`Records` 筛选统计条带标签与 `animate-swap`;`CheckinGallery` 大图支持左右滑页;`OutfitViewer`/`CheckinSheet` 补全对称退场;`PermPanel` 文案更新。
 
-## 主页天气预报卡(M30,已完成,详见 TODO.md)
-- **数据层(`weather.ts` / `storage.ts`)**:新增 `fetchForecast` / `loadForecast` / `readCachedForecast` 与 `KEYS.wxForecast`(`colday:wx-forecast:v1`,30 分钟缓存),使用免费免 Key 的 Open-Meteo `forecast` API(`past_days=3&forecast_days=6`)一次拿齐实时天气 + 过往 3 天 + 今天 + 未来 5 天(温差、体感、日均湿度、降水量/概率、风速),并同步写入 `KEYS.wxCache` 供穿搭推荐复用。
-- **UI(`WeatherCard.tsx` / `Records.tsx`)**:取代主页原 `TrackCard`(趋势页进度追踪保留),含 7 套天气响应天空渐变与手绘涂鸦 SVG 动效、4 项核心指标(湿度带动态水条)、9 天过往/今日/未来交互时间轴(自动居中今天)及可折叠 9 天温差降雨双曲线 SVG 图(`followExpand` 帧同步跟滚)。
+## 趋势页天气走势卡(M30,已完成,详见 TODO.md)
+- **数据层(`weather.ts` / `storage.ts`)**:新增 `fetchForecast` / `loadForecast` / `readCachedForecast` / `readWeatherHistory` 与 `KEYS.wxForecast`(30 分钟缓存)、`KEYS.wxHistory`(自动归档过往每日天气,最多 365 天),使用免费免 Key 的 Open-Meteo `forecast` API(`past_days=3&forecast_days=6`)拉取实时 + 过往 3 天 + 今天 + 未来 5 天,并同步写入 `KEYS.wxCache` 供穿搭推荐复用。
+- **UI(`WeatherCard.tsx` / `Trends.tsx` / `Records.tsx`)**:移除主页原 `TrackCard`,将 `WeatherCard` 整体置于趋势页顶部;合并 `db.checkins`(OOTD 历史天气)+ `KEYS.wxHistory` + 实时预报构成完整时间轴,默认展示「主题×天气联动顶栏(混色渐变+主题底纹+迷你手绘动效天气)+ 可持续向左滑动直至最早历史记录的温差降雨双曲线图(断档处虚线桥接)」,点击平滑展开明细抽屉(`followExpand` 帧同步跟滚,含 7 套天气手绘 SVG 动效、4 项指标、全历史逐日条与当日穿搭直达),曲线/天空/标签配色实时联动天气状态与 `prefs.theme`。

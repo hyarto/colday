@@ -321,11 +321,36 @@ export interface ForecastData {
 }
 
 const FORECAST_TTL = 30 * 60 * 1000;
+const MAX_HISTORY_DAYS = 365;
 
 export function readCachedForecast(): ForecastData | null {
   const c = readJSON<ForecastData | null>(KEYS.wxForecast, null);
   if (!c || !c.current || !Array.isArray(c.days) || c.days.length === 0) return null;
   return c;
+}
+
+/** 读取本地归档的历史每日天气(按日期索引) */
+export function readWeatherHistory(): Record<string, ForecastDay> {
+  const raw = readJSON<Record<string, ForecastDay> | null>(KEYS.wxHistory, null);
+  return raw && typeof raw === "object" ? raw : {};
+}
+
+/** 将过往与今日的每日天气写入本地历史归档(最多保留 365 天) */
+function saveWeatherHistory(days: ForecastDay[], today: string) {
+  const cur = readWeatherHistory();
+  let changed = false;
+  for (const d of days) {
+    if (d.date <= today) {
+      cur[d.date] = d;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  const keys = Object.keys(cur).sort();
+  if (keys.length > MAX_HISTORY_DAYS) {
+    for (const k of keys.slice(0, keys.length - MAX_HISTORY_DAYS)) delete cur[k];
+  }
+  writeJSON(KEYS.wxHistory, cur);
 }
 
 /** Open-Meteo 免费预报 API:当前实时 + 过往 3 天 + 今天 + 未来 5 天 */
@@ -454,5 +479,6 @@ export async function loadForecast(
   };
   writeJSON(KEYS.wxForecast, data);
   writeJSON(KEYS.wxCache, { ts: data.fetchedAt, weather: current, place });
+  saveWeatherHistory(data.days, today);
   return { data };
 }
