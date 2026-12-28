@@ -668,7 +668,7 @@ export function WeatherCard() {
 
         <div className="relative z-[1] min-w-0 flex-1 leading-tight">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span key={`t-${activeDay.date}`} className="animate-num-pop text-lg font-black tabular-nums">
+            <span key={`t-${activeDay.date}`} className="animate-num-pop inline-block text-lg font-black tabular-nums">
               {liveCurrent ? fmtTemp(liveCurrent.temp) : `${fmtTemp(activeDay.hi)}/${fmtTemp(activeDay.lo)}`}
             </span>
             <span className="text-sm font-black">{info.label}</span>

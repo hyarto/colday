@@ -264,6 +264,10 @@ button {
     animation: imgIn 0.22s ease-out backwards;
   }
   /* 加载超过一瞬间才显示占位符号,本地图片不再闪「⏳」 */
+  /* 快门白光:快速褪掉,而不是硬切 */
+  .shutter-flash {
+    animation: fadeOut 0.22s ease-in 0.04s forwards;
+  }
   .late-in {
     animation: imgIn 0.2s ease-out 0.25s backwards;
   }
@@ -350,6 +354,9 @@ button {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    /* M33:只缩时长不限次数的话,无限循环动画会每帧跳一次 → 频闪(安卓"移除动画"/省电时) */
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -466,7 +473,8 @@ html[data-overlay] main :is(.animate-floaty, .animate-pulse, .wx-spin, .wx-pulse
 .wx-drift { animation: wxDrift 4s ease-in-out infinite; }
 .wx-drift-slow { animation: wxDrift 5.6s ease-in-out infinite reverse; }
 .wx-rain { animation: wxRain 1.05s linear infinite; }
-.wx-snow { animation: wxSnow 2.4s ease-in-out infinite; }
+/* M33:雪花带旋转,必须绕自身中心;SVG 默认绕画布原点,会把雪花甩出图标 */
+.wx-snow { animation: wxSnow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .wx-flash { animation: wxFlash 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .wx-live { animation: wxLive 2.2s ease-in-out infinite; }
 

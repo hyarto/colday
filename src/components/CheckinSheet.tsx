@@ -148,7 +148,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
     if (!v) return;
     try {
       setFlash(true);
-      setTimeout(() => alive.current && setFlash(false), 180);
+      setTimeout(() => alive.current && setFlash(false), 280);
       if (navigator.vibrate) navigator.vibrate(25);
       if (prefs.sound) playShutter();
       const r = await encodeFrame(v);
@@ -333,7 +333,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
             </span>
           </div>
         )}
-        {flash && <div className="pointer-events-none absolute inset-0 bg-white/85" />}
+        {flash && <div className="shutter-flash pointer-events-none absolute inset-0 bg-white/85" />}
       </div>
 
       <input

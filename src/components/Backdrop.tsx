@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useStore } from "@/lib/store";
+import { useReducedMotion } from "@/lib/platform";
 import { SceneArt } from "./SceneArt";
 import { patternOf, themeOf, type ParticleKind, type Theme } from "@/lib/themes";
 
@@ -156,7 +157,9 @@ export function Backdrop() {
   const { prefs } = useStore();
   const theme = themeOf(prefs.theme);
   // M33:弹层/相机打开时由 CSS 原地暂停(以前相机打开会摘掉类名,关掉后粒子整体跳位)
-  const animated = prefs.bgAnim;
+  const reduced = useReducedMotion();
+  // 减弱动态效果时按静态布局摆放(否则飘落类粒子会全堆在顶部)
+  const animated = prefs.bgAnim && !reduced;
 
   useEffect(() => applyTheme(theme), [theme]);
 

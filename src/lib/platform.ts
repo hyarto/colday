@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 /**
  * 平台与渲染降级(M33)。
  *
@@ -24,4 +26,18 @@ export function holdOverlay(): () => void {
       delete document.documentElement.dataset.overlay;
     }
   };
+}
+
+const RM = "(prefers-reduced-motion: reduce)";
+/** 系统「减弱动态效果」开关(实时跟随) */
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(RM);
+      m.addEventListener?.("change", cb);
+      return () => m.removeEventListener?.("change", cb);
+    },
+    () => window.matchMedia(RM).matches,
+    () => false
+  );
 }

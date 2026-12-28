@@ -254,7 +254,9 @@ function SideNav() {
             )}
             style={{ background: on && !pill ? t.color : "transparent" }}
           >
-            <Icon n={t.icon} size={26} />
+            <span key={on ? "on" : "off"} className={cn("flex", on && "animate-wiggle")}>
+              <Icon n={t.icon} size={26} />
+            </span>
             <span className="text-[11px] font-black">{t.label}</span>
           </button>
         );
@@ -327,7 +329,9 @@ function BottomNav() {
                 )}
                 style={{ background: on && !pill ? t.color : "transparent" }}
               >
-                <Icon n={t.icon} size={24} />
+                <span key={on ? "on" : "off"} className={cn("flex", on && "animate-wiggle")}>
+                  <Icon n={t.icon} size={24} />
+                </span>
               </span>
               <span className={cn("text-[10.5px] font-black transition-colors duration-150", on ? "text-ink" : "text-ink/50")}>{t.label}</span>
             </button>
@@ -396,7 +400,7 @@ function Shell() {
               t.leaving ? "animate-toast-out" : "animate-toast-in"
             )}
           >
-            <span className="text-lg">{t.emoji}</span>
+            <span className="animate-pop inline-block text-lg">{t.emoji}</span>
             {t.text}
           </div>
         ))}

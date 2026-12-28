@@ -52,11 +52,19 @@ function DayNote({ value, onSave }: { value: string; onSave: (v: string) => void
 /** 点 + 后才出现:选择要给这一天打卡的活动(点一下打卡/再点取消) */
 function ActivityPicker({ date, onClose, onSettings }: { date: string; onClose: () => void; onSettings: () => void }) {
   const { idx } = useStore();
+  // M33:以前关闭时直接卸载,没有退场动画
+  const [open, setOpen] = useState(true);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const close = () => {
+    setOpen(false);
+    timer.current ??= setTimeout(onClose, 200);
+  };
   return (
-    <Sheet open onClose={onClose} z={60}>
+    <Sheet open={open} onClose={close} z={60}>
       <div className="mb-3 flex items-center gap-2">
         <div className="flex-1 text-lg font-black">{fmtMD(date)}</div>
-        <RoundBtn icon="check" size={38} color="#4ed8a8" onClick={onClose} label="完成" />
+        <RoundBtn icon="check" size={38} color="#4ed8a8" onClick={close} label="完成" />
       </div>
       {idx.acts.length === 0 ? (
         <button type="button" onClick={onSettings} className="doodle press mb-2 flex w-full items-center justify-center gap-2 bg-sun py-4 font-black" aria-label="去设置添加活动">
@@ -133,7 +141,7 @@ export function DayDetail({ date, onClose, onDate, open = true }: { date: string
       {/* 心情 */}
       <div
         key={date}
-        className={dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : "animate-swap"}
+        className={dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : undefined}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >

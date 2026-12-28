@@ -113,7 +113,7 @@ export function ActivityTile({
       >
         <span
           key={n}
-          className={cn("flex items-center justify-center rounded-2xl", done && "animate-pop")}
+          className={cn("flex items-center justify-center rounded-2xl", done && burst > 0 && "animate-pop")}
           style={{
             width: box,
             height: box,
@@ -157,7 +157,7 @@ export function ActivityTile({
 
       {done && (
         <span
-          className="animate-pop pointer-events-none absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-white px-1 text-[11px] font-black"
+          className={cn(burst > 0 && "animate-pop", "pointer-events-none absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-white px-1 text-[11px] font-black")}
         >
           <Icon n="check" size={14} sw={3.4} />
         </span>
