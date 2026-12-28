@@ -286,7 +286,7 @@ function BottomNav() {
 
   return (
     <nav
-      className="shrink-0 border-t-[2.5px] border-ink bg-cream/95 px-2 pt-1.5 shadow-[0_-2px_10px_rgba(43,42,51,0.06)] backdrop-blur-sm"
+      className="shrink-0 border-t-[2.5px] border-ink bg-cream px-2 pt-1.5 shadow-[0_-2px_10px_rgba(43,42,51,0.06)]"
       style={{ paddingBottom: "calc(0.4rem + env(safe-area-inset-bottom))" }}
     >
       <div ref={wrapRef} className="relative flex items-stretch justify-around">
@@ -341,7 +341,7 @@ function Shell() {
   const wide = layout === "wide";
   const page = ui.tab === "log" ? <Records /> : ui.tab === "trend" ? <Trends /> : <Settings />;
   const showWelcome = !prefs.welcomed && idx.all.length === 0;
-  const pageAnim = ui.tabDir > 0 ? "animate-page-right" : ui.tabDir < 0 ? "animate-page-left" : "animate-fade";
+  const pageAnim = ui.tabDir > 0 ? "animate-page-right" : ui.tabDir < 0 ? "animate-page-left" : "";
 
   return (
     <>

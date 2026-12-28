@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
+import { SceneArt } from "./SceneArt";
 import { patternOf, themeOf, type ParticleKind, type Theme } from "@/lib/themes";
 
 /** 可复现的伪随机，保证同一主题每次渲染的粒子布局一致 */
@@ -152,156 +153,6 @@ function ParticleArt({ kind, variant, size, theme }: { kind: ParticleKind; varia
   );
 }
 
-/** 角落 / 底部柔和手绘水彩氛围插画（无原生 Emoji，压低对比不抢前景内容，开启「动态背景」时缓缓流动） */
-function SceneArt({ scene, animated }: { scene: Theme["scene"]; animated: boolean }) {
-  if (scene === "waves")
-    return (
-      <div className="absolute inset-x-0 bottom-0 h-40 overflow-hidden opacity-55">
-        {[0, 1, 2].map((i) => (
-          <svg
-            key={i}
-            viewBox="0 0 1200 120"
-            preserveAspectRatio="none"
-            className={`${animated ? "bd-wave " : ""}absolute bottom-0 h-24 w-[200%]`}
-            style={{ animationDuration: `${16 + i * 6}s`, bottom: i * 14, opacity: 0.52 - i * 0.12 }}
-          >
-            <path
-              d="M0 60 Q150 22 300 60 T600 60 T900 60 T1200 60 V120 H0Z"
-              fill={["#8fd3ff", "#b2e6ff", "#d4f4ff"][i]}
-              stroke="#2b2a33"
-              strokeWidth="2.5"
-              strokeOpacity="0.2"
-            />
-            <path
-              d="M25 58 Q150 28 275 58 M625 58 Q750 28 875 58"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="3"
-              strokeOpacity="0.45"
-              strokeLinecap="round"
-            />
-          </svg>
-        ))}
-      </div>
-    );
-  if (scene === "hills")
-    return (
-      <svg viewBox="0 0 800 210" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-44 w-full opacity-50">
-        <g className={animated ? "bd-hill" : ""}>
-          <path d="M-24 115 Q160 55 340 108 T660 92 T824 110 V220 H-24Z" fill="#d2f0b0" stroke="#2b2a33" strokeOpacity="0.16" strokeWidth="2.5" />
-          <path d="M-24 140 Q140 85 290 130 T580 120 T824 128 V220 H-24Z" fill="#b7e58c" stroke="#2b2a33" strokeOpacity="0.18" strokeWidth="2.5" />
-          <g fill="#7bc64a" fillOpacity="0.5" stroke="#2b2a33" strokeOpacity="0.18" strokeWidth="2">
-            <circle cx="115" cy="108" r="14" />
-            <path d="M115 122v14" />
-            <circle cx="665" cy="96" r="16" />
-            <path d="M665 112v16" />
-            <circle cx="705" cy="108" r="11" />
-            <path d="M705 119v12" />
-          </g>
-        </g>
-        <path className={animated ? "bd-hill-2" : ""} d="M-24 172 Q190 122 390 162 T824 156 V220 H-24Z" fill="#9bd868" stroke="#2b2a33" strokeOpacity="0.18" strokeWidth="2.5" />
-      </svg>
-    );
-  if (scene === "sun")
-    return (
-      <div className="absolute inset-x-0 bottom-0 h-52 overflow-hidden opacity-55">
-        <div
-          className={`${animated ? "bd-sun " : ""}absolute -bottom-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full border-[2.5px] border-ink/20`}
-          style={{ background: "radial-gradient(circle at 50% 40%, #fff6be 0%, #ffc478 58%, #ff9d7a 100%)" }}
-        />
-        <svg viewBox="0 0 800 160" preserveAspectRatio="none" className={`${animated ? "bd-cloud-drift " : ""}absolute inset-x-0 bottom-0 h-32 w-full`}>
-          <path d="M-40 96 Q140 76 300 94 T620 90 T840 96 V160 H-40Z" fill="#ffd9c4" fillOpacity="0.65" />
-          <path d="M80 122 Q240 108 420 122 T760 118" fill="none" stroke="#ffffff" strokeOpacity="0.65" strokeWidth="8" strokeLinecap="round" />
-          <path d="M210 142 Q390 132 580 142" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="6" strokeLinecap="round" />
-        </svg>
-      </div>
-    );
-  if (scene === "moon")
-    return (
-      <svg viewBox="0 0 280 210" className={`${animated ? "bd-moon " : ""}absolute top-10 right-[4%] h-48 w-64 opacity-65`}>
-        {/* 纤细星座连线 */}
-        <path d="M26 74 L74 44 L126 62 L162 30" fill="none" stroke="#7c68c9" strokeOpacity="0.38" strokeWidth="1.6" strokeDasharray="3 4" strokeLinecap="round" />
-        {[
-          [26, 74, 3.2],
-          [74, 44, 4],
-          [126, 62, 3.2],
-          [162, 30, 4.2],
-        ].map(([x, y, r], i) => (
-          <circle
-            key={i}
-            cx={x}
-            cy={y}
-            r={r}
-            fill="#fff9d6"
-            stroke="#7c68c9"
-            strokeOpacity="0.45"
-            strokeWidth="1.3"
-            className={animated ? "bd-twinkle" : ""}
-            style={{ transformOrigin: `${x}px ${y}px`, animationDuration: `${4 + i}s`, animationDelay: `${-i * 1.1}s` }}
-          />
-        ))}
-        {/* 手绘弯月 */}
-        <path
-          d="M216 42a34 34 0 1 0 36 52 26 26 0 1 1-36-52Z"
-          fill="#fff3b8"
-          stroke="#2b2a33"
-          strokeOpacity="0.28"
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
-        {/* 柔和淡紫云雾 */}
-        <path
-          className={animated ? "bd-cloud-drift" : ""}
-          d="M148 118h86a14 14 0 0 0 1-27.9A19 19 0 0 0 198 85a15 15 0 0 0-50 33Z"
-          fill="#ffffff"
-          fillOpacity="0.55"
-          stroke="#7c68c9"
-          strokeOpacity="0.25"
-          strokeWidth="2"
-        />
-      </svg>
-    );
-  if (scene === "rainbow")
-    return (
-      <svg viewBox="0 0 420 210" preserveAspectRatio="xMidYMax meet" className={`${animated ? "bd-rainbow " : ""}absolute -right-10 -bottom-2 h-56 w-[26rem] max-w-[90vw] opacity-50`}>
-        {["#ff9b93", "#ffbd78", "#ffe074", "#7ee4bf", "#8accff", "#c1adff"].map((c, i) => (
-          <path key={c} d={`M${30 + i * 15} 200 A${175 - i * 15} ${175 - i * 15} 0 0 1 ${380 - i * 15} 200`} fill="none" stroke={c} strokeWidth="13" />
-        ))}
-        <path d="M30 200 A175 175 0 0 1 380 200" fill="none" stroke="#2b2a33" strokeOpacity="0.2" strokeWidth="2.2" />
-        <path d="M120 200 A85 85 0 0 1 290 200" fill="none" stroke="#2b2a33" strokeOpacity="0.2" strokeWidth="2.2" />
-        {/* 奶油小云朵 */}
-        <g className={animated ? "bd-cloud-drift" : ""}>
-          <path d="M18 202h92a14 14 0 0 0 2-27.8A20 20 0 0 0 74 166a16 16 0 0 0-56 36Z" fill="#ffffff" stroke="#2b2a33" strokeOpacity="0.22" strokeWidth="2.2" />
-          <path d="M298 202h96a14 14 0 0 0 2-27.8A19 19 0 0 0 358 168a15 15 0 0 0-60 34Z" fill="#ffffff" stroke="#2b2a33" strokeOpacity="0.22" strokeWidth="2.2" />
-        </g>
-      </svg>
-    );
-  if (scene === "branch")
-    return (
-      <svg viewBox="0 0 300 220" className={`${animated ? "bd-branch " : ""}absolute -top-2 -right-4 h-52 w-72 opacity-58`}>
-        <path d="M310 20 C230 30 170 60 120 120 S40 190 0 200" fill="none" stroke="#9e6d57" strokeOpacity="0.65" strokeWidth="4.5" strokeLinecap="round" />
-        <path d="M200 52 C190 80 175 95 160 100" fill="none" stroke="#9e6d57" strokeOpacity="0.6" strokeWidth="2.8" strokeLinecap="round" />
-        {[
-          [250, 28], [222, 40], [196, 56], [168, 84], [148, 104], [120, 130], [190, 92], [160, 102], [100, 150],
-        ].map(([x, y], i) => (
-          <g key={i} transform={`translate(${x} ${y}) scale(${0.78 + (i % 3) * 0.18})`}>
-            {[0, 72, 144, 216, 288].map((a) => (
-              <ellipse key={a} cx="0" cy="-6.8" rx="4.4" ry="6.2" transform={`rotate(${a})`} fill={i % 2 ? "#ffc7e0" : "#ffb5d6"} stroke="#2b2a33" strokeOpacity="0.24" strokeWidth="1.1" />
-            ))}
-            <circle r="2.4" fill="#ffe074" />
-          </g>
-        ))}
-        {/* 几片轻飘落瓣 */}
-        <g className={animated ? "bd-petal-sway" : ""}>
-          <ellipse cx="76" cy="182" rx="4.5" ry="2.6" transform="rotate(-24 76 182)" fill="#ffb5d6" />
-          <ellipse cx="140" cy="158" rx="4" ry="2.4" transform="rotate(32 140 158)" fill="#ffc7e0" />
-          <ellipse cx="222" cy="116" rx="3.8" ry="2.2" transform="rotate(-15 222 116)" fill="#ffb5d6" />
-        </g>
-      </svg>
-    );
-  return null;
-}
-
 export function Backdrop() {
   const { prefs } = useStore();
   const { camOpen } = useUI();
@@ -328,7 +179,7 @@ export function Backdrop() {
   );
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div aria-hidden className="bd-root pointer-events-none fixed inset-0 z-0 overflow-hidden">
       {theme.blobs.map((c, i) => (
         <div
           key={i}

@@ -122,7 +122,9 @@ export function Sheet({
     const focusables = () =>
       Array.from(box?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter((el) => el.offsetParent !== null || el === document.activeElement);
     // 打开时把焦点移进弹层(优先内容区的第一个控件,没有则弹层本身)
-    (focusables()[0] ?? box)?.focus({ preventScroll: true });
+    // M32:触屏设备聚焦弹层本身——安卓 Chrome 聚焦输入框会在入场动画中途弹出软键盘,导致视口跳动/闪屏
+    const touch = window.matchMedia?.("(pointer: coarse)").matches;
+    (touch ? box : (focusables()[0] ?? box))?.focus({ preventScroll: true });
     const h = (e: KeyboardEvent) => {
       if (sheetStack[sheetStack.length - 1] !== uid) return; // 只有最上层弹层响应
       if (e.key === "Escape") {
@@ -178,7 +180,7 @@ export function Sheet({
     >
       <div
         className={cn(
-          "absolute inset-0 touch-none bg-ink/45 backdrop-blur-[2px]",
+          "absolute inset-0 touch-none bg-ink/50",
           leaving ? (dragClosing ? "" : "animate-fade-out") : touched ? "" : "animate-fade"
         )}
         style={

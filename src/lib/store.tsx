@@ -175,7 +175,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const tick = () => setToday((t) => (t === todayStr() ? t : todayStr()));
     const iv = setInterval(tick, 20000);
     const onVis = () => document.visibilityState === "visible" && tick();
-    const onResize = () => setVp({ w: window.innerWidth, h: window.innerHeight });
+    const onResize = () =>
+      setVp((v) => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        // M32:部分安卓浏览器弹软键盘会压缩 innerHeight,若因此切换横版布局会把正在输入的页面整个重挂(闪屏+键盘收起)
+        const el = document.activeElement;
+        if (w === v.w && h < v.h && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return v;
+        return w === v.w && h === v.h ? v : { w, h };
+      });
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", onResize);

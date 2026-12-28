@@ -193,3 +193,9 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 ## 元气笑脸小日历 PWA 图标与 6 套主题联动(M31,已完成,详见 TODO.md)
 - **图标生成(`scripts/gen-icons.mjs`)**:用 `sharp` 从统一手绘矢量模板生成默认主图标(`public/favicon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`)以及 6 套主题专属图标(`public/icons/apple-<id>.png`、`fav-<id>.png`),全部自动纳入 `gen-sw.mjs` 离线预缓存。
 - **主题联动(`App.tsx` / `Backdrop.tsx` / `layout.tsx` / `Settings.tsx`)**:顶栏 `Logo` 与 `<link rel="icon">` / `<link rel="apple-touch-icon">` 随 `prefs.theme` 实时及冷启动首帧同步切换,Safari 切好主题再添加到主屏幕即可获得对应主题桌面图标。
+
+## 安卓 Chrome 渲染约定(M32,重要,新代码必须遵守)
+- **不要用** `background-attachment: fixed`(底纹在 `body::before`)、大面积 `backdrop-filter`、粒子/常驻元素上的 `will-change`。
+- 动画只加在 HTML 元素或最外层 `<svg>` 上;超大图层只做 `translate`,不做 `scale`;整页级入场不要从 `opacity: 0` 起步。
+- 触屏打开弹层不自动聚焦输入框(会弹软键盘);背景层用 `cqh/cqw` 不用 `vh/vw`。
+- 插画表情统一用 `components/art/CuteFace`。

@@ -62,23 +62,23 @@
   to { opacity: 1; }
 }
 @keyframes swapIn {
-  from { opacity: 0; transform: translateY(5px); }
+  from { opacity: 0.4; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes slideFromRight {
-  from { opacity: 0; transform: translateX(22px); }
+  from { opacity: 0.4; transform: translateX(22px); }
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes slideFromLeft {
-  from { opacity: 0; transform: translateX(-22px); }
+  from { opacity: 0.4; transform: translateX(-22px); }
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes pageFromRight {
-  from { opacity: 0.35; transform: translateX(36px); }
+  from { opacity: 0.8; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes pageFromLeft {
-  from { opacity: 0.35; transform: translateX(-36px); }
+  from { opacity: 0.8; transform: translateX(-24px); }
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes sheetOut {
@@ -144,15 +144,22 @@ body {
   font-family: var(--font-sans);
   color: var(--color-ink);
   background-color: var(--color-paper);
-  background-image: var(--pattern, radial-gradient(#ecd9a6 1.3px, transparent 1.3px)), var(--wash, none);
-  background-size: var(--pattern-size, 22px) var(--pattern-size, 22px), 100% 100%;
-  background-attachment: scroll, fixed;
-  transition: background-color 260ms ease;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* M32:底纹与渐变放到独立的 fixed 层。`background-attachment: fixed` 在安卓 Chrome 上会整页重绘、滚动闪屏 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--pattern, radial-gradient(#ecd9a6 1.3px, transparent 1.3px)), var(--wash, none);
+  background-size: var(--pattern-size, 22px) var(--pattern-size, 22px), 100% 100%;
 }
 
 input, textarea, select {
@@ -310,10 +317,15 @@ button {
 }
 
 /* ───── 动态背景 ───── */
+/* M32:背景层自成一个绘制/尺寸容器;粒子按容器高宽(cqh/cqw)移动,不受安卓地址栏收缩导致的 vh 跳变影响。
+   粒子不常驻 will-change(几十个合成层在大屏上会挤爆 GPU 图块内存 → 闪屏) */
+.bd-root {
+  container-type: size;
+  contain: strict;
+}
 .bd-p {
   position: absolute;
   opacity: 0.38;
-  will-change: transform, opacity;
 }
 .bd-float { animation: bdFloat ease-in-out infinite; }
 .bd-rise { animation: bdRise linear infinite; top: 0 !important; }
@@ -329,35 +341,34 @@ button {
 .bd-hill { animation: bdHill 14s ease-in-out infinite alternate; }
 .bd-hill-2 { animation: bdHill2 18s ease-in-out infinite alternate; }
 .bd-cloud-drift { animation: bdCloudDrift 13s ease-in-out infinite alternate; }
-.bd-petal-sway { animation: bdPetalSway 6s ease-in-out infinite alternate; }
 
 @keyframes bdFloat {
   0%, 100% { transform: translate(0, 0) rotate(-8deg); }
   50% { transform: translate(var(--sway), -26px) rotate(10deg); }
 }
 @keyframes bdRise {
-  0% { transform: translate(0, 105vh) scale(0.8); opacity: 0; }
+  0% { transform: translate(0, 105cqh) scale(0.8); opacity: 0; }
   10% { opacity: 0.48; }
-  50% { transform: translate(var(--sway), 50vh) scale(1); }
-  100% { transform: translate(0, -12vh) scale(1.1); opacity: 0; }
+  50% { transform: translate(var(--sway), 50cqh) scale(1); }
+  100% { transform: translate(0, -12cqh) scale(1.1); opacity: 0; }
 }
 @keyframes bdFall {
-  0% { transform: translate(0, -10vh) rotate(0); opacity: 0; }
+  0% { transform: translate(0, -10cqh) rotate(0); opacity: 0; }
   10% { opacity: 0.5; }
-  50% { transform: translate(var(--sway), 50vh) rotate(180deg); }
-  100% { transform: translate(calc(var(--sway) * -0.5), 108vh) rotate(360deg); opacity: 0; }
+  50% { transform: translate(var(--sway), 50cqh) rotate(180deg); }
+  100% { transform: translate(calc(var(--sway) * -0.5), 108cqh) rotate(360deg); opacity: 0; }
 }
 @keyframes bdDrift {
-  0% { transform: translateX(-20vw); }
-  100% { transform: translateX(120vw); }
+  0% { transform: translateX(-20cqw); }
+  100% { transform: translateX(120cqw); }
 }
 @keyframes bdTwinkle {
   0%, 100% { transform: scale(0.65) rotate(0); opacity: 0.14; }
   50% { transform: scale(1.12) rotate(18deg); opacity: 0.62; }
 }
 @keyframes bdBlob {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(8vw, 6vh) scale(1.18); }
+  from { transform: translate(0, 0); }
+  to { transform: translate(8cqw, 6cqh); }
 }
 @keyframes bdWave {
   from { transform: translateX(0); }
@@ -387,11 +398,6 @@ button {
   from { transform: translateX(-10px); }
   to { transform: translateX(10px); }
 }
-@keyframes bdPetalSway {
-  from { transform: translate(0, 0); }
-  to { transform: translate(-6px, 5px); }
-}
-
 /* M21:统一高度的底部弹层(日详情):顶部间距固定,头部固定,仅内容滚动 */
 .sheet-tall {
   height: calc(100dvh - 3.5rem - env(safe-area-inset-top));
@@ -404,7 +410,7 @@ button {
 .wx-drift-slow { animation: wxDrift 5.6s ease-in-out infinite reverse; }
 .wx-rain { animation: wxRain 1.05s linear infinite; }
 .wx-snow { animation: wxSnow 2.4s ease-in-out infinite; }
-.wx-flash { animation: wxFlash 2.8s ease-in-out infinite; }
+.wx-flash { animation: wxFlash 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .wx-live { animation: wxLive 2.2s ease-in-out infinite; }
 
 @keyframes wxPulse {
