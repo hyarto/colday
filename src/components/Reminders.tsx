@@ -6,7 +6,6 @@ import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon, type IconName } from "./Icon";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
-import { Ring } from "./Charts";
 import { RoundBtn } from "./ui";
 
 function loadDismiss(today: string): string[] {
@@ -153,46 +152,5 @@ export function Reminders({ grid }: { grid?: boolean }) {
         );
       })}
     </div>
-  );
-}
-
-export function TrackCard() {
-  const { overall } = useStore();
-  const ui = useUI();
-  const n = overall.tracked.length;
-  if (n === 0) return null;
-  const pct = Math.round(overall.ratio * 100);
-  const color = pct >= 90 ? "#4ed8a8" : pct >= 65 ? "#ffd23f" : "#ff7a70";
-  const chips = [...overall.tracked]
-    .sort((a, b) => (a.status === "behind" ? -1 : 0) - (b.status === "behind" ? -1 : 0))
-    .slice(0, 6);
-
-  return (
-    <button type="button" onClick={() => ui.setTab("trend", "track")} className="doodle press flex w-full items-center gap-3 p-3 text-left">
-      <Ring value={Math.min(overall.ratio, 1)} size={76} color={color}>
-        <span className="text-lg font-black tabular-nums">{pct}</span>
-      </Ring>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap gap-2">
-          {chips.map((p) => (
-            <div key={p.act.id} className="relative">
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-ink"
-                style={{ background: p.status === "behind" ? "#ffe1dd" : p.status === "ahead" ? "#d8f6ea" : "#fff" }}
-              >
-                <ActivityIcon icon={p.act.icon} color={p.act.color} size={28} />
-              </div>
-              <span
-                className="absolute -right-1.5 -bottom-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-ink"
-                style={{ background: p.status === "behind" ? "#ff7a70" : p.status === "ahead" ? "#4ed8a8" : "#fff" }}
-              >
-                <Icon n={p.status === "behind" ? "arrowDown" : p.status === "ahead" ? "arrowUp" : "check"} size={10} sw={3.4} />
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <Icon n="right" size={20} className="shrink-0 text-ink/40" />
-    </button>
   );
 }

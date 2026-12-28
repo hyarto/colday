@@ -293,3 +293,166 @@ export async function permState(name: "camera" | "geolocation"): Promise<PermSta
     return "unknown";
   }
 }
+
+/* ───────── 过往 + 未来天气预报(主页天气卡片用) ───────── */
+
+export interface ForecastDay {
+  date: string;
+  code: number;
+  hi: number;
+  lo: number;
+  feelsHi?: number;
+  feelsLo?: number;
+  hum?: number;
+  rain?: number;
+  pop?: number;
+  wind?: number;
+}
+
+export interface ForecastData {
+  fetchedAt: number;
+  lat: number;
+  lon: number;
+  place?: string;
+  src: "gps" | "last" | "ip";
+  isDay: boolean;
+  current: Weather & { rain?: number };
+  days: ForecastDay[];
+}
+
+const FORECAST_TTL = 30 * 60 * 1000;
+
+export function readCachedForecast(): ForecastData | null {
+  const c = readJSON<ForecastData | null>(KEYS.wxForecast, null);
+  if (!c || !c.current || !Array.isArray(c.days) || c.days.length === 0) return null;
+  return c;
+}
+
+/** Open-Meteo 免费预报 API:当前实时 + 过往 3 天 + 今天 + 未来 5 天 */
+export async function fetchForecast(lat: number, lon: number): Promise<Pick<ForecastData, "current" | "days" | "isDay">> {
+  const q =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,is_day` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,relative_humidity_2m_mean,wind_speed_10m_max` +
+    `&timezone=auto&past_days=3&forecast_days=6`;
+  const j = (await getJSON(q, 10000)) as {
+    current?: Record<string, unknown>;
+    daily?: Record<string, unknown[]>;
+  };
+  const c = j.current;
+  const d = j.daily;
+  if (!c || num(c.temperature_2m) == null || !d || !Array.isArray(d.time)) throw new Error("预报数据为空");
+
+  const times = d.time as string[];
+  const days: ForecastDay[] = [];
+  for (let i = 0; i < times.length; i++) {
+    const date = times[i];
+    const hi = num(d.temperature_2m_max?.[i]);
+    const lo = num(d.temperature_2m_min?.[i]);
+    if (typeof date !== "string" || hi == null || lo == null) continue;
+    days.push({
+      date,
+      code: num(d.weather_code?.[i]) ?? -1,
+      hi,
+      lo,
+      feelsHi: num(d.apparent_temperature_max?.[i]),
+      feelsLo: num(d.apparent_temperature_min?.[i]),
+      hum: num(d.relative_humidity_2m_mean?.[i]),
+      rain: num(d.precipitation_sum?.[i]),
+      pop: num(d.precipitation_probability_max?.[i]),
+      wind: num(d.wind_speed_10m_max?.[i]),
+    });
+  }
+  if (days.length === 0) throw new Error("预报列表为空");
+
+  const todayIdx = Math.min(3, days.length - 1);
+  const td = days[todayIdx];
+  const current: Weather & { rain?: number } = {
+    code: num(c.weather_code) ?? td.code,
+    temp: num(c.temperature_2m)!,
+    feels: num(c.apparent_temperature),
+    hum: num(c.relative_humidity_2m),
+    wind: num(c.wind_speed_10m),
+    rain: num(c.precipitation),
+    hi: td.hi,
+    lo: td.lo,
+    pop: td.pop,
+  };
+  return { current, days, isDay: c.is_day !== 0 };
+}
+
+/**
+ * 加载主页天气预报(含过往与未来):
+ * - 默认不弹权限窗(已授权才走 GPS,否则用上次位置 → IP 大致位置);
+ * - useGps=true(用户主动点刷新/定位)时主动尝试 GPS,失败再平滑兜底;
+ * - 命中 30 分钟内缓存且包含 today 时直接返回;成功后同步更新 wxCache 供穿搭推荐复用。
+ */
+export async function loadForecast(
+  today: string,
+  opts: { force?: boolean; useGps?: boolean } = {}
+): Promise<{ data?: ForecastData; error?: string }> {
+  const { force = false, useGps = false } = opts;
+  const cached = readCachedForecast();
+  if (
+    !force &&
+    cached &&
+    Date.now() - cached.fetchedAt < FORECAST_TTL &&
+    cached.days.some((d) => d.date === today)
+  ) {
+    return { data: cached };
+  }
+
+  let pos: (Pos & { place?: string }) | null = null;
+  let src: "gps" | "last" | "ip" = "last";
+
+  if (useGps || (await permState("geolocation")) === "granted") {
+    try {
+      pos = await getPosition(useGps ? 8000 : 6000);
+      src = "gps";
+    } catch {
+      /* 走兜底 */
+    }
+  }
+  if (!pos) {
+    const lp = lastKnownPos();
+    if (lp) {
+      pos = lp;
+      src = "last";
+    }
+  }
+  if (!pos) {
+    const ip = await ipPosition();
+    if (ip) {
+      pos = ip;
+      src = "ip";
+    }
+  }
+  if (!pos) return { data: cached ?? undefined, error: "暂时获取不到位置" };
+
+  const [fx, pl] = await Promise.allSettled([
+    fetchForecast(pos.lat, pos.lon),
+    pos.place ? Promise.resolve(pos.place) : reverseGeocode(pos.lat, pos.lon),
+  ]);
+  if (fx.status === "rejected") {
+    return { data: cached ?? undefined, error: "天气获取失败(网络不通?)" };
+  }
+
+  const place = pl.status === "fulfilled" ? pl.value : cached?.place;
+  const todayDay = fx.value.days.find((d) => d.date === today);
+  const current = todayDay
+    ? { ...fx.value.current, hi: todayDay.hi, lo: todayDay.lo, pop: todayDay.pop }
+    : fx.value.current;
+  const data: ForecastData = {
+    fetchedAt: Date.now(),
+    lat: pos.lat,
+    lon: pos.lon,
+    place,
+    src,
+    isDay: fx.value.isDay,
+    current,
+    days: fx.value.days,
+  };
+  writeJSON(KEYS.wxForecast, data);
+  writeJSON(KEYS.wxCache, { ts: data.fetchedAt, weather: current, place });
+  return { data };
+}
