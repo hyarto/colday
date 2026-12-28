@@ -186,3 +186,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 ## 趋势页天气走势卡(M30,已完成,详见 TODO.md)
 - **数据层(`weather.ts` / `storage.ts`)**:新增 `fetchForecast` / `loadForecast` / `readCachedForecast` / `readWeatherHistory` 与 `KEYS.wxForecast`(30 分钟缓存)、`KEYS.wxHistory`(自动归档过往每日天气,最多 365 天),使用免费免 Key 的 Open-Meteo `forecast` API(`past_days=3&forecast_days=6`)拉取实时 + 过往 3 天 + 今天 + 未来 5 天,并同步写入 `KEYS.wxCache` 供穿搭推荐复用。
 - **UI(`WeatherCard.tsx` / `Trends.tsx` / `Records.tsx`)**:移除主页原 `TrackCard`,将 `WeatherCard` 整体置于趋势页顶部;合并 `db.checkins`(OOTD 历史天气)+ `KEYS.wxHistory` + 实时预报构成完整时间轴,默认展示「主题×天气联动顶栏(混色渐变+主题底纹+迷你手绘动效天气)+ 可持续向左滑动直至最早历史记录的温差降雨双曲线图(断档处虚线桥接)」,点击平滑展开明细抽屉(`followExpand` 帧同步跟滚,含 7 套天气手绘 SVG 动效、4 项指标、全历史逐日条与当日穿搭直达),曲线/天空/标签配色实时联动天气状态与 `prefs.theme`。
+
+## 元气笑脸小日历 PWA 图标与 6 套主题联动(M31,已完成,详见 TODO.md)
+- **图标生成(`scripts/gen-icons.mjs`)**:用 `sharp` 从统一手绘矢量模板生成默认主图标(`public/favicon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`)以及 6 套主题专属图标(`public/icons/apple-<id>.png`、`fav-<id>.png`),全部自动纳入 `gen-sw.mjs` 离线预缓存。
+- **主题联动(`App.tsx` / `Backdrop.tsx` / `layout.tsx` / `Settings.tsx`)**:顶栏 `Logo` 与 `<link rel="icon">` / `<link rel="apple-touch-icon">` 随 `prefs.theme` 实时及冷启动首帧同步切换,Safari 切好主题再添加到主屏幕即可获得对应主题桌面图标。

@@ -30,6 +30,20 @@ function applyTheme(t: Theme) {
   } else {
     metas.forEach((m) => m.setAttribute("content", t.bar));
   }
+  // M31: 浏览器标签页 favicon 与 iOS 添加到主屏幕图标随主题联动
+  const setLink = (rel: string, href: string) => {
+    const links = document.querySelectorAll<HTMLLinkElement>(`link[rel="${rel}"]`);
+    if (links.length === 0) {
+      const l = document.createElement("link");
+      l.rel = rel;
+      l.href = href;
+      document.head.appendChild(l);
+    } else {
+      links.forEach((l) => l.setAttribute("href", href));
+    }
+  };
+  setLink("icon", `/icons/fav-${t.id}.png`);
+  setLink("apple-touch-icon", `/icons/apple-${t.id}.png`);
 }
 
 /** 轻手绘 SVG 漂浮粒子（替代高饱和系统 Emoji，与全站手绘风统一且不抢前景卡片） */

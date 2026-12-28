@@ -796,6 +796,20 @@ export default function Settings() {
           <span className="flex-1 text-lg font-black">ColDay → 主屏幕</span>
           <RoundBtn icon="x" color="#ffd9d4" onClick={() => setIosGuide(false)} label="关闭" />
         </div>
+        <div className="doodle-sm mb-3 flex items-center gap-3 bg-white p-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/icons/apple-${themeOf(prefs.theme).id}.png`}
+            alt="当前主题桌面图标预览"
+            width={52}
+            height={52}
+            className="shrink-0 rounded-[14px] border-2 border-ink shadow-hard-sm"
+            draggable={false}
+          />
+          <div className="min-w-0 flex-1 text-xs leading-relaxed font-bold text-ink-soft">
+            将使用当前 <span className="font-black text-ink">「{themeOf(prefs.theme).name}」</span> 主题图标安装到主屏幕；换主题后删掉重装即可换图标（重装前记得先云同步或导出备份）。
+          </div>
+        </div>
         <ol className="space-y-3 pb-2">
           <li className="doodle-sm flex items-center gap-3 bg-white p-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun text-xl font-black">1</span>

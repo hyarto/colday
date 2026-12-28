@@ -236,6 +236,11 @@
 - [x] M30.1 预报与历史数据层(`src/lib/weather.ts` / `src/lib/storage.ts`):新增 `fetchForecast` / `loadForecast` / `readCachedForecast` / `readWeatherHistory` 与 `KEYS.wxForecast`(30 分钟缓存)、`KEYS.wxHistory`(自动归档最多 365 天历史每日天气);Open-Meteo 一次拉取实时 + 过往 3 天 + 今天 + 未来 5 天,并与 `db.checkins` 中随 OOTD 保存的所有历史天气按日期合并
 - [x] M30.2 趋势页天气走势与联动(`src/components/WeatherCard.tsx` / `src/app/globals.css` / `src/views/Trends.tsx` / `src/views/Records.tsx` / `src/components/Reminders.tsx`):移出主页原 `TrackCard` 并将 `WeatherCard` 整体置于趋势页顶部;默认展示「主题×天气联动顶栏(混色渐变 + 主题底纹 + 迷你手绘动效天气) + 可持续向左滑动直至最早本地历史记录的温度/降雨双曲线图(连续日期画彩带实线、断档日期虚线桥接,初始停在今天+未来预报右侧,点击节点切日期)」;点击顶栏或底部提示条经 `followExpand` 平滑展开完整明细(大号 7 套天气手绘 SVG 动效、4 项指标含动态湿度条、全部历史与预报逐日横条,含 OOTD 打卡的日期可直接点「📷 看当日穿搭」)
 
+## ✅ M31 — 元气笑脸小日历 PWA 图标与 6 套主题联动
+> 用户需求(直接提出),通过 `scripts/gen-icons.mjs` + `sharp` 一次性产出全套高清 PNG。
+- [x] M31.1 全套元气新图标(`scripts/gen-icons.mjs` / `public/*` / `public/icons/*`):手绘涂鸦厚描边 + 微倾笑脸小日历 + 4 颗彩色习惯圆点 + 6 套主题专属右上角贴纸挂件(糖果金星、海洋水滴、森林嫩芽、晚霞小太阳、樱花五瓣花、星夜眨眼弯月),输出默认主图标(`favicon.png` / `icon-192.png` / `icon-512.png` / `icon-maskable-512.png` / `apple-touch-icon.png`)与 6 套 `public/icons/apple-<id>.png`(180px 满幅) + `fav-<id>.png`(64px 圆角)
+- [x] M31.2 主题实时联动(`App.tsx` / `Backdrop.tsx` / `layout.tsx` / `Settings.tsx`):顶栏/侧栏 `Logo` 随当前主题实时切换并带 `animate-pop` 小弹跳;`applyTheme` 与冷启动 `THEME_BOOT` 同步切换 `<link rel="icon">` 与 `<link rel="apple-touch-icon">`,Safari 切好主题再「添加到主屏幕」即可安装对应主题桌面图标;设置页 iOS 安装引导新增当前主题图标预览与重装备份提醒
+
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查
 - [ ] `F-12` 归档活动历史(BUG-03 已按规则落地) + `F-16` 主题色联动(BUG-04 已落地) + `F-05` 限流增强 + `F-17` iOS 安装图解增强

@@ -23,13 +23,22 @@ const LOGO = ["#ff7a70", "#ffd23f", "#4ed8a8", "#55b8ff", "#a78bfa", "#ff8fc7"];
 
 function Logo({ compact }: { compact?: boolean }) {
   const { prefs, setPrefs } = useStore();
+  const cur = themeOf(prefs.theme);
   const next = () => {
-    const i = THEMES.findIndex((t) => t.id === themeOf(prefs.theme).id);
+    const i = THEMES.findIndex((t) => t.id === cur.id);
     setPrefs({ theme: THEMES[(i + 1) % THEMES.length].id });
   };
   return (
     <div role="button" aria-label="换主题" onClick={next} className="press flex cursor-pointer items-center gap-2">
-      <img src="/favicon.png" alt="" width={32} height={32} className="rounded-lg" draggable={false} />
+      <img
+        key={cur.id}
+        src={`/icons/fav-${cur.id}.png`}
+        alt=""
+        width={34}
+        height={34}
+        className="animate-pop rounded-xl"
+        draggable={false}
+      />
       {!compact && (
         <span className="text-[22px] leading-none font-black tracking-tight">
           {"ColDay".split("").map((c, i) => (
