@@ -681,8 +681,12 @@ export function WeatherCard() {
               {isToday ? "实时" : isPast ? `过往·${dayTag(activeDay.date, today)}` : `预报·${dayTag(activeDay.date, today)}`}
             </span>
           </div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-ink/70 tabular-nums">
-            <span className="max-w-[6.5rem] truncate"><Doo e="📍" size={13} /> {placeLabel}</span>
+          {/* M34:窄屏(360px)整项换行,不要把地名挤成「…」、把标签挤成竖排 */}
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-bold whitespace-nowrap text-ink/70 tabular-nums">
+            <span className="flex max-w-[7.5rem] items-center gap-0.5">
+              <Doo e="📍" size={13} />
+              <span className="truncate">{placeLabel}</span>
+            </span>
             <span>·</span>
             <span>
               {Math.round(activeDay.lo)}~{Math.round(activeDay.hi)}°
