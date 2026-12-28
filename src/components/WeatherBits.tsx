@@ -1,3 +1,4 @@
+import { WxIcon } from "@/components/art/WeatherArt";
 import type { Checkin, Weather } from "@/types";
 import { usePhoto } from "@/lib/media";
 import { fmtTemp, wmo } from "@/lib/weather";
@@ -10,7 +11,7 @@ export function WeatherLine({ w, place, loading, className }: { w?: Weather; pla
   const m = wmo(w.code);
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-sm font-black", className)}>
-      <span className="text-lg leading-none">{m.emoji}</span>
+      <WxIcon code={w.code} size={24} />
       <span className="tabular-nums">{fmtTemp(w.temp)}</span>
       <span>{m.label}</span>
       {place && <span className="max-w-[8rem] truncate opacity-80">· {place}</span>}
@@ -67,7 +68,7 @@ export function PhotoImg({ c, remote = false, className, fit = "cover" }: { c: C
         className
       )}
     >
-      <span className={cn("text-4xl", p.status === "loading" && "animate-pulse")}>{p.status === "loading" ? "⏳" : p.status === "cloud" ? "☁️" : p.status === "error" ? "⚠️" : (w?.emoji ?? "🌡️")}</span>
+      <span className={cn("text-4xl", p.status === "loading" && "animate-pulse")}>{p.status === "loading" ? "⏳" : p.status === "cloud" ? "☁️" : p.status === "error" ? "⚠️" : (c.weather ? <WxIcon code={c.weather.code} size={44} /> : "🌡️")}</span>
       {p.status === "error" && p.err && <span className="px-2 text-[11px] font-bold text-ink-soft">{p.err}</span>}
       {p.status === "error" && (
         <button type="button" onClick={p.retry} className="doodle-sm press bg-white px-2 py-0.5 text-xs font-black">

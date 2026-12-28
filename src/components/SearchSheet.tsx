@@ -1,3 +1,5 @@
+import { CatIcon } from "@/components/art/CatIcon";
+import { MoodFace } from "@/components/art/MoodFace";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
@@ -144,7 +146,7 @@ export function SearchSheet({ onClose, open = true }: { onClose: () => void; ope
                     <span>📝</span>
                     <span className="text-ink">{fmtMD(h.date)}</span>
                     <span>{weekdayLabel(h.date)}</span>
-                    {h.mood != null && MOODS[h.mood] && <span className="ml-auto text-base leading-none">{MOODS[h.mood]}</span>}
+                    {h.mood != null && MOODS[h.mood] && <span className="ml-auto flex leading-none"><MoodFace mood={h.mood} size={20} /></span>}
                   </div>
                   <p className="line-clamp-3 text-sm leading-snug font-bold break-words whitespace-pre-wrap">{h.text}</p>
                 </button>
@@ -163,7 +165,7 @@ export function SearchSheet({ onClose, open = true }: { onClose: () => void; ope
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink text-xl"
                     style={{ background: c.color + "88" }}
                   >
-                    {c.emoji}
+                    <CatIcon id={c.id} size={28} />
                   </span>
                   <div className="min-w-0 flex-1 leading-tight">
                     <div className="truncate text-sm font-black">{h.text}</div>

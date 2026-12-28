@@ -200,3 +200,4 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 触屏打开弹层不自动聚焦输入框(会弹软键盘);背景层用 `cqh/cqw` 不用 `vh/vw`。
 - 插画表情统一用 `components/art/CuteFace`。
 - 布局:**不要用 CSS `columns`**(用显式两列);矮屏用 `short:` / `squat:` 变体(`globals.css`,JS 侧 `lib/useMedia.ts` 的 `SQUAT`)。
+- 绘图(M32.4):心情 `art/MoodFace`、记账分类 `art/CatIcon`、天气 `art/WeatherArt`(小尺寸 `WxIcon`);界面上不要再直接渲染这三类系统 emoji(纯文本场景除外)。涂鸦的主色 `c` 现在是 `url(#渐变)`,图标绘制函数里**不要对 c 做字符串拼接**。

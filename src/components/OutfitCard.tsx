@@ -1,8 +1,10 @@
+import { WxIcon } from "@/components/art/WeatherArt";
+import { MoodFace } from "@/components/art/MoodFace";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { MOODS } from "@/lib/consts";
 import { fmtMD, weekdayLabel } from "@/lib/date";
-import { fmtTemp, wmo } from "@/lib/weather";
+import { fmtTemp } from "@/lib/weather";
 import { cn } from "@/utils/cn";
 import type { Checkin } from "@/types";
 import { ActivityIcon } from "./ActivityIcon";
@@ -49,7 +51,7 @@ export function DayFacts({ date }: { date: string }) {
     <div className="doodle-sm mb-3 space-y-2 bg-white p-3">
       {mood != null && MOODS[mood] && (
         <div className="flex items-center gap-1.5 text-sm font-black">
-          <span className="text-2xl leading-none">{MOODS[mood]}</span>
+          <MoodFace mood={mood} size={28} />
           <span className="text-ink-soft">那天的心情</span>
         </div>
       )}
@@ -65,12 +67,11 @@ export function DayFacts({ date }: { date: string }) {
  */
 export function OutfitCard({ c, caption, onOpen, className }: { c: Checkin; caption?: string; onOpen?: () => void; className?: string }) {
   const { note } = useDayFacts(c.date);
-  const w = c.weather ? wmo(c.weather.code) : null;
   return (
     <button type="button" onClick={onOpen} aria-label={`查看 ${c.date} 的穿搭卡片`} className={cn("doodle-sm press flex w-full gap-3 bg-white p-2 text-left", className)}>
       <div className="relative h-[132px] w-[99px] shrink-0 overflow-hidden rounded-xl border-2 border-ink bg-sky/30">
         <PhotoImg c={c} />
-        {w && <span className="absolute top-1 left-1 rounded-full border-2 border-ink bg-white px-1 text-sm leading-tight">{w.emoji}</span>}
+        {c.weather && <span className="absolute top-1 left-1 rounded-full border-2 border-ink bg-white p-0.5 leading-none"><WxIcon code={c.weather!.code} size={22} /></span>}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
         <div className="flex items-baseline gap-2">

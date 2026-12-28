@@ -107,6 +107,7 @@ export function ActivityTile({
         style={{ background: done ? act.color : "#fff" }}
         className={cn(
           "doodle press flex w-full flex-col items-center gap-1 px-1 pb-2",
+          done && "gloss",
           compact ? "pt-2" : "pt-2.5"
         )}
       >

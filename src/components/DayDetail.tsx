@@ -1,3 +1,6 @@
+import { WxIcon } from "@/components/art/WeatherArt";
+import { MoodFace, MOOD_NAMES } from "@/components/art/MoodFace";
+import { CatIcon } from "@/components/art/CatIcon";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
@@ -9,7 +12,6 @@ import { ActivityTile } from "./ActivityTile";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
 import { PhotoImg, WeatherLine } from "./WeatherBits";
-import { wmo } from "@/lib/weather";
 
 /** 每日综合备注:输入即 500ms 防抖保存 + blur + 卸载兜底(BUG-01 的模式) */
 function DayNote({ value, onSave }: { value: string; onSave: (v: string) => void }) {
@@ -136,17 +138,19 @@ export function DayDetail({ date, onClose, onDate, open = true }: { date: string
         onTouchEnd={onTouchEnd}
       >
       <div className="mb-4 flex items-center justify-between gap-1 px-1">
-        {MOODS.map((m, i) => (
+        {MOODS.map((_, i) => (
           <button
             key={i}
             type="button"
+            aria-label={MOOD_NAMES[i]}
+            aria-pressed={meta?.mood === i}
             onClick={() => s.setDay(date, { mood: meta?.mood === i ? undefined : i })}
             className={cn(
               "flex h-11 w-11 items-center justify-center rounded-full border-2 text-2xl transition-transform",
-              meta?.mood === i ? "animate-pop scale-110 border-ink bg-sun shadow-hard-sm" : "border-transparent opacity-60 grayscale-[40%]"
+              meta?.mood === i ? "animate-pop scale-110 border-ink bg-sun shadow-hard-sm" : "border-transparent opacity-65"
             )}
           >
-            {m}
+            <MoodFace mood={i} size={34} />
           </button>
         ))}
       </div>
@@ -155,7 +159,7 @@ export function DayDetail({ date, onClose, onDate, open = true }: { date: string
       {ck ? (
         <button type="button" onClick={() => ui.openGallery(date)} className="doodle-sm press mb-4 flex w-full items-center gap-3 bg-white p-2 text-left" aria-label="查看天气与穿搭">
           <div className="h-[84px] w-[63px] shrink-0 overflow-hidden rounded-xl border-2 border-ink">
-            {ck.file ? <PhotoImg c={ck} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-3xl">{ck.weather ? wmo(ck.weather.code).emoji : "🌡️"}</div>}
+            {ck.file ? <PhotoImg c={ck} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-3xl">{ck.weather ? <WxIcon code={ck.weather.code} size={40} /> : "🌡️"}</div>}
           </div>
           <div className="min-w-0 flex-1 space-y-0.5">
             <WeatherLine w={ck.weather} place={ck.place} />
@@ -248,7 +252,7 @@ export function DayDetail({ date, onClose, onDate, open = true }: { date: string
                     className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink text-lg"
                     style={{ background: c.color + "88" }}
                   >
-                    {c.emoji}
+                    <CatIcon id={c.id} size={26} />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-bold">{e.note || c.name}</span>
                   <span className="font-black tabular-nums">

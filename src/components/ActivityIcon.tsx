@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { IconSpec } from "@/types";
 import { MORE } from "@/lib/doodles";
 import { REFINED } from "@/lib/doodles2";
@@ -187,7 +187,17 @@ const D: Record<string, (c: string) => ReactNode> = {
   ),
 };
 
+/** 十六进制颜色按权重混合(非 #rrggbb 原样返回) */
+function mix(hex: string, to: string, w: number) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const a = parseInt(hex.slice(1), 16);
+  const b = parseInt(to.slice(1), 16);
+  const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - w) + ((b >> s) & 255) * w);
+  return "#" + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+}
+
 export function ActivityIcon({ icon, color, size = 40 }: { icon: IconSpec; color: string; size?: number }) {
+  const gid = "ag" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   if (icon.t === "img") {
     return (
       <img
@@ -223,7 +233,15 @@ export function ActivityIcon({ icon, color, size = 40 }: { icon: IconSpec; color
       className="pointer-events-none"
       aria-hidden
     >
-      {draw(color)}
+      {/* M32:所有涂鸦共用的“软糖”立体上色(顶部提亮、底部压深);userSpaceOnUse 让描边线条也能正常着色 */}
+      <defs>
+        <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="42">
+          <stop offset="0" stopColor={mix(color, "#ffffff", 0.45)} />
+          <stop offset="0.55" stopColor={color} />
+          <stop offset="1" stopColor={mix(color, "#2b2a33", 0.14)} />
+        </linearGradient>
+      </defs>
+      {draw(`url(#${gid})`)}
     </svg>
   );
 }

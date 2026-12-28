@@ -1,3 +1,5 @@
+import { MoodFace } from "@/components/art/MoodFace";
+import { WxIcon } from "@/components/art/WeatherArt";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { KEYS, safeGet, safeSet } from "@/lib/storage";
 import { followExpand } from "@/lib/scroll";
@@ -5,8 +7,6 @@ import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { addDays, addMonths, dom, fmtYM, monthStart, weekStart, WEEK_CN } from "@/lib/date";
 import { monthGrid } from "@/lib/stats";
-import { MOODS } from "@/lib/consts";
-import { wmo } from "@/lib/weather";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
@@ -161,7 +161,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
           const mood = meta?.mood;
           const hasNote = !!meta?.note?.trim();
           const ck = db.checkins?.[d] && !db.checkins[d].deleted ? db.checkins[d] : undefined;
-          const ckEmoji = ck ? (ck.weather ? wmo(ck.weather.code).emoji : "📷") : null;
+          const ckIcon = ck ? ck.weather ? <WxIcon code={ck.weather.code} size={big ? 20 : 15} /> : "📷" : null;
 
           if (mode === "week") {
             return (
@@ -187,10 +187,10 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
                   ))}
                   {acts.length > 6 && <span className="text-[10px] font-black">+{acts.length - 6}</span>}
                 </div>
-                {(mood != null || ckEmoji || hasNote) && (
+                {(mood != null || ckIcon || hasNote) && (
                   <div className="flex items-center justify-center gap-0.5 leading-none">
-                    {mood != null && <span className="text-sm">{MOODS[mood]}</span>}
-                    {ckEmoji && <span className="text-xs" title="天气与穿搭">{ckEmoji}</span>}
+                    {mood != null && <MoodFace mood={mood} size={big ? 20 : 15} />}
+                    {ckIcon && <span className="text-xs" title="天气与穿搭">{ckIcon}</span>}
                     {hasNote && <span className="text-[11px]" title="有备注">📝</span>}
                   </div>
                 )}
@@ -215,9 +215,9 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
               )}
             >
               <span className="text-[12px] leading-none font-black">{dom(d)}</span>
-              {(ckEmoji || hasNote) && (
+              {(ckIcon || hasNote) && (
                 <span className="absolute top-0.5 right-0.5 flex items-center gap-[1px] text-[9px] leading-none">
-                  {ckEmoji && <span>{ckEmoji}</span>}
+                  {ckIcon && <span>{ckIcon}</span>}
                   {hasNote && (big ? <span>📝</span> : <span className="h-1.5 w-1.5 rounded-full bg-coral" />)}
                 </span>
               )}

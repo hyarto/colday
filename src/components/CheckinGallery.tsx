@@ -1,9 +1,10 @@
+import { WxIcon } from "@/components/art/WeatherArt";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { discardPhoto } from "@/lib/media";
 import { MAX_LOCAL, listMeta } from "@/lib/photoStore";
-import { locateWeather, fmtTemp, wmo } from "@/lib/weather";
+import { locateWeather, fmtTemp } from "@/lib/weather";
 import { fmtMD, weekdayLabel } from "@/lib/date";
 import { Icon } from "./Icon";
 import { Empty, RoundBtn, Sheet } from "./ui";
@@ -58,7 +59,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
     <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="relative mb-3 flex items-center justify-center">
         <div className="doodle aspect-[3/4] max-h-[58dvh] w-full max-w-[420px] overflow-hidden bg-white !p-0">
-          {hasPhoto ? <PhotoImg c={c} remote fit="contain" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-7xl">{c.weather ? wmo(c.weather.code).emoji : "🌡️"}</div>}
+          {hasPhoto ? <PhotoImg c={c} remote fit="contain" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-7xl">{c.weather ? <WxIcon code={c.weather.code} size={120} /> : "🌡️"}</div>}
         </div>
         {older && <RoundBtn icon="left" size={40} onClick={() => onDate(older.date, -1)} label="更早一天" className="absolute left-0" />}
         {newer && <RoundBtn icon="right" size={40} onClick={() => onDate(newer.date, 1)} label="更近一天" className="absolute right-0" />}
@@ -205,14 +206,13 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
             <>
               <div className="grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-4">
                 {list.slice(0, shown).map((c) => {
-                  const w = c.weather ? wmo(c.weather.code) : null;
                   return (
                     <button key={c.id} type="button" onClick={() => openDate(c.date, 0)} className="doodle-sm press relative aspect-[3/4] overflow-hidden bg-white !p-0" aria-label={`${c.date} 的打卡`}>
-                      {c.file ? <PhotoImg c={c} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{w?.emoji ?? "🌡️"}</div>}
+                      {c.file ? <PhotoImg c={c} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{c.weather ? <WxIcon code={c.weather.code} size={48} /> : "🌡️"}</div>}
                       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/70 to-transparent px-1.5 pt-4 pb-1 text-[11px] font-black text-white">
                         <span>{c.date.slice(5).replace("-", "/")}</span>
                         <span>
-                          {w?.emoji} {c.weather ? fmtTemp(c.weather.temp) : ""}
+                          {c.weather && <WxIcon code={c.weather.code} size={16} />} {c.weather ? fmtTemp(c.weather.temp) : ""}
                         </span>
                       </div>
                     </button>

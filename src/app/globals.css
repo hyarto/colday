@@ -223,6 +223,22 @@ button {
     transform: translate(2px, 2px);
     box-shadow: 0 0 0 0 var(--color-ink);
   }
+  /* 糖果高光:左上角一小道白色反光 */
+  .gloss {
+    position: relative;
+  }
+  .gloss::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    width: 30%;
+    height: 9px;
+    border-top: 3px solid rgba(255, 255, 255, 0.85);
+    border-left: 3px solid rgba(255, 255, 255, 0.85);
+    border-radius: 14px 0 0 0;
+    pointer-events: none;
+  }
   .burst-dot {
     position: absolute;
     left: 50%;
@@ -406,6 +422,9 @@ button {
 .sheet-tall {
   height: calc(100dvh - 3.5rem - env(safe-area-inset-top));
 }
+
+/* M32:小图标里的天气插画保持静止(省电,且日历里几十个同时动会掉帧) */
+.wx-still * { animation: none !important; }
 
 /* M30:主页天气预报手绘动效 */
 .wx-spin { animation: spin360 18s linear infinite; transform-box: fill-box; transform-origin: center; }

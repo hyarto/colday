@@ -1,3 +1,4 @@
+import { CatIcon } from "@/components/art/CatIcon";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
@@ -315,7 +316,7 @@ export default function Trends() {
                     const ct = catOf(c);
                     return (
                       <div key={c} className="flex items-center gap-2">
-                        <span className="text-lg leading-none">{ct.emoji}</span>
+                        <CatIcon id={ct.id} size={22} />
                         <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-cream">
                           <div
                             className="chart-bar-right h-full"

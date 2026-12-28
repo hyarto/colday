@@ -5,7 +5,7 @@
 - [ ] M32.1 排期 + 基线复现(本节)
 - [x] M32.2 闪屏(已落地,待安卓真机确认):`background-attachment: fixed`、大面积 `backdrop-filter`、背景层缩放超大渐变 / SVG 内部元素动画(整屏重绘)、粒子常驻 `will-change`、`vh` 关键帧、页面切换从低透明度起步、软键盘 resize 误切布局;另:触屏打开弹层不再自动聚焦输入框、`wx-flash` 缩放原点、场景插画拆到 `SceneArt.tsx` 并加表情(`art/CuteFace`)
 - [x] M32.3 显示不全(已落地,844×390 / 1280×800 截图复核):趋势/设置 CSS `columns` 多列 → 显式 flex 两列;横屏矮屏记账键盘在屏外 → 左右分栏;今日卡片窄栏挤爆;侧栏矮屏溢出;天气曲线宽屏不铺满
-- [ ] M32.4 绘图:全部活动涂鸦统一立体上色;心情 / 记账分类 / 天气 从系统 emoji 换成手绘 SVG(安卓与 iOS 观感一致)
+- [x] M32.4 绘图:全部活动涂鸦统一立体上色;心情 / 记账分类 / 天气 从系统 emoji 换成手绘 SVG(安卓与 iOS 观感一致)(`components/art/{MoodFace,CatIcon,WeatherArt}`;涂鸦渐变在 `ActivityIcon`)
 - [ ] M32.5 绘图:空状态 / 欢迎页插画、图表质感、背景场景与粒子精修
 - [ ] M32.6 验证:typegen / tsc / build / build_and_start + 多尺寸截图;同步文档
 - **基线复现(headless Chromium,Android UA)**:844×390 今日卡片「今天」竖排、进度点被压扁;同尺寸记账弹层看不到数字键盘;1280×800 趋势页天气曲线右侧大片空白。

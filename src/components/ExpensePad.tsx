@@ -1,3 +1,4 @@
+import { CatIcon } from "@/components/art/CatIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { CATS } from "@/lib/consts";
@@ -145,7 +146,7 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
             )}
             style={{ background: cat === c.id ? c.color : "#fff" }}
           >
-            <span className="text-2xl leading-none">{c.emoji}</span>
+            <CatIcon id={c.id} size={30} />
             <span className="text-[11px] font-extrabold">{c.name}</span>
           </button>
         ))}

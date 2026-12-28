@@ -1,3 +1,4 @@
+import { WxIcon } from "@/components/art/WeatherArt";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { countOn, isDue } from "@/lib/stats";
@@ -5,7 +6,6 @@ import { dom, weekdayLabel } from "@/lib/date";
 import { cn } from "@/utils/cn";
 import { QuickTiles } from "./QuickTiles";
 import { Icon } from "./Icon";
-import { wmo } from "@/lib/weather";
 
 export function TodayCard() {
   const { idx, today, currency, db } = useStore();
@@ -73,7 +73,7 @@ export function TodayCard() {
         >
           <Icon n="camera" size={24} />
           <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ink bg-sky px-0.5 text-xs leading-none">
-            {ck ? (ck.weather ? wmo(ck.weather.code).emoji : "✅") : "🌤️"}
+            {ck ? ck.weather ? <WxIcon code={ck.weather.code} size={20} /> : "✅" : <WxIcon code={2} size={20} />}
           </span>
         </button>
         {hasAny && (
