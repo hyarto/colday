@@ -50,11 +50,11 @@ const ART: Record<string, ReactNode> = {
   ),
   fun: (
     <>
-      <path d="M14 13h20c7 0 10 7 11 16s-2 12-6 11-6-8-10-8H19c-4 0-6 7-10 8s-7-2-6-11 4-16 11-16Z" fill="#4ed8a8" />
-      <path d="M13 19v8M9 23h8" />
-      <circle cx="35" cy="20" r="2.6" fill="#ff7a70" />
-      <circle cx="39" cy="26" r="2.6" fill="#ffd23f" />
-      <CuteFace x={25} y={22} s={0.7} />
+      <path d="M13 11h22c7 0 10 8 11 17s-2 13-6 12-6-8-10-8H18c-4 0-6 7-10 8s-7-3-6-12 4-17 11-17Z" fill="#4ed8a8" />
+      <path d="M13 15.5v8M9 19.500h8" />
+      <circle cx="33.500" cy="17" r="2.4" fill="#ff7a70" />
+      <circle cx="38.500" cy="22.500" r="2.4" fill="#ffd23f" />
+      <CuteFace x={24} y={26} s={0.68} />
     </>
   ),
   home: (

@@ -50,6 +50,8 @@ export function WeatherScene({
           <circle cx="36" cy="36" r="16" fill={sunCore} stroke="#2b2a33" strokeWidth="2.6" className="wx-pulse" />
           <circle cx="31" cy="34" r="1.6" fill="#2b2a33" />
           <circle cx="41" cy="34" r="1.6" fill="#2b2a33" />
+          <ellipse cx="27.5" cy="39" rx="2.8" ry="1.8" fill="#ff7a9c" opacity="0.65" />
+          <ellipse cx="44.5" cy="39" rx="2.8" ry="1.8" fill="#ff7a9c" opacity="0.65" />
           <path d="M32.5 39.5q3.5 3 7 0" fill="none" stroke="#2b2a33" strokeWidth="2" strokeLinecap="round" />
           <circle cx="57" cy="17" r="2.3" fill={accent} className="wx-pulse" />
         </g>
@@ -57,19 +59,18 @@ export function WeatherScene({
 
       {kind === "night" && (
         <g>
-          <g className="wx-pulse">
-            <path
-              d="M44 18a17 17 0 1 0 11 29.5A14 14 0 1 1 44 18z"
-              fill={moonCore}
-              stroke="#2b2a33"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-            />
-          </g>
-          <path d="M18 22l1.6 3.4L23 27l-3.4 1.6L18 32l-1.6-3.4L13 27l3.4-1.6z" fill={accent} className="wx-pulse" />
-          <circle cx="55" cy="22" r="2.3" fill="#fff" stroke="#2b2a33" strokeWidth="1.5" />
-          <circle cx="23" cy="52" r="1.8" fill={accent} />
-          <CuteFace x={30} y={41} s={0.65} sleepy />
+          {/* 胖月牙:脸画在月亮身体里(以前脸压在轮廓外) */}
+          <path
+            d="M41 11C27 9 12 20 12 37s13 26 27 24c9-1 16-6 19-13-15 3-27-5-27-18 0-8 4-15 10-19z"
+            fill={moonCore}
+            stroke="#2b2a33"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <CuteFace x={26.5} y={41} s={0.72} sleepy />
+          <path d="M51 17l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill={accent} stroke="#2b2a33" strokeWidth="1.6" strokeLinejoin="round" className="wx-pulse" />
+          <circle cx="62" cy="38" r="2.3" fill="#fff" stroke="#2b2a33" strokeWidth="1.5" />
+          <circle cx="11" cy="14" r="1.8" fill={accent} />
         </g>
       )}
 
@@ -178,7 +179,12 @@ export function WeatherScene({
             { x: 47, delay: "1.6s" },
           ].map((s) => (
             <g key={s.x} className="wx-snow" style={{ animationDelay: s.delay }}>
-              <circle cx={s.x} cy="51" r="3" fill="#fff" stroke="#2b2a33" strokeWidth="1.7" />
+              <path
+                d={`M${s.x} 49v9.6M${s.x - 4.1} 51.4l8.2 4.8M${s.x - 4.1} 56.2l8.2-4.8`}
+                stroke="#3b9eff"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
             </g>
           ))}
           <g className="wx-drift"><CuteFace x={36} y={33} s={0.9} /></g>
