@@ -3,6 +3,7 @@ import { useStore } from "@/lib/store";
 import { CATS } from "@/lib/consts";
 import { fmtMD, weekdayLabel } from "@/lib/date";
 import { playPop } from "@/lib/sound";
+import { SQUAT, useMedia } from "@/lib/useMedia";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
@@ -39,6 +40,7 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
     []
   );
 
+  const squat = useMedia(SQUAT);
   const val = parseFloat(amt) || 0;
   const color = CATS.find((c) => c.id === cat)?.color ?? "#ffd23f";
 
@@ -97,8 +99,8 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
   }, [open, press, save, val]);
 
   return (
-    <Sheet open={open} onClose={onClose} z={70} maxW={420}>
-      <div className="mb-3 flex items-center gap-2">
+    <Sheet open={open} onClose={onClose} z={70} maxW={squat ? 720 : 420}>
+      <div className="mb-3 flex items-center gap-2 squat:mb-2">
         <div className="doodle-sm bg-white px-3 py-1 text-sm font-black">
           {fmtMD(date)} · {weekdayLabel(date)}
         </div>
@@ -118,8 +120,11 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
         <RoundBtn icon="x" size={38} onClick={onClose} label="关闭" />
       </div>
 
+      {/* M32:横屏矮屏分左右两栏,否则数字键盘整个在屏幕外 */}
+      <div className="squat:grid squat:grid-cols-2 squat:items-start squat:gap-3">
+      <div className="min-w-0">
       <div
-        className="doodle mb-3 flex items-center justify-end gap-2 px-4 py-3 transition-colors"
+        className="doodle mb-3 flex items-center justify-end gap-2 px-4 py-3 transition-colors squat:mb-2 squat:py-1.5"
         style={{ background: color + "55" }}
       >
         <span className="text-2xl font-black text-ink/60">{currency}</span>
@@ -128,7 +133,7 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
         </span>
       </div>
 
-      <div className="mb-3 grid grid-cols-4 gap-2">
+      <div className="mb-3 grid grid-cols-4 gap-2 squat:mb-2 squat:gap-1.5">
         {CATS.map((c) => (
           <button
             key={c.id}
@@ -164,14 +169,16 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
       )}
 
       <input
-        className="field mb-3"
+        className="field mb-3 squat:mb-0"
         placeholder="✏️"
         value={note}
         maxLength={40}
         onChange={(e) => setNote(e.target.value)}
       />
 
-      <div className="grid grid-cols-3 gap-2">
+      </div>
+      <div className="min-w-0">
+      <div className="grid grid-cols-3 gap-2 squat:gap-1.5">
         {KEYS.map((k) => {
           const isBs = k === "⌫";
           return (
@@ -203,7 +210,7 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
               onPointerLeave={isBs ? cancelBs : undefined}
               onPointerCancel={isBs ? cancelBs : undefined}
               aria-label={isBs ? "退格(长按清零)" : k}
-              className="doodle-sm press h-12 bg-white text-2xl font-black"
+              className="doodle-sm press h-12 bg-white text-2xl font-black squat:h-10"
             >
               {isBs ? <Icon n="backspace" size={28} className="mx-auto" /> : k}
             </button>
@@ -215,11 +222,13 @@ export function ExpensePad({ date, id, onClose, open = true }: { date: string; i
         type="button"
         onClick={save}
         disabled={val <= 0}
-        className="doodle press mt-3 flex w-full items-center justify-center bg-mint py-3 disabled:opacity-40"
+        className="doodle press mt-3 flex w-full items-center justify-center bg-mint py-3 disabled:opacity-40 squat:mt-2 squat:py-1.5"
         aria-label="保存"
       >
         <Icon n="check" size={30} sw={3.4} />
       </button>
+      </div>
+      </div>
     </Sheet>
   );
 }

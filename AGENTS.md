@@ -199,3 +199,4 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 动画只加在 HTML 元素或最外层 `<svg>` 上;超大图层只做 `translate`,不做 `scale`;整页级入场不要从 `opacity: 0` 起步。
 - 触屏打开弹层不自动聚焦输入框(会弹软键盘);背景层用 `cqh/cqw` 不用 `vh/vw`。
 - 插画表情统一用 `components/art/CuteFace`。
+- 布局:**不要用 CSS `columns`**(用显式两列);矮屏用 `short:` / `squat:` 变体(`globals.css`,JS 侧 `lib/useMedia.ts` 的 `SQUAT`)。

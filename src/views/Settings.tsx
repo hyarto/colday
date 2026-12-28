@@ -206,7 +206,7 @@ export default function Settings() {
   const lastTxt = cfg.lastSync ? new Date(cfg.lastSync).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
   const bound = cfg.enabled && !!cfg.token && !!cfg.owner;
 
-  const panels = (
+  const mainPanel = (
     <>
       {/* 活动类型 */}
       <Panel
@@ -268,6 +268,11 @@ export default function Settings() {
         </div>
       </Panel>
 
+    </>
+  );
+
+  const sidePanels = (
+    <>
       {/* 主题 */}
       <Panel icon="spark" title="主题" color="#ffc2de">
         <div className="grid grid-cols-3 gap-2">
@@ -837,7 +842,11 @@ export default function Settings() {
     return (
       <>
         <div className="h-full overflow-y-auto p-5">
-          <div className="mx-auto max-w-[1100px] columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid">{panels}</div>
+          {/* M32:不用 CSS columns(安卓 Chrome 多列 + 圆角裁切/动画会丢内容、闪屏) */}
+          <div className="mx-auto grid max-w-[1100px] grid-cols-2 items-start gap-5 pb-2">
+            <div className="min-w-0 space-y-5">{mainPanel}</div>
+            <div className="min-w-0 space-y-5">{sidePanels}</div>
+          </div>
         </div>
         {modals}
       </>
@@ -845,7 +854,10 @@ export default function Settings() {
   }
   return (
     <>
-      <div className="space-y-4 p-4">{panels}</div>
+      <div className="space-y-4 p-4">
+        {mainPanel}
+        {sidePanels}
+      </div>
       {modals}
     </>
   );

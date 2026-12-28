@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* M32:矮屏(手机横屏 / 分屏)与矮横屏 */
+@custom-variant short (@media (max-height: 560px));
+@custom-variant squat (@media (orientation: landscape) and (max-height: 560px));
+
 @theme {
   --color-ink: #2b2a33;
   --color-ink-soft: #6b6878;

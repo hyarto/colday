@@ -148,7 +148,7 @@ function Welcome() {
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
       <div className="absolute inset-0 animate-fade bg-ink/50" />
-      <div className="doodle relative w-full max-w-sm animate-sheet bg-paper p-5">
+      <div className="doodle relative max-h-[calc(100dvh-2rem)] w-full max-w-sm animate-sheet overflow-y-auto bg-paper p-5">
         <div className="animate-floaty mb-3 text-center text-6xl">🌈</div>
         <div className="mb-4 flex justify-center">
           <Logo />
@@ -218,7 +218,7 @@ function SideNav() {
   }, [activeIdx]);
 
   return (
-    <div ref={wrapRef} className="relative mt-2 flex flex-1 flex-col gap-3">
+    <div ref={wrapRef} className="relative mt-2 flex flex-1 flex-col gap-3 short:mt-0 short:gap-1">
       {pill && (
         <span
           aria-hidden
@@ -246,7 +246,7 @@ function SideNav() {
             aria-current={on ? "page" : undefined}
             onClick={() => ui.setTab(t.id)}
             className={cn(
-              "press relative z-[1] flex w-[64px] flex-col items-center gap-0.5 rounded-2xl border-[2.5px] py-2 transition-colors duration-150",
+              "press relative z-[1] flex w-[64px] flex-col items-center gap-0.5 rounded-2xl border-[2.5px] py-2 transition-colors duration-150 short:py-1",
               on ? (pill ? "border-transparent text-ink" : "border-ink shadow-hard-sm") : "border-transparent text-ink/60 hover:text-ink"
             )}
             style={{ background: on && !pill ? t.color : "transparent" }}
@@ -353,7 +353,7 @@ function Shell() {
     >
       {/* 顶栏 / 侧栏 */}
       {wide ? (
-        <nav className="flex w-[84px] shrink-0 flex-col items-center gap-3 border-r-[2.5px] border-ink bg-cream py-4 transition-colors duration-200">
+        <nav className="no-scrollbar flex min-h-0 w-[84px] shrink-0 flex-col items-center gap-3 overflow-y-auto border-r-[2.5px] border-ink bg-cream py-4 transition-colors duration-200 short:gap-1.5 short:py-2 [&>*]:shrink-0 short:[&_button]:!my-0">
           <Logo compact />
           <SideNav />
           <SearchBtn size={44} />

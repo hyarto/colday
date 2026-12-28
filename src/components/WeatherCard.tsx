@@ -368,7 +368,19 @@ function ForecastChart({
   const botY = 90;
   const rainBaseY = 119;
   const rainMaxH = 20;
-  const svgW = Math.max(300, CHART_PAD_L + CHART_PAD_R + Math.max(0, days.length - 1) * CHART_STEP);
+  // M32:宽屏/Pad 上数据少时曲线铺满卡片,不留半截空白
+  const [boxW, setBoxW] = useState(0);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const measure = () => setBoxW(Math.max(0, el.clientWidth - 8));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const svgW = Math.max(300, boxW, CHART_PAD_L + CHART_PAD_R + Math.max(0, days.length - 1) * CHART_STEP);
 
   const { hiPts, loPts, runs, gaps, todayX, rainBars, pastCount } = useMemo(() => {
     const n = days.length;

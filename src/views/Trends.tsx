@@ -206,7 +206,7 @@ export default function Trends() {
   const untracked = overall.paces.filter((p) => p.status === "none");
   const fmtMoney = (v: number) => (v >= 10000 ? `${(v / 1000).toFixed(0)}k` : v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v)));
 
-  const cards = (
+  const cardsA = (
     <>
       {/* 天气走势（默认展示温度曲线，点击展开湿度/降雨/逐日明细） */}
       <WeatherCard />
@@ -335,6 +335,11 @@ export default function Trends() {
         )}
       </Card>
 
+    </>
+  );
+
+  const cardsB = (
+    <>
       {/* 整体追踪 */}
       <Card
         refEl={trackRef}
@@ -454,11 +459,18 @@ export default function Trends() {
   if (wide) {
     return (
       <div className="h-full overflow-y-auto p-5">
-        <div className="mx-auto max-w-[1200px] columns-2 gap-5 [&>section]:mb-5 [&>section]:break-inside-avoid">
-          {cards}
+        {/* M32:显式两列,替代 CSS columns(安卓 Chrome 上多列布局会裁掉/闪掉卡片) */}
+        <div className="mx-auto grid max-w-[1200px] grid-cols-2 items-start gap-5 pb-2">
+          <div className="min-w-0 space-y-5">{cardsA}</div>
+          <div className="min-w-0 space-y-5">{cardsB}</div>
         </div>
       </div>
     );
   }
-  return <div className="space-y-4 p-4">{cards}</div>;
+  return (
+    <div className="space-y-4 p-4">
+      {cardsA}
+      {cardsB}
+    </div>
+  );
 }

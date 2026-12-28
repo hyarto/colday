@@ -19,13 +19,13 @@ export function TodayCard() {
 
   return (
     <section className="doodle overflow-hidden !p-0">
-      <div className="flex items-center gap-1.5 border-b-[2.5px] border-ink bg-sun p-2.5 sm:gap-2 sm:p-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-b-[2.5px] border-ink bg-sun p-2.5 sm:gap-2 sm:p-3">
         {/* BUG-11:打开日详情是独立的真 <button>,与「记账」是兄弟节点而非父子 */}
         <button
           type="button"
           onClick={() => ui.openDay(today)}
           aria-label="打开今天详情"
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left sm:gap-3"
+          className="flex min-w-0 flex-[1_1_8rem] cursor-pointer items-center gap-2.5 text-left sm:gap-3"
         >
           <div className="doodle-sm w-[56px] shrink-0 overflow-hidden bg-white text-center !p-0 sm:w-[62px]">
             <div className="bg-coral py-0.5 text-[11px] font-black text-white">{Number(today.slice(5, 7))}月</div>
@@ -35,7 +35,7 @@ export function TodayCard() {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1 text-base font-black sm:text-lg">
-              <span>今天</span>
+              <span className="whitespace-nowrap">今天</span>
               {allDone && (
                 <span className="animate-pop inline-flex items-center text-base leading-none" title="今日预定活动已全清">
                   👑
@@ -62,6 +62,8 @@ export function TodayCard() {
           </div>
         </button>
 
+        {/* M32:窄栏放不下时,操作按钮整组换到第二行,而不是把标题挤扁 */}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
         {/* 天气打卡 + OOTD:一个按钮,点了直接进前置摄像头拍照 */}
         <button
           type="button"
@@ -101,6 +103,7 @@ export function TodayCard() {
             <Icon n="plus" size={15} sw={3.2} />
           </span>
         </button>
+        </div>
       </div>
 
       <QuickTiles date={today} />
