@@ -313,14 +313,18 @@ const BODY: Record<string, Draw> = {
   /** 面膜：脸 + 面膜纸 */
   facemask: (c) => (
     <>
-      <path d="M10 24H4M38 24h6" />
-      <path d="M24 5c9 0 14 7 14 17 0 11-6 21-14 21S10 33 10 22C10 12 15 5 24 5z" fill={c} />
-      <ellipse cx="18" cy="21" rx="3.500" ry="2.200" fill={W} />
-      <ellipse cx="30" cy="21" rx="3.500" ry="2.200" fill={W} />
-      <ellipse cx="24" cy="34" rx="4.500" ry="2.600" fill={W} />
-      <path d="M24 24v5" strokeWidth="2" />
-      <path d="M13 13c3-2 7-3 11-3" stroke={W} strokeWidth="2" />
-      <path d="M41 6v7M37.500 9.500h7" strokeWidth="2" />
+      <circle cx="24" cy="26" r="17.500" fill="#ffd9b8" />
+      {/* 敷脸发带 + 黄瓜片 */}
+      <path d="M7.500 20C9 11 16 7.500 24 7.500S39 11 40.500 20C30 15 18 15 7.500 20z" fill={c} />
+      <ellipse cx="29" cy="8" rx="5" ry="3.500" transform="rotate(-25 29 8)" fill={c} />
+      <ellipse cx="38" cy="8" rx="5" ry="3.500" transform="rotate(30 38 8)" fill={c} />
+      <circle cx="33.500" cy="9" r="2.200" fill={W} />
+      <circle cx="17" cy="25" r="5.500" fill="#b8ec6a" />
+      <circle cx="31" cy="25" r="5.500" fill="#b8ec6a" />
+      <circle cx="17" cy="25" r="2" fill="#efffd6" stroke="none" />
+      <circle cx="31" cy="25" r="2" fill="#efffd6" stroke="none" />
+      <path d="M20 35q4 4 8 0" />
+      <path d="M12 33.500h2.500M33.500 33.500H36" stroke="#ff7a9c" strokeWidth="3.200" />
     </>
   ),
 

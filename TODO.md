@@ -3,8 +3,8 @@
 ## 🔲 M34 — 全部图标 / SVG / 绘图检查与视觉升级 + 顺手修 bug
 > 用户需求:检查应用内所有 icon/svg/绘图,视觉升级 + 修 bug + polish,**维持可爱元气画风**。小步提交推送。
 > 目检工具:`node scripts/preview-art.mjs`(总览图 + 越界/缺图检查);真实界面用 /tmp/pw 的 Playwright(见 AGENTS.md)。
-- [ ] M34.1 审查工具 + 基线记录(本提交)
-- [ ] M34.2 涂鸦:裁切(broom/puzzle/car/ship/panda)+ 辨识度差的重画(swim/waves/shoe/dish/flower/facemask 等)
+- [x] M34.1 审查工具 + 基线记录
+- [x] M34.2 涂鸦:修 5 个裁切(broom/puzzle/car/ship/panda);重画 swim/waves/shoe/dish/cake/burger/flower/facemask/pot;删除 doodles.tsx 里 11 个永远被覆盖的同名死代码(总览脚本:clipped=无 missing=无 overlap=无)
 - [ ] M34.3 插画类:天气(雪像轮子、夜晚脸画到月亮外)/分类图标(fun 脸与按键重叠)
 - [ ] M34.4 UI 线标:齿轮像太阳;导航选中态元气化
 - [ ] M34.5 真实浏览器走查(360/390/横版、6 主题、场景插画),修发现的 bug

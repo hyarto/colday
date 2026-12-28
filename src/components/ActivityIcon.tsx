@@ -92,8 +92,15 @@ const D: Record<string, (c: string) => ReactNode> = {
   star: (c) => <path d="m24 6 5.5 11.5 12.5 1.8-9 8.8 2.1 12.4L24 34.6l-11.1 5.9L15 28.1 6 19.3l12.5-1.8z" fill={c} />,
   pot: (c) => (
     <>
-      <path d="M8 22h32v8a10 10 0 0 1-10 10H18A10 10 0 0 1 8 30z" fill={c} />
-      <path d="M12 22c0-5 5-8 12-8s12 3 12 8M4 27h4M40 27h4M22 9c0-2 4-2 4 0" />
+      <path d="M19 6c-2 2 2 3 0 5M29 6c-2 2 2 3 0 5" strokeWidth="2.200" />
+      <path d="M8 23h32v9a10 10 0 0 1-10 10H18A10 10 0 0 1 8 32z" fill={c} />
+      <path d="M10 23c0-6 6-9 14-9s14 3 14 9z" fill="#fff" />
+      <circle cx="24" cy="13" r="2.800" fill={c} />
+      <path d="M4 27h4M40 27h4" strokeWidth="3.400" />
+      <circle cx="19" cy="31" r="1.600" fill={INK} stroke="none" />
+      <circle cx="29" cy="31" r="1.600" fill={INK} stroke="none" />
+      <path d="M21.500 34.500q2.500 2.500 5 0" strokeWidth="1.800" />
+      <path d="M13 35h2.500M32.500 35H35" stroke="#ff7a9c" strokeWidth="3" />
     </>
   ),
   plant: (c) => (
@@ -161,8 +168,9 @@ const D: Record<string, (c: string) => ReactNode> = {
   ),
   waves: (c) => (
     <>
-      <circle cx="35" cy="12" r="5.5" fill={c} />
-      <path d="M4 22c4-5 8 5 12 0s8 5 12 0 8 5 12 0 3-2 4-1M4 31c4-5 8 5 12 0s8 5 12 0 8 5 12 0M4 40c4-5 8 5 12 0s8 5 12 0 8 5 12 0" />
+      <circle cx="37" cy="11" r="6.500" fill="#ffd23f" />
+      <path d="M4 34C5 19 15 10 26 12.500c7 1.800 8 9.500 3 12-3.500 1.700-7-.500-6-3.500-5 2-5 10 3 12 6 1.500 12-1 18-5v13a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill={c} />
+      <path d="M10 27c1.500-5 5-8 10-9M10 38c3-2 5-2 8 0s5 2 8 0 5-2 8 0" stroke="#fff" />
     </>
   ),
   pen: (c) => (

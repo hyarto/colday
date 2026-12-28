@@ -30,14 +30,16 @@ export const REFINED: Record<string, Draw> = {
   ),
   swim: (c) => (
     <>
-      <path d="M31 25C27 13 18 12 12 17" strokeWidth="3.2" />
-      <circle cx="35" cy="20" r="5" fill={SKIN} />
-      <path d="M32 18.5h6" strokeWidth="2" />
-      <path d="M26 25l5 1" fill={c} />
-      <path d="M3 32c4-4 8-4 12 0s8 4 12 0 8-4 12 0 5 3 6 2v12H3z" fill="#9fdcff" />
-      <path d="M3 40c4-4 8-4 12 0s8 4 12 0 8-4 12 0 5 3 6 2" stroke={W} />
-      <circle cx="12" cy="9" r="1.6" fill={W} />
-      <circle cx="40" cy="8" r="1.3" fill={W} />
+      {/* 划水的手臂:先描一层粗墨线,再压一层肤色 */}
+      <path d="M28 22C26 8 12 8 8.5 21" strokeWidth="7.6" />
+      <path d="M28 22C26 8 12 8 8.5 21" stroke={SKIN} strokeWidth="3" />
+      <circle cx="32" cy="23" r="9" fill={SKIN} />
+      <path d="M23.2 21.5c.6-11.500 17-11.500 17.600 0-6-2.500-11.600-2.500-17.600 0z" fill={c} />
+      <path d="M27.5 24.500q1.800-2.500 3.600 0M34.500 24.500q1.800-2.500 3.600 0" strokeWidth="2" />
+      <path d="M3 31c3.500-3.500 7-3.500 10.500 0s7 3.500 10.500 0 7-3.500 10.500 0 7 3.500 10.500 0v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#9fdcff" />
+      <path d="M9 38c3-2 5-2 8 0M28 39c3-2 5-2 8 0" stroke={W} />
+      <circle cx="6.500" cy="9" r="2.200" fill="#9fdcff" strokeWidth="2" />
+      <circle cx="42" cy="9" r="2.600" fill="#9fdcff" strokeWidth="2" />
     </>
   ),
   yoga: (c) => (
@@ -160,7 +162,7 @@ export const REFINED: Record<string, Draw> = {
     </>
   ),
   car: (c) => (
-    <>
+    <g transform="translate(1.6 1.4) scale(0.93)" strokeWidth="2.8">
       <path d="M3 34v-8c0-2 1-3 3-4l8-2 5-8h14l7 8 5 2c2 1 3 2 3 4v8z" fill={c} />
       <path d="M20 15h5v7H15zM28 15h4l4 7h-8z" fill="#cdeeff" />
       <circle cx="43" cy="28" r="2" fill="#ffe27a" />
@@ -168,10 +170,10 @@ export const REFINED: Record<string, Draw> = {
       <circle cx="13" cy="35" r="2.4" fill={W} />
       <circle cx="35" cy="35" r="6" fill={INK} />
       <circle cx="35" cy="35" r="2.4" fill={W} />
-    </>
+    </g>
   ),
   broom: (c) => (
-    <g transform="rotate(32 24 26)">
+    <g transform="translate(2.5 -2.6) rotate(32 24 26)">
       <path d="M24 3v24" strokeWidth="3.4" />
       <rect x="17" y="26" width="14" height="6" rx="2" fill={WOOD} />
       <path d="M16 32h16l5 11H11z" fill={c} />

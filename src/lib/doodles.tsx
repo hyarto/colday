@@ -7,20 +7,6 @@ const W = "#fff";
 
 export const MORE: Record<string, Draw> = {
   /* ── 运动 ── */
-  swim: (c) => (
-    <>
-      <circle cx="31" cy="12" r="5" fill={c} />
-      <path d="M8 24c4-3 8-4 12-2l8 4c3 1 5 0 7-2" />
-      <path d="M4 34c3 2 5 2 8 0s5-2 8 0 5 2 8 0 5-2 8 0 5 2 8 0M4 41c3 2 5 2 8 0s5-2 8 0 5 2 8 0 5-2 8 0 5 2 8 0" />
-    </>
-  ),
-  yoga: (c) => (
-    <>
-      <circle cx="24" cy="10" r="5" fill={c} />
-      <path d="M24 16v10M10 18l14 6 14-6" />
-      <path d="M9 36c4-8 10-10 15-10s11 2 15 10c-8 4-22 4-30 0z" fill={c} />
-    </>
-  ),
   soccer: (c) => (
     <>
       <circle cx="24" cy="24" r="18" fill={W} />
@@ -34,14 +20,6 @@ export const MORE: Record<string, Draw> = {
       <path d="M6 24h36M24 6v36M10 11c6 5 6 21 0 26M38 11c-6 5-6 21 0 26" />
     </>
   ),
-  tennis: (c) => (
-    <>
-      <ellipse cx="19" cy="18" rx="12" ry="14" fill={W} transform="rotate(-35 19 18)" />
-      <path d="M13 8l12 20M9 14l14 14M20 6l9 16" stroke={c} />
-      <path d="m27 28 13 13" strokeWidth="4.5" />
-      <circle cx="38" cy="12" r="5" fill={c} />
-    </>
-  ),
   mountain: (c) => (
     <>
       <path d="M3 40 18 14l9 14 5-8 13 20z" fill={c} />
@@ -51,15 +29,10 @@ export const MORE: Record<string, Draw> = {
   ),
   shoe: (c) => (
     <>
-      <path d="M5 34c0-6 1-10 3-14l6 3c3 3 7 3 10 1l4 4c4 1 9 2 12 5 2 1 3 2 3 4v2H5z" fill={c} />
-      <path d="M5 40h38M16 25l3-4M21 28l3-4" />
-    </>
-  ),
-  skip: (c) => (
-    <>
-      <circle cx="24" cy="9" r="4.5" fill={c} />
-      <path d="M24 14v13l-6 11M24 27l6 11M17 18l7 3 7-3" />
-      <path d="M12 20c-5 10-2 22 12 22s17-12 12-22" strokeDasharray="1 5" />
+      <path d="M5 34V17c0-2 2-3.500 4-2l6 4c3 2 6 1 8-1l7 9c3 3 7 3 11 5 2 1 3 2 3 3z" fill={c} />
+      <path d="M4 34h40v3.500a4.500 4.500 0 0 1-4.500 4.500h-31A4.500 4.500 0 0 1 4 37.500z" fill={W} />
+      <path d="m20 25 5-3.500M24.500 30l5-3.500M9 24h5M9 29h8" stroke={W} />
+      <path d="M36 34c0-3 2-4.500 4.500-4.500M13 38h2M22 38h2M31 38h2" strokeWidth="2" />
     </>
   ),
 
@@ -188,13 +161,6 @@ export const MORE: Record<string, Draw> = {
   ),
 
   /* ── 居家 ── */
-  broom: (c) => (
-    <>
-      <path d="m40 5-17 19" strokeWidth="3.4" />
-      <path d="m19 20 9 9c-2 6-7 11-18 13 1-9 3-18 9-22z" fill={c} />
-      <path d="M15 29l5 5M11 36l3 3" />
-    </>
-  ),
   washer: (c) => (
     <>
       <rect x="7" y="5" width="34" height="38" rx="5" fill={W} />
@@ -205,9 +171,15 @@ export const MORE: Record<string, Draw> = {
   ),
   dish: (c) => (
     <>
-      <circle cx="24" cy="26" r="16" fill={W} />
-      <circle cx="24" cy="26" r="9" fill={c} />
-      <path d="M8 6v9M5 6v6a3 3 0 0 0 6 0V6M42 6c-3 2-3 9 0 11v-11z" />
+      <circle cx="24" cy="26" r="12.500" fill={W} />
+      <circle cx="24" cy="26" r="8" fill={c} />
+      <circle cx="21" cy="25" r="1.300" fill="#2b2a33" stroke="none" />
+      <circle cx="27" cy="25" r="1.300" fill="#2b2a33" stroke="none" />
+      <path d="M22 28.500q2 2 4 0" strokeWidth="1.600" />
+      <path d="M3 9v8c0 5 7 5 7 0V9M6.500 9v8M6.500 21v19" />
+      <ellipse cx="41.500" cy="15" rx="4" ry="6.500" fill={c} />
+      <path d="M41.500 21.500V40" />
+      <path d="M24 4v4M17.500 6l2 3M30.500 6l-2 3" strokeWidth="2" />
     </>
   ),
   trash: (c) => (
@@ -260,10 +232,11 @@ export const MORE: Record<string, Draw> = {
   ),
   cake: (c) => (
     <>
-      <path d="M7 26h34v16H7z" fill={c} />
-      <path d="M7 26c0 5 5 5 5 1 0 5 6 5 6 0 0 5 6 5 6 0 0 5 6 5 6 0 0 5 5 5 5 0" fill={W} />
-      <path d="M24 14v8M24 8c-3 3 0 6 0 6s3-3 0-6z" fill="#ffd23f" />
-      <path d="M4 42h40" />
+      <path d="M7 26a3 3 0 0 1 3-3h28a3 3 0 0 1 3 3v16H7z" fill={c} />
+      <path d="M7 27c0 6 6 6 6 1 0 5 5.500 5 5.500 0 0 6 6 6 6 0 0 5 5.500 5 5.500 0 0 6 5.500 6 5.500 0 0 4 5.500 4 5.500-1v-1a3 3 0 0 0-3-3H10a3 3 0 0 0-3 3z" fill={W} />
+      <path d="M22 15h4v8h-4z" fill="#ff8fc7" strokeWidth="2" />
+      <path d="M24 3c-4.500 5-3.500 9 0 9s4.500-4 0-9z" fill="#ff9f43" strokeWidth="2.200" />
+      <path d="M4 42h40M14 38h2M23 38h2M32 38h2" />
     </>
   ),
   icecream: (c) => (
@@ -275,11 +248,12 @@ export const MORE: Record<string, Draw> = {
   ),
   burger: (c) => (
     <>
-      <path d="M6 20c0-8 8-13 18-13s18 5 18 13z" fill="#ffb347" />
-      <path d="M5 26h38" strokeWidth="4" stroke={c} />
-      <path d="M5 26h38M6 31h36" />
-      <path d="M7 31h34c0 8-4 11-8 11H15c-4 0-8-3-8-11z" fill="#ffb347" />
-      <path d="M17 13h1M24 11h1M31 13h1" />
+      <path d="M6 20c0-9 8-14 18-14s18 5 18 14z" fill={c} />
+      <path d="M17 13h1M24 11h1M31 13h1" stroke={W} strokeWidth="3" />
+      <path d="M5 23.500h38c-2 6-6 1-9 4s-7-1-10 1.500-7-2-10 .500-7-1-9-6z" fill="#8ed957" />
+      <rect x="6" y="28" width="36" height="7" rx="3.500" fill="#a5643c" />
+      <path d="M13 28h14l-5 6z" fill="#ffd23f" strokeWidth="2" />
+      <path d="M7 36h34c0 4-3 7-7 7H14c-4 0-7-3-7-7z" fill={c} />
     </>
   ),
   tea: (c) => (
@@ -305,16 +279,6 @@ export const MORE: Record<string, Draw> = {
       <path d="m22 33 2 2 2-2M24 35v3M3 30l8 2M3 36l8-2M45 30l-8 2M45 36l-8-2" />
     </>
   ),
-  dog: (c) => (
-    <>
-      <path d="M13 12c-5 0-8 5-8 14l4 4 4-6c0-8 2-10 0-12zM35 12c5 0 8 5 8 14l-4 4-4-6c0-8-2-10 0-12z" fill="#b48a6a" />
-      <path d="M13 12h22c3 6 3 14 1 20-2 6-7 10-12 10s-10-4-12-10c-2-6-2-14 1-20z" fill={c} />
-      <circle cx="18" cy="24" r="2" fill="#2b2a33" />
-      <circle cx="30" cy="24" r="2" fill="#2b2a33" />
-      <ellipse cx="24" cy="32" rx="5" ry="3.6" fill={W} />
-      <path d="M22 31h4" strokeWidth="3.6" />
-    </>
-  ),
   fish: (c) => (
     <>
       <path d="M4 24c8-12 22-12 30 0-8 12-22 12-30 0z" fill={c} />
@@ -323,23 +287,23 @@ export const MORE: Record<string, Draw> = {
       <path d="M21 17c3 4 3 10 0 14" />
     </>
   ),
-  bird: (c) => (
-    <>
-      <path d="M6 27c0-9 7-15 15-15 5 0 8 3 9 6l8 3-8 2c-1 9-6 15-14 15-6 0-10-5-10-11z" fill={c} />
-      <circle cx="26" cy="19" r="2" fill="#2b2a33" />
-      <path d="M12 28c4 0 8 2 10 6M20 42l-2 4M26 42l1 4" />
-    </>
-  ),
   flower: (c) => (
     <>
-      <path d="M24 26v18M24 38c-5 0-8-3-9-6 4 0 8 2 9 6z" />
-      <circle cx="24" cy="10" r="6" fill={c} />
-      <circle cx="35" cy="18" r="6" fill={c} />
-      <circle cx="31" cy="30" r="1" fill={c} />
-      <circle cx="13" cy="18" r="6" fill={c} />
-      <circle cx="17" cy="28" r="6" fill={c} />
-      <circle cx="31" cy="28" r="6" fill={c} />
-      <circle cx="24" cy="20" r="6" fill="#ffd23f" />
+      <path d="M24 29v16" strokeWidth="3" />
+      <path d="M25 43c0-6 5-8.500 11-7-1 5.500-5 8-11 7z" fill="#8ed957" />
+      {[
+        [24, 9.5],
+        [33, 16],
+        [29.6, 26.7],
+        [18.4, 26.7],
+        [15, 16],
+      ].map(([x, y]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r="7" fill={c} />
+      ))}
+      <circle cx="24" cy="19" r="8.500" fill="#fff3c4" />
+      <circle cx="21" cy="17.500" r="1.400" fill="#2b2a33" stroke="none" />
+      <circle cx="27" cy="17.500" r="1.400" fill="#2b2a33" stroke="none" />
+      <path d="M21.500 21q2.500 2.800 5 0" strokeWidth="1.800" />
     </>
   ),
   tree: (c) => (
@@ -361,27 +325,12 @@ export const MORE: Record<string, Draw> = {
       <path d="M16 38a8 8 0 0 1 16 0" stroke={c} strokeWidth="5" />
     </>
   ),
-  snow: (c) => (
-    <>
-      <path d="M24 4v40M7 14l34 20M7 34 41 14" stroke={c} strokeWidth="3.4" />
-      <path d="M24 4v40M7 14l34 20M7 34 41 14M19 8l5 4 5-4M19 40l5-4 5 4" strokeWidth="1.6" />
-    </>
-  ),
 
   /* ── 出行 ── */
   plane: (c) => (
     <>
       <path d="M4 25 42 8c2-1 3 1 2 3L27 44l-5-14z" fill={c} />
       <path d="m22 30 20-22M4 25l18 5M22 30l-4 9" />
-    </>
-  ),
-  car: (c) => (
-    <>
-      <path d="M6 30V24l5-10c1-2 3-3 5-3h16c2 0 4 1 5 3l5 10v6z" fill={c} />
-      <path d="M14 15h20l4 9H10z" fill={W} />
-      <path d="M4 30h40v6H4z" fill={c} />
-      <circle cx="14" cy="37" r="5" fill="#2b2a33" />
-      <circle cx="34" cy="37" r="5" fill="#2b2a33" />
     </>
   ),
   bus: (c) => (
@@ -392,13 +341,6 @@ export const MORE: Record<string, Draw> = {
       <circle cx="14" cy="33" r="1.6" fill={W} />
       <circle cx="34" cy="33" r="1.6" fill={W} />
       <path d="M12 38v5M36 38v5" strokeWidth="4" />
-    </>
-  ),
-  tent: (c) => (
-    <>
-      <path d="M3 41 24 7l21 34z" fill={c} />
-      <path d="M24 7v34M24 41l-8-14M24 41l8-14M2 42h44" />
-      <path d="M24 27 17 41h14z" fill="#2b2a33" opacity=".25" />
     </>
   ),
   suitcase: (c) => (
@@ -424,13 +366,6 @@ export const MORE: Record<string, Draw> = {
       <rect x="34" y="27" width="9" height="15" rx="4" fill={c} />
     </>
   ),
-  guitar: (c) => (
-    <>
-      <path d="M26 22c4-3 6 0 6 3 3 1 5 3 3 7s-6 9-13 11-14-1-13-8c0-4 4-6 8-7 0-5 5-9 9-6z" fill={c} transform="translate(-2 0)" />
-      <circle cx="21" cy="31" r="3.2" fill="#2b2a33" />
-      <path d="m30 21 12-14M37 5l5 5M39 3l6 6" />
-    </>
-  ),
   dice: (c) => (
     <>
       <rect x="6" y="6" width="36" height="36" rx="8" fill={c} />
@@ -442,9 +377,10 @@ export const MORE: Record<string, Draw> = {
     </>
   ),
   puzzle: (c) => (
-    <>
-      <path d="M6 16h10c-3-6 2-10 6-10s9 4 6 10h10v10c6-3 10 2 10 6s-4 9-10 6v8H28c3-6-2-10-6-10s-9 4-6 10H6z" fill={c} />
-    </>
+    <g transform="translate(1.6 2) scale(0.9)">
+      <path d="M6 16h10c-3-6 2-10 6-10s9 4 6 10h10v10c6-3 10 2 10 6s-4 9-10 6v8H28c3-6-2-10-6-10s-9 4-6 10H6z" fill={c} strokeWidth="2.9" />
+      <path d="M11 22h5" stroke={W} />
+    </g>
   ),
   balloon: (c) => (
     <>

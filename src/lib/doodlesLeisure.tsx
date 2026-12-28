@@ -96,7 +96,7 @@ const TRAVEL: Record<string, Draw> = {
   ship: (c) => (
     <>
       <rect x="20" y="8" width="9" height="10" rx="1.5" fill={SUN} />
-      <path d="M22 5c-2-2 2-3 0-5" strokeWidth="2" />
+      <path d="M23.5 5.500c-2-1.200 1.500-2.300 0-3.800" strokeWidth="2" />
       <rect x="11" y="17" width="26" height="13" rx="2.5" fill={W} />
       <circle cx="18" cy="23.5" r="2.2" fill={SKY} strokeWidth="2" />
       <circle cx="24.5" cy="23.5" r="2.2" fill={SKY} strokeWidth="2" />
@@ -129,7 +129,7 @@ const TRAVEL: Record<string, Draw> = {
 
   /** 熊猫（动物园） */
   panda: (c) => (
-    <>
+    <g transform="translate(1.2 0.4) scale(0.95)" strokeWidth="2.75">
       <circle cx="11" cy="10" r="5.5" fill={INK} />
       <circle cx="37" cy="10" r="5.5" fill={INK} />
       <ellipse cx="24" cy="24" rx="17" ry="15" fill={W} />
@@ -139,7 +139,7 @@ const TRAVEL: Record<string, Draw> = {
       <ellipse cx="24" cy="30" rx="2.8" ry="2" fill={INK} />
       <path d="M20 34c2 2 6 2 8 0" />
       <path d="M13 40c7 4 15 4 22 0l2 4c-9 5-17 5-26 0z" fill={c} />
-    </>
+    </g>
   ),
 };
 
