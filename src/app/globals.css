@@ -25,8 +25,8 @@
   --animate-swap: swapIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-from-right: slideFromRight 0.19s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-from-left: slideFromLeft 0.19s cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-page-right: pageFromRight 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-page-left: pageFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-page-right: pageFromRight 0.21s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-page-left: pageFromLeft 0.21s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-sheet-out: sheetOut 0.15s ease-in forwards;
   --animate-fade-out: fadeOut 0.15s ease-in forwards;
   --animate-toast-in: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -74,12 +74,12 @@
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes pageFromRight {
-  from { opacity: 0.01; transform: translate3d(44px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0.35; transform: translateX(36px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 @keyframes pageFromLeft {
-  from { opacity: 0.01; transform: translate3d(-44px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0.35; transform: translateX(-36px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 @keyframes sheetOut {
   from { transform: translate3d(0, 0, 0); opacity: 1; }

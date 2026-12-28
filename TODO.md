@@ -229,7 +229,7 @@
 ## ✅ M29 — iOS 弹层下拉退场防闪烁与底部导航统一水平转场
 > 用户真机(iOS)反馈修复,构建并直接推送 `main` 真机验证。
 - [x] M29.1 修复 `Sheet` 下拉关闭闪一下(`ui.tsx` / `Overlays.tsx`):下拉达到阈值后不再先归零 `dragY` 再播 `animate-sheet-out`,改为从当前手指位置 `translate3d(0, dy, 0)` 经下一帧直接顺滑滑出屏底并同步淡出遮罩;移动端弹层 `header` 补 `touch-none`、`onTouchCancel` 仅回弹不误关、并记录 `touched` 避免回弹重播入场动画;`useSheetSlot` 卸载延迟调至 210ms 对齐
-- [x] M29.2 修复底栏切「趋势/设置」瞬切感(`Overlays.tsx` / `App.tsx` / `globals.css` / `Trends.tsx` / `Settings.tsx`):将 `tab` 与 `tabDir` 合并为单一原子状态(根除 React 19 状态更新器内嵌套 `setTabDir` 导致的错帧/方向不同步);`<main>` 保持稳定滚动容器并在内部包裹 `animate-page-right` / `animate-page-left`(`translate3d(±44px,0,0)` `240ms`);移除 `Trends` 与 `Settings` 上与水平滑入冲突的 `stagger-cards` 垂直延迟淡入
+- [x] M29.2 修复底栏切「趋势/设置」瞬切感(`Overlays.tsx` / `App.tsx` / `globals.css` / `Trends.tsx` / `Settings.tsx`):将 `tab` 与 `tabDir` 合并为单一原子状态(根除 React 19 状态更新器内嵌套 `setTabDir` 导致的错帧/方向不同步);移除 `Trends` 与 `Settings` 上与水平滑入冲突的 `stagger-cards` 垂直延迟淡入;外层壳加 `overflow-hidden`,保持 `<main key={ui.tab}>` 独立挂载避免复用滚动容器与 `will-change`/`both` 引发 iOS WebKit 偶发切页空白,配合非驻留合成层的 `pageFromRight`/`pageFromLeft`(`36px`、`opacity 0.35→1`、`210ms`)实现稳定统一的水平滑入
 
 ## 🔲 M13 — feat/ 功能第一批(原 M11 的功能部分,待排期)
 - [ ] `F-01` 本地自动快照/恢复(BUG-18 的快照已为其打底) + `F-02` 同步合并结果可见(BUG-19 的 toast 已为其打底) + `F-04` 存储健康检查

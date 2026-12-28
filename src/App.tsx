@@ -329,22 +329,17 @@ function BottomNav() {
 function Shell() {
   const { layout, toasts, prefs, idx } = useStore();
   const ui = useUI();
-  const mainRef = useRef<HTMLElement>(null);
   const wide = layout === "wide";
   const page = ui.tab === "log" ? <Records /> : ui.tab === "trend" ? <Trends /> : <Settings />;
   const showWelcome = !prefs.welcomed && idx.all.length === 0;
   const pageAnim = ui.tabDir > 0 ? "animate-page-right" : ui.tabDir < 0 ? "animate-page-left" : "animate-fade";
-
-  useLayoutEffect(() => {
-    if (mainRef.current) mainRef.current.scrollTop = 0;
-  }, [ui.tab]);
 
   return (
     <>
     <MediaSync />
     <Backdrop />
     <div
-      className={cn("fixed inset-0 z-[1] flex", wide ? "flex-row" : "flex-col")}
+      className={cn("fixed inset-0 z-[1] flex overflow-hidden", wide ? "flex-row" : "flex-col")}
       style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: wide ? "env(safe-area-inset-left)" : 0 }}
     >
       {/* 顶栏 / 侧栏 */}
@@ -368,12 +363,10 @@ function Shell() {
       )}
 
       <main
-        ref={mainRef}
-        className={cn("min-h-0 flex-1 overflow-x-hidden", wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}
+        key={ui.tab}
+        className={cn("min-h-0 flex-1", pageAnim, wide ? "overflow-hidden" : "overflow-y-auto overscroll-contain")}
       >
-        <div key={ui.tab} className={cn(pageAnim, wide && "h-full")} style={{ willChange: "transform, opacity" }}>
-          {page}
-        </div>
+        {page}
       </main>
 
       {!wide && <BottomNav />}
