@@ -10,7 +10,7 @@ import type { Checkin } from "@/types";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
 import { RoundBtn, Sheet } from "./ui";
-import { PhotoImg, WeatherDetail, WeatherLine } from "./WeatherBits";
+import { PhotoImg, PhotoStage, WeatherDetail, WeatherLine } from "./WeatherBits";
 
 /** 某一天的「事实」:当天做的事情(图标+名称)、综合备注、心情 */
 export function useDayFacts(date: string) {
@@ -70,7 +70,7 @@ export function OutfitCard({ c, caption, onOpen, className }: { c: Checkin; capt
   return (
     <button type="button" onClick={onOpen} aria-label={`查看 ${c.date} 的穿搭卡片`} className={cn("doodle-sm press flex w-full gap-3 bg-white p-2 text-left", className)}>
       <div className="relative h-[132px] w-[99px] shrink-0 overflow-hidden rounded-xl border-2 border-ink bg-sky/30">
-        <PhotoImg c={c} />
+        <PhotoImg c={c} className="absolute inset-0" fit={c.w && c.h && c.w > c.h ? "contain" : "cover"} />
         {c.weather && <span className="absolute top-1 left-1 rounded-full border-2 border-ink bg-white p-0.5 leading-none"><WxIcon code={c.weather!.code} size={22} /></span>}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
@@ -93,8 +93,9 @@ export function OutfitCard({ c, caption, onOpen, className }: { c: Checkin; capt
 /** 卡片放大查看:大图 + 天气明细 + 当天备注/做的事情;可「换一个」/「去看这一天」 */
 export function OutfitViewer({ c, caption, onClose, onShuffle, open = true }: { c: Checkin; caption?: string; onClose: () => void; onShuffle?: () => void; open?: boolean }) {
   const ui = useUI();
+  const wide = useStore().layout === "wide";
   return (
-    <Sheet open={open} onClose={onClose} z={56} maxW={560}>
+    <Sheet open={open} onClose={onClose} z={56} maxW={wide ? 900 : 560}>
       <div className="mb-3 flex items-center gap-2">
         <div className="flex flex-1 flex-col leading-tight">
           <div className="text-xl font-black">
@@ -105,11 +106,11 @@ export function OutfitViewer({ c, caption, onClose, onShuffle, open = true }: { 
         {onShuffle && <RoundBtn icon="refresh" size={40} color="#ffd23f" onClick={onShuffle} label="换一个" />}
         <RoundBtn icon="x" size={40} color="#ffd9d4" onClick={onClose} label="关闭" />
       </div>
-      <div className="mb-3 flex justify-center">
-        <div className="doodle aspect-[3/4] max-h-[52dvh] w-full max-w-[380px] overflow-hidden bg-white !p-0">
-          <PhotoImg c={c} remote fit="contain" />
-        </div>
+      <div className={wide ? "flex items-start gap-4" : undefined}>
+      <div className={wide ? "sticky top-0 shrink-0" : "mb-3 flex justify-center"} style={wide ? { width: `min(420px, 44vw, calc((min(860px, 100dvh - 2rem) - 128px) * ${(c.w && c.h ? c.w / c.h : 3 / 4).toFixed(4)}))` } : undefined}>
+        <PhotoStage c={c} maxH={wide ? "(min(860px, 100dvh - 2rem) - 128px)" : "52dvh"} maxW={wide ? "100%" : "380px"} />
       </div>
+      <div className="min-w-0 flex-1">
       <div className="mb-2">
         <WeatherLine w={c.weather} place={c.place} />
       </div>
@@ -127,6 +128,8 @@ export function OutfitViewer({ c, caption, onClose, onShuffle, open = true }: { 
       >
         <Icon n="calendar" size={18} /> 去看这一天
       </button>
+      </div>
+      </div>
     </Sheet>
   );
 }

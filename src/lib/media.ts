@@ -161,6 +161,51 @@ export function discardPhoto(c: Checkin | undefined, cfg: SyncConfig) {
 
 /* ───────── 回看:一张打卡对应的图片 URL ───────── */
 
+/**
+ * 照片 objectURL 内存缓存(引用计数 + LRU)。
+ * M33:以前每次挂载都重读 IndexedDB,网格→大图、左右翻页、打开弹层都会先闪一下占位再出图(安卓上尤其明显)。
+ */
+const URL_CACHE_MAX = 48;
+const urlCache = new Map<string, { url: string; refs: number }>();
+
+function touchUrl(key: string) {
+  const e = urlCache.get(key);
+  if (e) {
+    urlCache.delete(key);
+    urlCache.set(key, e);
+  }
+  return e;
+}
+
+function trimUrls() {
+  for (const [k, e] of urlCache) {
+    if (urlCache.size <= URL_CACHE_MAX) break;
+    if (e.refs > 0) continue;
+    URL.revokeObjectURL(e.url);
+    urlCache.delete(k);
+  }
+}
+
+/** 放进缓存并先解码,保证 <img> 挂上去第一帧就能画出来(解码最多等 400ms) */
+async function adoptBlob(key: string, blob: Blob): Promise<void> {
+  if (urlCache.has(key)) return;
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.src = url;
+  await Promise.race([img.decode?.().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+  if (urlCache.has(key)) URL.revokeObjectURL(url);
+  else urlCache.set(key, { url, refs: 0 });
+}
+
+/** 预读相邻照片(只读本地缓存,不下载) */
+export async function prefetchPhoto(key: string | undefined) {
+  if (!key || urlCache.has(key)) return;
+  const b = await getPhoto(key);
+  if (!b) return;
+  await adoptBlob(key, b);
+  trimUrls();
+}
+
 export type PhotoStatus = "none" | "loading" | "ready" | "cloud" | "error";
 
 /**
@@ -177,14 +222,26 @@ export function usePhoto(c: Checkin | undefined, remote: boolean): { url: string
 
   useEffect(() => {
     let dead = false;
-    let url: string | null = null;
+    let held = false;
     if (!key) return;
+    const set = (v: Omit<typeof st, "key">) => !dead && setSt({ key, ...v });
+    /** 占用缓存条目(卸载时归还) */
+    const hold = () => {
+      const e = touchUrl(key);
+      if (!e || dead) return false;
+      e.refs++;
+      held = true;
+      set({ url: e.url, status: "ready" });
+      trimUrls();
+      return true;
+    };
     (async () => {
-      const set = (v: Omit<typeof st, "key">) => !dead && setSt({ key, ...v });
+      if (hold()) return;
       const local = await getPhoto(key);
       if (local) {
-        url = URL.createObjectURL(local);
-        return set({ url, status: "ready" });
+        await adoptBlob(key, local);
+        hold();
+        return;
       }
       if (!up || !syncReady(cfg)) return set({ url: null, status: up ? "cloud" : "none" });
       if (!remote) return set({ url: null, status: "cloud" });
@@ -194,22 +251,25 @@ export function usePhoto(c: Checkin | undefined, remote: boolean): { url: string
         if (!b) return set({ url: null, status: "error", err: "云端找不到这张照片" });
         await putPhoto(key, b, true);
         void enforceLimit();
-        url = URL.createObjectURL(b);
-        set({ url, status: "ready" });
+        await adoptBlob(key, b);
+        hold();
       } catch (e) {
         set({ url: null, status: "error", err: errText(e) });
       }
     })();
     return () => {
       dead = true;
-      if (url) URL.revokeObjectURL(url);
+      const e = held ? urlCache.get(key) : undefined;
+      if (e) e.refs--;
     };
     // cfg 只关心能否访问 bucket 的那几项
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, up, remote, tick, cfg.enabled, cfg.token, cfg.owner, cfg.bucket, cfg.kind, cfg.endpoint]);
 
   if (!key) return { url: null, status: "none", retry: () => {} };
-  const cur = st.key === key ? st : { url: null, status: "loading" as PhotoStatus };
+  const hit = touchUrl(key);
+  // 缓存命中:首帧直接出图,不经过占位
+  const cur = hit ? { url: hit.url, status: "ready" as PhotoStatus } : st.key === key && st.status !== "ready" ? st : { url: null, status: "loading" as PhotoStatus };
   return { url: cur.url, status: cur.status, err: "err" in cur ? cur.err : undefined, retry: () => setTick((n) => n + 1) };
 }
 

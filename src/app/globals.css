@@ -261,7 +261,11 @@ button {
     animation: burst 0.48s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
   }
   .img-in {
-    animation: imgIn 0.22s ease-out both;
+    animation: imgIn 0.22s ease-out backwards;
+  }
+  /* 加载超过一瞬间才显示占位符号,本地图片不再闪「⏳」 */
+  .late-in {
+    animation: imgIn 0.2s ease-out 0.25s backwards;
   }
   .chart-bar-up {
     transform-box: fill-box;

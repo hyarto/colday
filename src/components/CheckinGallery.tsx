@@ -1,14 +1,14 @@
 import { WxIcon } from "@/components/art/WeatherArt";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
-import { discardPhoto } from "@/lib/media";
+import { discardPhoto, prefetchPhoto } from "@/lib/media";
 import { MAX_LOCAL, listMeta } from "@/lib/photoStore";
 import { locateWeather, fmtTemp } from "@/lib/weather";
 import { fmtMD, weekdayLabel } from "@/lib/date";
 import { Icon } from "./Icon";
 import { Empty, RoundBtn, Sheet } from "./ui";
-import { PhotoImg, WeatherDetail, WeatherLine } from "./WeatherBits";
+import { PhotoImg, PhotoStage, WeatherDetail, WeatherLine } from "./WeatherBits";
 import { DayFacts } from "./OutfitCard";
 import type { Checkin } from "@/types";
 
@@ -23,11 +23,20 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
   const [busy, setBusy] = useState(false);
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   useEffect(() => setConfirmDel(false), [date]);
+  const prevKey = list[i + 1]?.file;
+  const nextKey = list[i - 1]?.file;
+  useEffect(() => {
+    void prefetchPhoto(prevKey);
+    void prefetchPhoto(nextKey);
+  }, [prevKey, nextKey]);
   if (!c) return null;
   const older = list[i + 1];
   const newer = list[i - 1];
   const isToday = c.date === s.today;
   const hasPhoto = !!c.file;
+  const wide = s.layout === "wide";
+  // 横版:照片占左栏并吃满弹层高度;竖版:上图下文
+  const maxH = wide ? "(min(860px, 100dvh - 2rem) - 104px)" : "58dvh";
 
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -56,15 +65,16 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
   };
 
   return (
-    <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <div className="relative mb-3 flex items-center justify-center">
-        <div className="doodle aspect-[3/4] max-h-[58dvh] w-full max-w-[420px] overflow-hidden bg-white !p-0">
-          {hasPhoto ? <PhotoImg c={c} remote fit="contain" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-7xl">{c.weather ? <WxIcon code={c.weather.code} size={120} /> : "🌡️"}</div>}
-        </div>
+    <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className={wide ? "flex items-start gap-4" : undefined}>
+      <div className={wide ? "sticky top-0 flex shrink-0 items-center justify-center" : "relative mb-3 flex items-center justify-center"} style={wide ? { width: `min(460px, 46vw, calc(${maxH} * ${(c.file && c.w && c.h ? c.w / c.h : 3 / 4).toFixed(4)}))` } : undefined}>
+        <PhotoStage c={c} maxH={maxH} maxW={wide ? "100%" : "420px"}>
+          {hasPhoto ? undefined : <div className="absolute inset-0 flex items-center justify-center bg-sky/30 text-7xl">{c.weather ? <WxIcon code={c.weather.code} size={120} /> : "🌡️"}</div>}
+        </PhotoStage>
         {older && <RoundBtn icon="left" size={40} onClick={() => onDate(older.date, -1)} label="更早一天" className="absolute left-0" />}
         {newer && <RoundBtn icon="right" size={40} onClick={() => onDate(newer.date, 1)} label="更近一天" className="absolute right-0" />}
       </div>
 
+      <div className="min-w-0 flex-1">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <WeatherLine w={c.weather} place={c.place} />
         {c.weather && (
@@ -113,6 +123,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
           <Icon n="trash" size={18} /> {confirmDel ? "确认删除?" : "删除"}
         </button>
       </div>
+      </div>
     </div>
   );
 }
@@ -143,10 +154,21 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
     void listMeta().then((m) => setLocal(m.length));
   }, [list.length]);
 
+  const [moved, setMoved] = useState(false); // 首次打开由弹层入场负责,不再叠一层内容动画
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const gridTop = useRef(0);
   const openDate = (d: string | null, nextDir: -1 | 0 | 1 = 0) => {
+    const sc = bodyRef.current?.parentElement;
+    if (sc && !selOk) gridTop.current = sc.scrollTop;
+    setMoved(true);
     setDir(nextDir);
     setSel(d);
   };
+  // M33:从网格点进大图时沿用了网格的滚动位置,照片顶部被滚出屏外(看起来"显示不全")
+  useLayoutEffect(() => {
+    const sc = bodyRef.current?.parentElement;
+    if (sc) sc.scrollTop = selOk ? 0 : gridTop.current;
+  }, [selOk]);
 
   const selItem = selOk ? list.find((c) => c.date === selOk) : undefined;
 
@@ -155,7 +177,7 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
       open={open}
       onClose={onClose}
       z={55}
-      maxW={640}
+      maxW={s.layout === "wide" ? 920 : 640}
       tall
       header={
         selItem ? (
@@ -194,7 +216,8 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
     >
       <div
         key={selOk ?? "grid"}
-        className={dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : "animate-swap"}
+        ref={bodyRef}
+        className={dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : moved ? "animate-swap" : undefined}
       >
       {selOk ? (
         <Viewer list={list} date={selOk} onDate={(d, nd) => openDate(d, nd ?? 0)} onBack={() => openDate(null, 0)} onClose={onClose} />
@@ -204,11 +227,11 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
             <Empty emoji="📷">还没有打卡,点右上角相机开始</Empty>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-4">
+              <div className="grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-4 lg:grid-cols-5">
                 {list.slice(0, shown).map((c) => {
                   return (
                     <button key={c.id} type="button" onClick={() => openDate(c.date, 0)} className="doodle-sm press relative aspect-[3/4] overflow-hidden bg-white !p-0" aria-label={`${c.date} 的打卡`}>
-                      {c.file ? <PhotoImg c={c} /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{c.weather ? <WxIcon code={c.weather.code} size={48} /> : "🌡️"}</div>}
+                      {c.file ? <PhotoImg c={c} className="absolute inset-0" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{c.weather ? <WxIcon code={c.weather.code} size={48} /> : "🌡️"}</div>}
                       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/70 to-transparent px-1.5 pt-4 pb-1 text-[11px] font-black text-white">
                         <span>{c.date.slice(5).replace("-", "/")}</span>
                         <span>

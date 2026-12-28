@@ -1,4 +1,5 @@
 import { WxIcon } from "@/components/art/WeatherArt";
+import { useState, type ReactNode } from "react";
 import type { Checkin, Weather } from "@/types";
 import { usePhoto } from "@/lib/media";
 import { fmtTemp, wmo } from "@/lib/weather";
@@ -46,6 +47,8 @@ export function WeatherDetail({ c }: { c: Checkin }) {
 /** 打卡照片:本地有就显示;没有时占位(☁️ 云端 / 天气 emoji)。remote=true 才会去 bucket 下载 */
 export function PhotoImg({ c, remote = false, className, fit = "cover" }: { c: Checkin; remote?: boolean; className?: string; fit?: "cover" | "contain" }) {
   const p = usePhoto(c, remote);
+  // 挂载时已经有图(缓存命中)就不做淡入,避免翻页/重开时闪一下
+  const [instant] = useState(() => !!p.url);
   const w = c.weather ? wmo(c.weather.code) : null;
   if (p.url) {
     return (
@@ -53,10 +56,8 @@ export function PhotoImg({ c, remote = false, className, fit = "cover" }: { c: C
       <img
         src={p.url}
         alt={`${c.date} 穿搭`}
-        decoding="async"
-        loading="lazy"
         draggable={false}
-        className={cn("img-in h-full w-full", fit === "cover" ? "object-cover" : "object-contain", className)}
+        className={cn(!instant && "img-in", "h-full w-full", fit === "cover" ? "object-cover" : "object-contain", className)}
       />
     );
   }
@@ -64,17 +65,31 @@ export function PhotoImg({ c, remote = false, className, fit = "cover" }: { c: C
     <div
       className={cn(
         "flex h-full w-full flex-col items-center justify-center gap-1 bg-sky/40 text-center",
-        p.status === "loading" && "animate-pulse",
         className
       )}
     >
-      <span className={cn("text-4xl", p.status === "loading" && "animate-pulse")}>{p.status === "loading" ? "⏳" : p.status === "cloud" ? "☁️" : p.status === "error" ? "⚠️" : (c.weather ? <WxIcon code={c.weather.code} size={44} /> : "🌡️")}</span>
+      <span className={cn("text-4xl", p.status === "loading" && "late-in")}>{p.status === "loading" ? "⏳" : p.status === "cloud" ? "☁️" : p.status === "error" ? "⚠️" : (c.weather ? <WxIcon code={c.weather.code} size={44} /> : "🌡️")}</span>
       {p.status === "error" && p.err && <span className="px-2 text-[11px] font-bold text-ink-soft">{p.err}</span>}
       {p.status === "error" && (
         <button type="button" onClick={p.retry} className="doodle-sm press bg-white px-2 py-0.5 text-xs font-black">
           重试
         </button>
       )}
+    </div>
+  );
+}
+
+/**
+ * 大图舞台:按照片真实宽高比算出尺寸,整张完整显示。
+ * M33:旧写法 `aspect-[3/4] max-h-[58dvh] w-full` 在横屏/Pad 上比例被压坏,
+ * 图片靠百分比 h-full 定高,部分安卓内核算成 auto → 下半身被裁掉。
+ * 现在只限宽(由可用高度反推),图片绝对定位铺满,不依赖百分比高度。
+ */
+export function PhotoStage({ c, maxH, maxW, children }: { c: Checkin; maxH: string; maxW: string; children?: ReactNode }) {
+  const ratio = c.file && c.w && c.h ? c.w / c.h : 3 / 4;
+  return (
+    <div className="doodle relative mx-auto shrink-0 overflow-hidden bg-white !p-0" style={{ width: `min(100%, ${maxW}, calc(${maxH} * ${ratio.toFixed(4)}))`, aspectRatio: ratio }}>
+      {children ?? <PhotoImg c={c} remote fit="contain" className="absolute inset-0" />}
     </div>
   );
 }
