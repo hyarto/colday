@@ -7,6 +7,7 @@ import { dom, weekdayLabel } from "@/lib/date";
 import { cn } from "@/utils/cn";
 import { QuickTiles } from "./QuickTiles";
 import { Icon } from "./Icon";
+import { isDarkColor } from "@/lib/palette";
 
 export function TodayCard() {
   const { idx, today, currency, db } = useStore();
@@ -50,12 +51,19 @@ export function TodayCard() {
                   return (
                     <span
                       key={a.id}
+                      title={`${a.name}${done ? " 已完成" : " 待完成"}`}
                       className={cn(
-                        "h-4 w-4 rounded-full border-2 transition-colors duration-150",
-                        done ? "animate-pop border-ink" : "border-dashed border-ink/50 bg-white/75"
+                        "flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 transition-colors duration-150",
+                        done ? "animate-pop border-ink" : "border-ink/45 bg-white"
                       )}
                       style={done ? { background: a.color } : undefined}
-                    />
+                    >
+                      {done ? (
+                        <Icon n="check" size={11} sw={4.5} className={isDarkColor(a.color) ? "text-white" : "text-ink"} />
+                      ) : (
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />
+                      )}
+                    </span>
                   );
                 })}
               </div>

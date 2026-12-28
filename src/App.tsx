@@ -255,7 +255,7 @@ function SideNav() {
             style={{ background: on && !pill ? t.color : "transparent" }}
           >
             <span key={on ? "on" : "off"} className={cn("flex", on && "animate-wiggle")}>
-              <Icon n={t.icon} size={26} />
+              <Icon n={t.icon} size={26} duo={on} />
             </span>
             <span className="text-[11px] font-black">{t.label}</span>
           </button>
@@ -330,7 +330,7 @@ function BottomNav() {
                 style={{ background: on && !pill ? t.color : "transparent" }}
               >
                 <span key={on ? "on" : "off"} className={cn("flex", on && "animate-wiggle")}>
-                  <Icon n={t.icon} size={24} />
+                  <Icon n={t.icon} size={24} duo={on} />
                 </span>
               </span>
               <span className={cn("text-[10.5px] font-black transition-colors duration-150", on ? "text-ink" : "text-ink/50")}>{t.label}</span>

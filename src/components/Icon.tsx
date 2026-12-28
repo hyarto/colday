@@ -13,8 +13,8 @@ const P: Record<string, ReactNode> = {
   trend: <path d="M3.5 17 9 11.5l4 4L20.5 7M15 7h5.5v5.5" />,
   gear: (
     <>
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+      <path d="M10.31 5.21 10.53 2.72 13.47 2.72 13.69 5.21 15.61 6.0 17.53 4.4 19.6 6.47 18.0 8.39 18.79 10.31 21.28 10.53 21.28 13.47 18.79 13.69 18.0 15.61 19.6 17.53 17.53 19.6 15.61 18.0 13.69 18.79 13.47 21.28 10.53 21.28 10.31 18.79 8.39 18.0 6.47 19.6 4.4 17.53 6.0 15.61 5.21 13.69 2.72 13.47 2.72 10.53 5.21 10.31 6.0 8.39 4.4 6.47 6.47 4.4 8.39 6.0z" />
+      <circle cx="12" cy="12" r="3" />
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
@@ -126,8 +126,16 @@ const P: Record<string, ReactNode> = {
 
 export type IconName = keyof typeof P;
 
+/** duo:线标下垫一层色块(导航选中态用),让图标更饱满 */
+const TONE: Partial<Record<IconName, ReactNode>> = {
+  home: <path d="M5.500 9.500 12 4l6.500 5.500V20h-5v-5.500h-3V20h-5z" />,
+  trend: <path d="M3.500 17 9 11.500l4 4L20.500 7v13h-17z" />,
+  gear: <path fillRule="evenodd" d="M10.31 5.21 10.53 2.72 13.47 2.72 13.69 5.21 15.61 6.0 17.53 4.4 19.6 6.47 18.0 8.39 18.79 10.31 21.28 10.53 21.28 13.47 18.79 13.69 18.0 15.61 19.6 17.53 17.53 19.6 15.61 18.0 13.69 18.79 13.47 21.28 10.53 21.28 10.31 18.79 8.39 18.0 6.47 19.6 4.4 17.53 6.0 15.61 5.21 13.69 2.72 13.47 2.72 10.53 5.21 10.31 6.0 8.39 4.4 6.47 6.47 4.4 8.39 6.0zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z" />,
+};
+
 export function Icon({
   n,
+  duo,
   size = 22,
   sw = 2.4,
   className,
@@ -136,6 +144,7 @@ export function Icon({
   size?: number;
   sw?: number;
   className?: string;
+  duo?: boolean;
 }) {
   return (
     <svg
@@ -150,6 +159,11 @@ export function Icon({
       className={className}
       aria-hidden
     >
+      {duo && TONE[n] && (
+        <g fill="#fff" stroke="none">
+          {TONE[n]}
+        </g>
+      )}
       {P[n]}
     </svg>
   );
