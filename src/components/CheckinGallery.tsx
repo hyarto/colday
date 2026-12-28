@@ -67,10 +67,16 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
 
   return (
     <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className={wide ? "flex items-start gap-4" : undefined}>
-      <div className={wide ? "sticky top-0 flex shrink-0 items-center justify-center" : "relative mb-3 flex items-center justify-center"} style={wide ? { width: `min(460px, 46vw, calc(${maxH} * ${(c.file && c.w && c.h ? c.w / c.h : 3 / 4).toFixed(4)}))` } : undefined}>
-        <PhotoStage c={c} maxH={maxH} maxW={wide ? "100%" : "420px"}>
-          {hasPhoto ? undefined : <div className="absolute inset-0 flex items-center justify-center bg-sky/30 text-7xl">{c.weather ? <WxIcon code={c.weather.code} size={120} /> : <Doo e="🌡️" size={96} />}</div>}
-        </PhotoStage>
+      <div className={wide ? "sticky top-0 flex shrink-0 items-center justify-center" : "relative mb-3 flex items-center justify-center"} style={wide ? { width: `min(460px, 46vw, calc(${maxH} * ${(c.file && c.w && c.h ? c.w / c.h : hasPhoto ? 3 / 4 : 1.6).toFixed(4)}))` } : undefined}>
+        {hasPhoto ? (
+          <PhotoStage c={c} maxH={maxH} maxW={wide ? "100%" : "420px"} />
+        ) : (
+          // M34:没有照片时用矮一些的天气场景卡,不再占一整屏竖版空框(天气数据能直接看到)
+          <div className="doodle relative mx-auto flex aspect-[16/10] w-full max-w-[420px] flex-col items-center justify-center gap-1 overflow-hidden bg-sky/30 !p-0">
+            <span className="relative">{c.weather ? <WxIcon code={c.weather.code} size={120} /> : <Doo e="🌡️" size={96} />}</span>
+            <span className="relative text-xs font-black text-ink-soft">这天只记了天气</span>
+          </div>
+        )}
         {older && <RoundBtn icon="left" size={40} onClick={() => onDate(older.date, -1)} label="更早一天" className="absolute left-0" />}
         {newer && <RoundBtn icon="right" size={40} onClick={() => onDate(newer.date, 1)} label="更近一天" className="absolute right-0" />}
       </div>
