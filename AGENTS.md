@@ -13,10 +13,13 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 多主题动态背景(设置里切换)
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
 
-## 进行中:M34(图标/绘图检查升级)
+## 最近完成:M34(图标/绘图检查升级)
 - 进度看 `TODO.md` M34。画作总览:`npm i --no-save esbuild && node scripts/preview-art.mjs`(输出 `.preview/`,含越界/缺图检查)。
 - **画风规矩**:界面装饰图标不要直接写系统 emoji,用 `<Doo e="📝" />`(`components/art/Doo.tsx`,按字符映射手绘图;新字符先在里面补画)。
   placeholder 只能放字符串 → 写文字。新增涂鸦跑一次总览脚本,必须 `clipped=无 overlap=无`。
+  同名涂鸦只在一个库里定义(M34 删掉了 doodles.tsx 里被 REFINED 覆盖的死代码)。
+- **真机/浏览器走查法**:`npm i playwright` 装在 /tmp/pw,`npx playwright install chromium`;系统库按下文 M33 的 apt download 法解到 /tmp/libs,
+  中文/emoji 字体(fonts-noto-cjk)拷到 `~/.fonts`;往 localStorage 灌 `colday:db:v1` 测试数据后对 `next start` 截图。
 
 ## 最近完成:M33(动画审计 / 安卓闪屏 / OOTD 显示)
 - 已推送;**安卓真机效果尚未确认**,见 `TODO.md` M33「待真机确认」。

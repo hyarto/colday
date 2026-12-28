@@ -1,6 +1,6 @@
 # TODO / 里程碑
 
-## 🔲 M34 — 全部图标 / SVG / 绘图检查与视觉升级 + 顺手修 bug
+## ✅ M34 — 全部图标 / SVG / 绘图检查与视觉升级 + 顺手修 bug
 > 用户需求:检查应用内所有 icon/svg/绘图,视觉升级 + 修 bug + polish,**维持可爱元气画风**。小步提交推送。
 > 目检工具:`node scripts/preview-art.mjs`(总览图 + 越界/缺图检查);真实界面用 /tmp/pw 的 Playwright(见 AGENTS.md)。
 - [x] M34.1 审查工具 + 基线记录
@@ -9,9 +9,11 @@
 - [x] M34.4 齿轮重画(原来像太阳);导航选中态双色填充(`Icon duo`);今日待办圆点改为「色点/彩色打勾」(原虚线圆小尺寸像碎菱形)
 - [x] M34.5 界面内装饰性系统 emoji → 手绘 `components/art/Doo.tsx`(toast/分段/页签/天气指标/空态/设置页;用户自选 emoji 图标与 emoji 选择器保持原样)
 - [x] M34.5b 真实浏览器走查(360/390/1280、主题、弹层、空状态);修:360px 趋势天气卡头部挤压;回看页「无照片打卡」占一整屏空框
-- [ ] M34.6 全量验证(typegen/tsc/build/build_and_start/静态导出)+ 文档收尾
+- [x] M34.6 全量验证通过:typegen / tsc / Node build / `STATIC_EXPORT=1` / `wrangler deploy --dry-run` / build_and_start / 5 个单测
+- [ ] 待真机确认:iOS/安卓上手绘小图标清晰度、夜晚/雪天动效、导航双色选中态
 
 基线结论:PWA 图标(16 张)、心情脸、空状态插画质量好,**保持不动**。
+未做的后续想法:设置页 HF 诊断里的符号串(🚀 ✗ → 🌐 等)仍是 emoji;placeholder「😎 ＋ 任意表情」保留(表情输入框)。
 
 ## ✅ M33 — 全站动画检查:安卓闪屏 / OOTD 显示不全 / bug 修复 + polish
 > 用户反馈:iOS Safari「天气→看 OOTD 图」几乎正常;**安卓 Chrome 经常闪屏**;天气页打开的 OOTD **显示不完全**(大屏横屏 / Pad,主页进入正常);**天气卡展开时整页卡片闪烁**。要求保持可爱元气画风,做一点 push 一点。
