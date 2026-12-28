@@ -13,8 +13,8 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 多主题动态背景(设置里切换)
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
 
-## 当前进行中:M32(安卓渲染修复 + 绘图 polish)
-- 进度以 `TODO.md` 的 M32 勾选为准;中断后从第一个未勾项继续。
+## 最近完成:M32(安卓渲染修复 + 绘图 polish)
+- 代码已完成并推送;**安卓真机效果尚未确认**,见 `TODO.md` M32 的「待真机确认」。
 
 ## feat/ 提案与缺陷台账(跨对话工作台,优先读)
 - **新对话开始的读取顺序**:`AGENTS.md`(本文件) → `TODO.md` → `feat/README.md` → 需要时再进 `feat/BUGS.md` / `feat/FEATURES.md` / `feat/AUDIT.md`。
@@ -202,3 +202,4 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 布局:**不要用 CSS `columns`**(用显式两列);矮屏用 `short:` / `squat:` 变体(`globals.css`,JS 侧 `lib/useMedia.ts` 的 `SQUAT`)。
 - 绘图(M32.4):心情 `art/MoodFace`、记账分类 `art/CatIcon`、天气 `art/WeatherArt`(小尺寸 `WxIcon`);界面上不要再直接渲染这三类系统 emoji(纯文本场景除外)。涂鸦的主色 `c` 现在是 `url(#渐变)`,图标绘制函数里**不要对 c 做字符串拼接**。
 - 空状态用 `art/Illus`(`Empty` 组件支持 `art=`),不要再放单个大 emoji。
+- 视觉复核方法(M32):`/tmp` 里装 playwright chromium,缺的系统库用自定义目录 `apt-get -o Dir::State::Lists=… -o Dir::Cache=… update/download` + `dpkg-deb -x`;在 844×390 / 1280×800 / 390×844 灌数据截图(脚本不入库)。
