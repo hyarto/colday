@@ -13,8 +13,15 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 多主题动态背景(设置里切换)
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
 
-## 进行中:M33(全站动画检查 / 安卓闪屏)
-- 进度以 `TODO.md` 的 M33 清单为准,从第一个未勾选项继续。
+## 最近完成:M33(动画审计 / 安卓闪屏 / OOTD 显示)
+- 已推送;**安卓真机效果尚未确认**,见 `TODO.md` M33「待真机确认」。
+- **动画规矩(新增动画时遵守)**:
+  - 一次性入场动画用 `backwards`,不要 `both/forwards`(播完图层常驻 → 安卓合成层爆炸);前提是元素静止样式 = 动画终点。
+  - 安卓降级开关 `html.lite-fx`(`layout.tsx` 首帧脚本 + `lib/platform.ts`);不做逐帧高度动画(折叠面板加 `fold` / `fold-open` 类;JS 高度动画先判 `isLiteFx()`)。
+  - 弹层类 UI 用 `holdOverlay()` 暂停底层循环动画(`Sheet`、`CheckinSheet` 已接),不要靠摘类名暂停(会跳位)。
+  - transform 动画对 inline 元素无效(加 `inline-block`);SVG 内带 rotate/scale 必须设 `transform-box: fill-box; transform-origin: center`。
+  - 大图用 `WeatherBits.PhotoStage`(限宽保比例),不要 `aspect-* + max-h + h-full` 组合。照片 URL 走 `usePhoto` 的引用计数缓存。
+- **本地复现法**:Playwright + Chromium 装在 /tmp;缺系统库时 `apt-get -o Dir::State::Lists=/tmp/apt/lists -o Dir::Cache=/tmp/apt/cache update && ... download <pkg>` 后 `dpkg-deb -x` 到 /tmp/libs;用 CDP `LayerTree` 数合成层。
 
 ## 最近完成:M32(安卓渲染修复 + 绘图 polish)
 - 代码已完成并推送;**安卓真机效果尚未确认**,见 `TODO.md` M32 的「待真机确认」。
