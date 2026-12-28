@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
 import { useStore } from "@/lib/store";
-import { useUI } from "@/lib/uiCtx";
 import { SceneArt } from "./SceneArt";
 import { patternOf, themeOf, type ParticleKind, type Theme } from "@/lib/themes";
 
@@ -155,9 +154,9 @@ function ParticleArt({ kind, variant, size, theme }: { kind: ParticleKind; varia
 
 export function Backdrop() {
   const { prefs } = useStore();
-  const { camOpen } = useUI();
   const theme = themeOf(prefs.theme);
-  const animated = prefs.bgAnim && !camOpen;
+  // M33:弹层/相机打开时由 CSS 原地暂停(以前相机打开会摘掉类名,关掉后粒子整体跳位)
+  const animated = prefs.bgAnim;
 
   useEffect(() => applyTheme(theme), [theme]);
 

@@ -2,6 +2,7 @@ import { Illus, type IllusKind } from "./art/Illus";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import { useStore } from "@/lib/store";
+import { holdOverlay } from "@/lib/platform";
 import { Icon, type IconName } from "./Icon";
 
 /* ───── 弹层 ───── */
@@ -120,6 +121,7 @@ export function Sheet({
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     sheetStack.push(uid);
+    const release = holdOverlay();
     const box = boxRef.current;
     const focusables = () =>
       Array.from(box?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter((el) => el.offsetParent !== null || el === document.activeElement);
@@ -158,6 +160,7 @@ export function Sheet({
     window.addEventListener("keydown", h);
     return () => {
       window.removeEventListener("keydown", h);
+      release();
       const i = sheetStack.lastIndexOf(uid);
       if (i >= 0) sheetStack.splice(i, 1);
       // 延迟到当前按键周期与退场动画结束后再归还焦点，避免 Enter 尾事件重新触发背后按钮，也不抢新开弹层的焦点

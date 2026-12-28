@@ -1,3 +1,4 @@
+import { holdOverlay } from "@/lib/platform";
 import { Illus } from "./art/Illus";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
@@ -31,6 +32,8 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
   const s = useStore();
   const { today, db, prefs, toast } = s;
   const prev = db.checkins?.[today] && !db.checkins[today].deleted ? db.checkins[today] : undefined;
+
+  useEffect(() => (open ? holdOverlay() : undefined), [open]);
 
   const [phase, setPhase] = useState<Phase>("starting");
   const [facing, setFacing] = useState<"user" | "environment">("user");

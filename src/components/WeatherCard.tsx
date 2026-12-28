@@ -645,7 +645,7 @@ export function WeatherCard() {
             setDetailOpen((o) => !o);
           }
         }}
-        className="relative flex cursor-pointer items-center gap-2.5 border-b-[2.5px] border-ink px-3 py-2.5 transition-all duration-300"
+        className="relative flex cursor-pointer items-center gap-2.5 border-b-[2.5px] border-ink px-3 py-2.5"
         style={{ background: pal.headerBg }}
       >
         {/* 主题轻印底纹叠层 */}
@@ -748,7 +748,7 @@ export function WeatherCard() {
 
       {/* 可折叠明细抽屉：默认收起，点击顶栏或提示条平滑展开 */}
       <div
-        className={cn("grid transition-[grid-template-rows,opacity]", motion, !detailOpen && "pointer-events-none")}
+        className={cn("fold grid transition-[grid-template-rows,opacity]", motion, detailOpen ? "fold-open" : "pointer-events-none")}
         style={{ gridTemplateRows: detailOpen ? "1fr" : "0fr", opacity: detailOpen ? 1 : 0 }}
         aria-hidden={!detailOpen}
       >
@@ -908,7 +908,7 @@ export function WeatherCard() {
                       aria-pressed={sel}
                       onClick={() => setSelected(d.date)}
                       className={cn(
-                        "press relative flex w-[62px] shrink-0 flex-col items-center rounded-2xl border-2 px-1 py-1.5 transition-all duration-150",
+                        "press relative flex w-[62px] shrink-0 flex-col items-center rounded-2xl border-2 px-1 py-1.5 transition-[transform,box-shadow,background-color,border-color] duration-150",
                         sel ? "border-ink shadow-hard-sm" : isT ? "border-ink/55" : "border-ink/15",
                         !sel && past && "text-ink/80"
                       )}

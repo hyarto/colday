@@ -3,6 +3,7 @@ import { WxIcon } from "@/components/art/WeatherArt";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { KEYS, safeGet, safeSet } from "@/lib/storage";
 import { followExpand } from "@/lib/scroll";
+import { isLiteFx } from "@/lib/platform";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { addDays, addMonths, dom, fmtYM, monthStart, weekStart, WEEK_CN } from "@/lib/date";
@@ -57,6 +58,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
     const to = el.scrollHeight;
     if (Math.abs(to - from) <= 4) return;
     const expanding = to > from;
+    if (isLiteFx()) return followExpand(box.current, { pad: 14, expand: expanding }); // 安卓不做逐帧高度动画
     el.style.height = `${from}px`;
     el.style.overflow = "hidden";
     void el.offsetHeight;

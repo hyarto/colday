@@ -270,21 +270,21 @@ button {
   .chart-bar-up {
     transform-box: fill-box;
     transform-origin: center bottom;
-    animation: barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .chart-bar-right {
     transform-origin: left center;
-    animation: barRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: barRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .chart-arc-in {
-    animation: arcIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: arcIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .chart-line-in {
     stroke-dasharray: 100;
-    animation: lineDraw 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: lineDraw 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .stagger-cards > * {
-    animation: swapIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: swapIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .stagger-cards > *:nth-child(2) { animation-delay: 26ms; }
   .stagger-cards > *:nth-child(3) { animation-delay: 52ms; }
@@ -441,6 +441,21 @@ button {
 .sheet-tall {
   height: calc(100dvh - 3.5rem - env(safe-area-inset-top));
 }
+
+/* ───── M33:渲染减负 ───── */
+/* 弹层盖住时,底下的循环动画原地暂停(不移除类名,关掉弹层后不跳位) */
+html[data-overlay] .bd-root *,
+html[data-overlay] main :is(.animate-floaty, .animate-pulse, .wx-spin, .wx-pulse, .wx-drift, .wx-drift-slow, .wx-rain, .wx-snow, .wx-flash, .wx-live) {
+  animation-play-state: paused !important;
+}
+/* 安卓:整个应用壳先自成一层,背景粒子在下面动时不会把上面的内容逐块提升成合成层 */
+.lite-fx .app-shell { transform: translateZ(0); }
+/* 安卓:三个 62vmax 光斑的缓慢漂移几乎看不出,却要常驻 3 张大图层 → 静止 */
+.lite-fx .bd-blob { animation: none; }
+/* 安卓:折叠面板不做逐帧高度动画(整页卡片每帧重排重绘 → 闪烁),高度一步到位,内容轻轻滑入 */
+.lite-fx .fold { transition: none !important; }
+.lite-fx .fold * { transition-property: color, background-color, border-color; }
+.lite-fx .fold-open > div > div { animation: swapIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 
 /* M32:小图标里的天气插画保持静止(省电,且日历里几十个同时动会掉帧) */
 .wx-still * { animation: none !important; }

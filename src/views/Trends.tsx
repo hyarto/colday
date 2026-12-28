@@ -447,7 +447,7 @@ export default function Trends() {
                 style={{
                   height: Math.max(Math.round((v / wkMax) * 96), 6),
                   background: i === wkTop && v > 0 ? "#ffd23f" : i >= 5 ? "#ff8fc7" : "#55b8ff",
-                  animation: `barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms both`,
+                  animation: `barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms backwards`,
                 }}
               />
               <span className="text-xs font-black">{WEEK_CN[i]}</span>

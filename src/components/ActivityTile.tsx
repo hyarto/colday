@@ -140,6 +140,7 @@ export function ActivityTile({
             <span
               key={i}
               className="burst-dot rounded-full border border-ink"
+              onAnimationEnd={i === 0 ? () => setTimeout(() => setBurst(0), 80) : undefined}
               style={
                 {
                   width: p.s,

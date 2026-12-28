@@ -351,7 +351,7 @@ function Shell() {
     <MediaSync />
     <Backdrop />
     <div
-      className={cn("fixed inset-0 z-[1] flex overflow-hidden", wide ? "flex-row" : "flex-col")}
+      className={cn("app-shell fixed inset-0 z-[1] flex overflow-hidden", wide ? "flex-row" : "flex-col")}
       style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: wide ? "env(safe-area-inset-left)" : 0 }}
     >
       {/* 顶栏 / 侧栏 */}

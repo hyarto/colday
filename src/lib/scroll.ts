@@ -1,3 +1,5 @@
+import { isLiteFx } from "./platform";
+
 function findScroller(el: HTMLElement): HTMLElement | null {
   let node = el.parentElement;
   while (node) {
@@ -27,6 +29,19 @@ export function followExpand(
 
   const getScRect = () =>
     scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+
+  // M33 安卓:面板高度是一步到位的,只需在下一帧做一次原生平滑滚动,不逐帧改 scrollTop
+  if (isLiteFx()) {
+    const id = requestAnimationFrame(() => {
+      if (!el.isConnected) return;
+      const r = el.getBoundingClientRect();
+      const sc = getScRect();
+      const head = r.top - (sc.top + pad);
+      const dy = expand ? Math.max(Math.min(0, head), Math.min(r.bottom + pad - sc.bottom, head)) : Math.min(0, head);
+      if (Math.abs(dy) > 1) target.scrollBy({ top: dy, behavior: "smooth" });
+    });
+    return () => cancelAnimationFrame(id);
+  }
 
   const elRect0 = el.getBoundingClientRect();
   const scRect0 = getScRect();

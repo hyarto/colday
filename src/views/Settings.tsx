@@ -77,7 +77,7 @@ function Panel({
       )}
       {collapsible ? (
         <div
-          className={cn("grid transition-[grid-template-rows,opacity]", motion, !open && "pointer-events-none")}
+          className={cn("fold grid transition-[grid-template-rows,opacity]", motion, open ? "fold-open" : "pointer-events-none")}
           style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0 }}
           aria-hidden={!open}
         >

@@ -107,7 +107,7 @@ export function BarChart({
             <g
               style={{
                 transformOrigin: `${x + bw / 2}px ${y(0)}px`,
-                animation: `barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${i * 22}ms both`,
+                animation: `barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${i * 22}ms backwards`,
               }}
             >
               {b.segs.map((s, k) => {
@@ -143,7 +143,7 @@ export function BarChart({
                 fontSize={10}
                 fontWeight={800}
                 fill={INK}
-                style={{ animation: `fade 0.25s ease-out ${120 + i * 22}ms both` }}
+                style={{ animation: `fade 0.25s ease-out ${120 + i * 22}ms backwards` }}
               >
                 {format(total)}
               </text>
