@@ -1,3 +1,4 @@
+import { Illus, type IllusKind } from "./art/Illus";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import { useStore } from "@/lib/store";
@@ -429,10 +430,10 @@ export function SectionTitle({ icon, children, right }: { icon?: ReactNode; chil
   );
 }
 
-export function Empty({ emoji = "🫧", children }: { emoji?: string; children?: ReactNode }) {
+export function Empty({ emoji = "🫧", art, children }: { emoji?: string; art?: IllusKind; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 py-8 text-ink-soft">
-      <div className="animate-floaty text-5xl">{emoji}</div>
+      <div className="animate-floaty text-5xl">{art ? <Illus kind={art} size={140} /> : emoji}</div>
       {children && <div className="text-sm font-bold">{children}</div>}
     </div>
   );

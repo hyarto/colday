@@ -1,3 +1,4 @@
+import { Crown, Illus } from "@/components/art/Illus";
 import { CatIcon } from "@/components/art/CatIcon";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
@@ -75,7 +76,7 @@ function PaceRow({ p }: { p: Pace }) {
       <div className="min-w-0 flex-1">
         <div className="relative h-4 rounded-full border-2 border-ink bg-cream">
           <div
-            className="chart-bar-right absolute inset-y-0 left-0 rounded-full border-r-2 border-ink transition-all"
+            className="chart-bar-right bar-gloss absolute inset-y-0 left-0 rounded-full border-r-2 border-ink transition-all"
             style={{ width: `${Math.min(100, (p.actual / max) * 100)}%`, background: fill }}
           />
           {/* 按进度应有位置 */}
@@ -258,7 +259,7 @@ export default function Trends() {
             </div>
           </>
         ) : (
-          <div className="py-8 text-center text-5xl opacity-60">📊</div>
+          <Illus kind="chart" size={150} className="mx-auto my-4" />
         )}
       </Card>
 
@@ -332,7 +333,7 @@ export default function Trends() {
             )}
           </>
         ) : (
-          <div className="py-8 text-center text-5xl opacity-60">💸</div>
+          <Illus kind="money" size={150} className="mx-auto my-4" />
         )}
       </Card>
 
@@ -390,7 +391,7 @@ export default function Trends() {
               </div>
             </div>
           )}
-          {idx.acts.length === 0 && <div className="py-6 text-center text-5xl opacity-60">🎯</div>}
+          {idx.acts.length === 0 && <Illus kind="target" size={140} className="mx-auto my-3" />}
         </div>
       </Card>
 
@@ -428,7 +429,7 @@ export default function Trends() {
               </div>
             );
           })}
-          {actData.length === 0 && <div className="py-6 text-center text-5xl opacity-60">🔮</div>}
+          {actData.length === 0 && <Illus kind="crystal" size={140} className="mx-auto my-3" />}
         </div>
       </Card>
 
@@ -438,11 +439,11 @@ export default function Trends() {
           {wk.map((v, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
               <span className="relative text-[11px] font-black tabular-nums">
-                {i === wkTop && v > 0 && <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-base">👑</span>}
+                {i === wkTop && v > 0 && <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-base leading-none"><Crown size={20} /></span>}
                 {v || ""}
               </span>
               <div
-                className="w-full origin-bottom rounded-t-xl border-2 border-ink"
+                className="bar-shine w-full origin-bottom rounded-t-xl border-2 border-ink"
                 style={{
                   height: Math.max(Math.round((v / wkMax) * 96), 6),
                   background: i === wkTop && v > 0 ? "#ffd23f" : i >= 5 ? "#ff8fc7" : "#55b8ff",

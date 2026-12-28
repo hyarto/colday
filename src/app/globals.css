@@ -239,6 +239,20 @@ button {
     border-radius: 14px 0 0 0;
     pointer-events: none;
   }
+  /* 进度条 / 柱子的糖果高光 */
+  .bar-gloss::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 7px;
+    top: 2px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .bar-shine {
+    box-shadow: inset 4px 3px 0 rgba(255, 255, 255, 0.5), inset -3px 0 0 rgba(43, 42, 51, 0.1);
+  }
   .burst-dot {
     position: absolute;
     left: 50%;

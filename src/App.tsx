@@ -1,3 +1,4 @@
+import { Illus } from "@/components/art/Illus";
 import { useLayoutEffect, useRef, useState } from "react";
 import { StoreProvider, useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
@@ -149,7 +150,9 @@ function Welcome() {
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
       <div className="absolute inset-0 animate-fade bg-ink/50" />
       <div className="doodle relative max-h-[calc(100dvh-2rem)] w-full max-w-sm animate-sheet overflow-y-auto bg-paper p-5">
-        <div className="animate-floaty mb-3 text-center text-6xl">🌈</div>
+        <div className="animate-floaty mb-3 flex justify-center">
+          <Illus kind="welcome" size={190} />
+        </div>
         <div className="mb-4 flex justify-center">
           <Logo />
         </div>

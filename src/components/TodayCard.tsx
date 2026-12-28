@@ -1,3 +1,4 @@
+import { Crown } from "./art/Illus";
 import { WxIcon } from "@/components/art/WeatherArt";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
@@ -38,7 +39,7 @@ export function TodayCard() {
               <span className="whitespace-nowrap">今天</span>
               {allDone && (
                 <span className="animate-pop inline-flex items-center text-base leading-none" title="今日预定活动已全清">
-                  👑
+                  <Crown size={22} />
                 </span>
               )}
             </div>

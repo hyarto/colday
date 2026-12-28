@@ -130,7 +130,7 @@ export function SearchSheet({ onClose, open = true }: { onClose: () => void; ope
       )}
 
       {hits.length === 0 ? (
-        <Empty emoji={kw ? "🔍" : "📝"}>{kw ? `没有找到「${q.trim()}」` : "还没有相关记录"}</Empty>
+        <Empty art={kw ? "search" : "note"}>{kw ? `没有找到「${q.trim()}」` : "还没有相关记录"}</Empty>
       ) : (
         <div className="space-y-2 pb-2">
           {hits.slice(0, MAX_HITS).map((h) => {

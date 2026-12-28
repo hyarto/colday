@@ -117,8 +117,8 @@ export function BarChart({
                 acc += s.v;
                 const first = k === 0;
                 return (
+                  <g key={k}>
                   <rect
-                    key={k}
                     x={x}
                     y={y1}
                     width={bw}
@@ -130,6 +130,8 @@ export function BarChart({
                     strokeWidth={2}
                     strokeDasharray={s.ghost || b.fc ? "4 3" : undefined}
                   />
+                  {!s.ghost && !b.fc && h >= 9 && <rect x={x + 4} y={y1 + 3} width={4} height={h - 6} rx={2} fill="#fff" opacity={0.55} />}
+                  </g>
                 );
               })}
             </g>
@@ -212,6 +214,7 @@ export function Donut({
             acc += len;
             return el;
           })}
+        {total > 0 && <circle cx={size / 2} cy={size / 2} r={r + 5} fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeDasharray={`${c * 0.16} ${c * 2}`} strokeDashoffset={-c * 0.62} opacity={0.7} />}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
     </div>
@@ -241,6 +244,7 @@ export function MiniTrend({
   const lastA = vals.length - 1;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }}>
+      {vals.length > 1 && <path d={`${line(vals, 0)}L${px(vals.length - 1).toFixed(1)},${H - 2}L${px(0).toFixed(1)},${H - 2}Z`} fill={color} opacity={0.18} />}
       <path d={line(vals, 0)} pathLength={100} className="chart-line-in" fill="none" stroke={INK} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
       <path d={line(vals, 0)} pathLength={100} className="chart-line-in" fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       {fc.length > 0 && lastA >= 0 && (

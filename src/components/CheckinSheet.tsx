@@ -1,3 +1,4 @@
+import { Illus } from "./art/Illus";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { discardPhoto, encodeFrame, encodeImageFile, photoPath } from "@/lib/media";
@@ -299,7 +300,9 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
         {phase === "starting" && <div className="absolute inset-0 flex items-center justify-center text-5xl"><span className="animate-pulse">📷</span></div>}
         {phase === "nocam" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
-            <div className="text-6xl">🙈</div>
+            <div className="rounded-3xl bg-white/95 p-2">
+              <Illus kind="camera" size={150} />
+            </div>
             <div className="text-base font-black">{camErr}</div>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button type="button" onClick={() => fileRef.current?.click()} className="doodle-sm press flex items-center gap-1.5 bg-mint px-4 py-2 font-black text-ink">
