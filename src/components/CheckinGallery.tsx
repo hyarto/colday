@@ -1,3 +1,4 @@
+import { useOnChange } from "@/lib/hooks";
 import { WxIcon } from "@/components/art/WeatherArt";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
@@ -23,7 +24,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
-  useEffect(() => setConfirmDel(false), [date]);
+  useOnChange(date, () => setConfirmDel(false));
   const prevKey = list[i + 1]?.file;
   const nextKey = list[i - 1]?.file;
   useEffect(() => {

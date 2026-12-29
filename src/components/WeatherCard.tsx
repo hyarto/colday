@@ -1,3 +1,4 @@
+import { useNow, useOnChange } from "@/lib/hooks";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
@@ -455,7 +456,7 @@ function ForecastChart({
 export function WeatherCard() {
   const { db, today, toast, prefs } = useStore();
   const ui = useUI();
-  const theme = useMemo(() => themeOf(prefs.theme), [prefs.theme, prefs.custom]) // eslint-disable-line react-hooks/exhaustive-deps;
+  const theme = useMemo(() => themeOf(prefs.theme), [prefs.theme, prefs.custom]); // eslint-disable-line react-hooks/exhaustive-deps
   const pat = useMemo(() => patternOf(theme), [theme]);
 
   const [data, setData] = useState<ForecastData | null>(() => readCachedForecast());
@@ -465,6 +466,8 @@ export function WeatherCard() {
   const [err, setErr] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>(today);
   const [detailOpen, setDetailOpen] = useState(false);
+  useOnChange(today, () => setSelected(today));
+  const now = useNow();
 
   const cardRef = useRef<HTMLElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -490,7 +493,7 @@ export function WeatherCard() {
   };
 
   useEffect(() => {
-    setSelected(today);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 跨天时拉新预报,loading 状态是取数流程的一部分
     void fetchAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [today]);
@@ -637,7 +640,7 @@ export function WeatherCard() {
           : "降雨概率";
   const humPct = humVal != null ? Math.max(0, Math.min(100, Math.round(humVal))) : null;
   const placeLabel = activeDay.place || data?.place || "附近";
-  const stale = !data || Date.now() - data.fetchedAt > 3600_000;
+  const stale = !data || now - data.fetchedAt > 3600_000;
   const motion = detailOpen
     ? "duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
     : "duration-[180ms] ease-[cubic-bezier(0.4,0,0.2,1)]";

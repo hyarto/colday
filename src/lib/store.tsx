@@ -7,7 +7,9 @@ import {
   useRef,
   useState,
   type ReactNode,
+  useLayoutEffect,
 } from "react";
+import { useOnChange } from "./hooks";
 import { setCustomTheme } from "./themes";
 import { persistDB, readSnaps, takeSnapshot, totalEntries } from "./snapshots";
 import { parseDB } from "./parseDB";
@@ -181,9 +183,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   setCustomTheme(prefs.custom); // 子组件 themeOf() 之前登记
 
   const dbRef = useRef(db);
-  dbRef.current = db;
   const prefsRef = useRef(prefs);
-  prefsRef.current = prefs;
+  // layout effect:早于任何组件的普通 effect,下面读 ref 的地方拿到的都是本次提交的值
+  useLayoutEffect(() => {
+    dbRef.current = db;
+    prefsRef.current = prefs;
+  }, [db, prefs]);
 
   const toastRef = useRef<(text: string, emoji?: string) => void>(() => {});
 
@@ -192,6 +197,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!persistDB(db)) toastRef.current("存储写入失败,请尽快导出备份", "⚠️");
     else {
       takeSnapshot(db);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 必须等落盘成功才记「有过数据」(丢失找回的依据)
       if (totalEntries(db) > 0) setPrefsState((p) => (p.hadData ? p : { ...p, hadData: true }));
     }
   }, [db]);
@@ -508,8 +514,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [replaceDB]);
 
+  const lostList = syncInfo?.lost;
   const restoreLost = useCallback(() => {
-    const list = syncInfo?.lost ?? [];
+    const list = lostList ?? [];
     if (!list.length) return 0;
     takeSnapshot(dbRef.current, true);
     mutate((d, now) => {
@@ -517,11 +524,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
     setSyncInfo((p) => (p ? { ...p, lost: [], overwritten: [] } : p));
     return list.length;
-  }, [syncInfo, mutate]);
+  }, [lostList, mutate]);
 
   // M19:历史活动备注 → 每日综合备注(有活动备注才会动;同步下来旧数据时也会再跑一次)
   useEffect(() => {
     if (!migrateNotes(db, 0)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 迁移要盖当前时间戳,不能放进渲染期
     setDB((cur) => migrateNotes(cur, Date.now()) ?? cur);
     setRev((r) => r + 1);
   }, [db]);
@@ -536,6 +544,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const again = useRef(false);
   const lastRun = useRef(0);
 
+  const rerun = useRef<() => void>(() => {});
   const runSync = useCallback(async (manual = false) => {
     const c = prefsRef.current.sync;
     if (!c.enabled || !c.token || !c.owner || !c.bucket) return;
@@ -573,19 +582,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       busy.current = false;
       if (again.current) {
         again.current = false;
-        setTimeout(() => void runSync(), 800);
+        setTimeout(() => rerun.current(), 800);
       }
     }
   }, []);
+  useLayoutEffect(() => {
+    rerun.current = () => void runSync();
+  }, [runSync]);
   const runManual = useCallback(() => runSync(true), [runSync]);
 
   const syncOn = prefs.sync.enabled && !!prefs.sync.token && !!prefs.sync.owner;
 
+  // 关掉同步时丢掉上次的 ok/error,重新开启后从头显示「同步中」
+  useOnChange(syncOn, () => setSyncSt({ status: "idle" }));
+
   useEffect(() => {
-    if (!syncOn) {
-      setSyncSt({ status: "off" });
-      return;
-    }
+    if (!syncOn) return;
     const t = setTimeout(() => void runSync(), rev === 0 ? 300 : 2500);
     return () => clearTimeout(t);
   }, [rev, syncOn, prefs.sync.owner, prefs.sync.bucket, prefs.sync.kind, prefs.sync.endpoint, runSync]);
@@ -614,7 +626,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setToasts((t) => t.map((x) => (x.id === id ? { ...x, leaving: true } : x))), 2000);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2200);
   }, []);
-  toastRef.current = toast;
+  useLayoutEffect(() => {
+    toastRef.current = toast;
+  }, [toast]);
 
   const value: Store = {
     db,
@@ -647,7 +661,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     undoWipe,
     syncInfo,
     restoreLost,
-    sync: { status: syncOn ? syncSt.status : "off", error: syncSt.error, run: runManual },
+    sync: { status: syncOn ? syncSt.status : "off", error: syncOn ? syncSt.error : undefined, run: runManual },
     toast,
     toasts,
   };

@@ -31,7 +31,9 @@ export function Sheet({
   const { layout } = useStore();
   const boxRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useLayoutEffect(() => {
+    closeRef.current = onClose;
+  });
   const uid = useId();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);

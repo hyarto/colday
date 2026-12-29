@@ -119,6 +119,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
     alive.current = true;
     // iOS 对定位请求很挑剔:必须在点击手势里(同步)发起,且不能排在摄像头弹窗之后(会被直接当成「拒绝」)。
     // 所以先发起定位;如果位置权限还没决定(会弹窗),等用户答完(最多 8 秒)再开摄像头,两个弹窗不叠在一起。
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 必须在打开手势里同步发起(见上),不能挪到回调里
     const first = ensureLoc();
     void (async () => {
       const st = await permState("geolocation");
@@ -162,7 +163,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
     } catch (e) {
       toast(e instanceof Error ? e.message : "拍照失败", "⚠️");
     }
-  }, [toast]);
+  }, [toast, prefs.sound]);
 
   const onShutter = () => {
     if (countdown !== null) {

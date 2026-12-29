@@ -23,8 +23,10 @@ export function PermPanel() {
     setCached((await listMeta()).length);
   }, []);
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void permState("camera").then(setCam);
+    void permState("geolocation").then(setGeo);
+    void listMeta().then((m) => setCached(m.length));
+  }, []);
 
   const askCam = async () => {
     setBusy("cam");

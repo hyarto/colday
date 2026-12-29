@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useOnChange } from "@/lib/hooks";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { pStart, rangeSpend, scheduleShort, type ReminderKind } from "@/lib/stats";
@@ -25,7 +26,7 @@ export function Reminders({ grid }: { grid?: boolean }) {
   const { reminders, overall, idx, prefs, currency, today, tap, toast } = useStore();
   const ui = useUI();
   const [hidden, setHidden] = useState<string[]>(() => loadDismiss(today));
-  useEffect(() => setHidden(loadDismiss(today)), [today]);
+  useOnChange(today, () => setHidden(loadDismiss(today)));
 
   const dismiss = (id: string) => {
     const ids = [...hidden, id];

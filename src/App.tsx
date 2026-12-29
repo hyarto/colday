@@ -33,6 +33,7 @@ function Logo({ compact }: { compact?: boolean }) {
   };
   return (
     <div role="button" aria-label="换主题" onClick={next} className="press flex cursor-pointer items-center gap-2">
+      {/* eslint-disable-next-line @next/next/no-img-element -- 本地/data URL,静态导出不走图片优化 */}
       <img
         key={cur.id}
         src={`/icons/fav-${cur.icon ?? cur.id}.png`}

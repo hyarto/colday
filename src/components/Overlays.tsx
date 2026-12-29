@@ -54,6 +54,13 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const gallery = useSheetSlot<{ date?: string }>();
   const search = useSheetSlot<boolean>();
   const cam = useSheetSlot<boolean>();
+  // show 是稳定引用,单独取出来给下面的 useCallback 当依赖
+  const { show: showDay } = day;
+  const { show: showExp } = exp;
+  const { show: showEditor } = editor;
+  const { show: showGallery } = gallery;
+  const { show: showSearch } = search;
+  const { show: showCam } = cam;
 
   const setTab = useCallback((t: Tab, a?: string) => {
     setNav((prev) => {
@@ -63,12 +70,12 @@ export function UIProvider({ children }: { children: ReactNode }) {
     });
     setAnchor(a ?? null);
   }, []);
-  const openDay = useCallback((d: string) => day.show(d), [day.show]);
-  const openExpense = useCallback((date: string, id?: string) => exp.show({ date, id }), [exp.show]);
-  const openEditor = useCallback((id: string) => editor.show(id), [editor.show]);
-  const openCheckin = useCallback(() => cam.show(true), [cam.show]);
-  const openGallery = useCallback((date?: string) => gallery.show({ date }), [gallery.show]);
-  const openSearch = useCallback(() => search.show(true), [search.show]);
+  const openDay = useCallback((d: string) => showDay(d), [showDay]);
+  const openExpense = useCallback((date: string, id?: string) => showExp({ date, id }), [showExp]);
+  const openEditor = useCallback((id: string) => showEditor(id), [showEditor]);
+  const openCheckin = useCallback(() => showCam(true), [showCam]);
+  const openGallery = useCallback((date?: string) => showGallery({ date }), [showGallery]);
+  const openSearch = useCallback(() => showSearch(true), [showSearch]);
 
   const value = useMemo<UI>(
     () => ({ tab: nav.tab, tabDir: nav.dir, setTab, anchor, camOpen: cam.open, openDay, openExpense, openEditor, openCheckin, openGallery, openSearch }),

@@ -1,3 +1,4 @@
+import { useOnline } from "@/lib/hooks";
 import { useEffect, useRef, useState } from "react";
 import type { Checkin, SyncConfig } from "@/types";
 import { auth, ensureRepo, errText, hubs, makeFetch, repoId, SyncError, withFallback } from "./sync";
@@ -280,20 +281,8 @@ export function useMediaSync() {
   const cfg = prefs.sync;
   const busy = useRef(false);
   const warned = useRef(false);
-  const [online, setOnline] = useState(true);
+  const online = useOnline();
   const [retry, setRetry] = useState(0);
-
-  useEffect(() => {
-    setOnline(navigator.onLine !== false);
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    return () => {
-      window.removeEventListener("online", on);
-      window.removeEventListener("offline", off);
-    };
-  }, []);
 
   // 启动时:清孤儿照片 + 按 300 上限淘汰
   const gcDone = useRef(false);

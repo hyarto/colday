@@ -208,6 +208,7 @@ export function ActivityIcon({ icon, color, size = 40, sw = 2.6 }: { icon: IconS
   const gid = "ag" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   if (icon.t === "img") {
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- 本地/data URL,静态导出不走图片优化
       <img
         src={icon.v}
         alt=""

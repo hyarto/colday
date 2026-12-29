@@ -1,7 +1,8 @@
+import { useOnChange } from "@/lib/hooks";
 import { WxIcon } from "@/components/art/WeatherArt";
 import { MoodFace, MOOD_NAMES } from "@/components/art/MoodFace";
 import { CatIcon } from "@/components/art/CatIcon";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { addDays, fmtMD, weekdayLabel } from "@/lib/date";
@@ -17,9 +18,11 @@ import { Doo } from "@/components/art/Doo";
 /** 每日综合备注:输入即 500ms 防抖保存 + blur + 卸载兜底(BUG-01 的模式) */
 function DayNote({ value, onSave }: { value: string; onSave: (v: string) => void }) {
   const [v, setV] = useState(value);
-  useEffect(() => setV(value), [value]);
+  useOnChange(value, () => setV(value));
   const latest = useRef({ v, value, onSave });
-  latest.current = { v, value, onSave };
+  useLayoutEffect(() => {
+    latest.current = { v, value, onSave };
+  });
   const saved = useRef(value); // 最近一次已提交的值
   useEffect(() => {
     saved.current = value;

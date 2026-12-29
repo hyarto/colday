@@ -31,18 +31,17 @@
 
 ## ✅ M41 — F-07 浏览器冒烟脚本 + test-geo 修复 + 全量验证
 - `npm test`(架构检查 + 8 组单测;`esbuild` 已补进 devDependencies) · `scripts/smoke.mjs`(8 项,Node 与 `wrangler dev` 均通过)
-- 已知未处理:`eslint` 有历史告警(React Compiler 规则,约 27 条),不影响构建
+- eslint 历史告警已在 M43 清零
 
 ## 🔲 M42–M46 — 扫完 TODO + 归档(当前批次)
 > 用户需求:把 TODO 里能做的都做掉,然后把已完成的旧记录归档到 `docs/`。每个里程碑做完立即 commit + push。
 - [x] M42 分组改名 / 整组排序;CSV 导出带分组列(`moveGroupOrder` + 单测;浏览器实测改名/合并解散/整组移动/CSV)
-- [ ] M43 清理 eslint 历史告警
+- [x] M43 清理 eslint 历史告警(28 → 0;少数有意保留的写法就地注释原因)
 - [ ] M44 审查遗留(`feat/AUDIT.md` 第 3 节):动画降级、图表极值、主题注入、无障碍实测、图标脚本
 - [ ] M45 零散「后续想法」:逐条分拣,能做的做,不做的写理由
 - [ ] M46 归档旧记录到 `docs/`,精简 TODO.md / AGENTS.md
 
 ## 🔲 下一步(候选,尚未排期)
-- [ ] 清理 eslint 历史告警(集中在 store.tsx 的 ref/effect 写法)
 
 ## 待用户真机确认(沙箱做不了)
 - M35 图表点按/天气图小图标(iOS Safari 嵌套 svg)、撒花流畅度;M32–M34 旧待确认项
