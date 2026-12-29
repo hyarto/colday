@@ -63,7 +63,8 @@ const INK = "#2b2a33";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // librsvg 不认 currentColor 继承和内联 style 尺寸,这里统一补上
 const fix = (svg, w, h) => {
-  let s = svg.replace(/currentColor/g, INK);
+  // Doo 的天气类图标是多层 <span> 包 <svg>,只取 svg 部分
+  let s = svg.slice(svg.indexOf("<svg"), svg.lastIndexOf("</svg>") + 6).replace(/currentColor/g, INK);
   if (!/<svg[^>]*\swidth=/.test(s)) s = s.replace("<svg", `<svg width="${w}" height="${h}"`);
   if (!/<svg[^>]*xmlns=/.test(s)) s = s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
   return s;

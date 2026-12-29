@@ -28,6 +28,39 @@ export const REFINED: Record<string, Draw> = {
       <path d="M26 7c2-3 6-3 8-1" strokeWidth="2" />
     </>
   ),
+  walk: (c) => (
+    <>
+      <path d="M22 28l-5 13h-4M23 28l7 6 2 8h4" strokeWidth="3.2" />
+      <path d="M21 18l-7 5-1 6M27 19l4 7 6 2" strokeWidth="3.2" />
+      <path d="M20 16h8l-1 13h-8z" fill={c} />
+      <circle cx="25" cy="9" r="5.5" fill={SKIN} />
+      <path d="M26 8.500h.1M29 8.500h.1" strokeWidth="2.4" />
+      <path d="M4 44h10M30 45h13" strokeWidth="2" opacity=".5" />
+    </>
+  ),
+  dance: (c) => (
+    <>
+      <path d="M21 17l-8-2-4-9M28 17l7 3 7-5" strokeWidth="3.2" />
+      <path d="M22 33l-3 10h-4M27 33l7 4 6-5" strokeWidth="3.2" />
+      <path d="M20 16h9l-1 8 8 10q-11 5-22 0l7-10z" fill={c} />
+      <circle cx="24.500" cy="9" r="5.500" fill={SKIN} />
+      <path d="M22.500 10q2 2 4 0" strokeWidth="2" />
+      <path d="M40 9V2l5 2" strokeWidth="2.200" />
+      <circle cx="38" cy="9" r="2.200" fill="#ffd23f" strokeWidth="2" />
+    </>
+  ),
+  meditate: (c) => (
+    <>
+      <circle cx="24" cy="12" r="11" fill="#fff0b8" stroke="none" />
+      <path d="M19 22 11 33M29 22l8 11" strokeWidth="3.2" />
+      <path d="M18 20q6-3 12 0l2 15H16z" fill={c} />
+      <path d="M7 39q1-7 10-5l7 3 7-3q9-2 10 5-4 6-17 2-13 4-17-2z" fill="#8a7bd8" />
+      <circle cx="11" cy="33" r="2.800" fill={SKIN} />
+      <circle cx="37" cy="33" r="2.800" fill={SKIN} />
+      <circle cx="24" cy="12" r="6.500" fill={SKIN} />
+      <path d="M20.500 11.500q1.300 1.500 2.600 0M25 11.500q1.300 1.500 2.600 0M22.500 15q1.500 1 3 0" strokeWidth="1.800" />
+    </>
+  ),
   swim: (c) => (
     <>
       {/* 划水的手臂:先描一层粗墨线,再压一层肤色 */}

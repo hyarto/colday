@@ -23,7 +23,7 @@
 - [x] M38.1 F-02 「用本地版本盖回去」+ BUG-25 同步途中的改动被覆盖时不提示
 - [x] M38.2 F-12 趋势页一键恢复归档活动
 
-## 🔲 M39 — 新图标 walk / dance / meditate
+## ✅ M39 — 新图标 walk / dance / meditate(顺手修:preview-art.mjs 遇嵌套 span 图标崩溃)
 
 ## 🔲 M40 — F-10 活动分组
 - [ ] M40.1 数据字段 + 纯函数 + 单测 + 编辑器

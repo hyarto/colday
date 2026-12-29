@@ -2,6 +2,9 @@
 export const DOODLE_ALIASES: Record<string, string> = {
   // 运动
   run: "跑步 慢跑 运动 锻炼 健身",
+  walk: "散步 走路 步行 健走 遛弯",
+  dance: "跳舞 舞蹈 广场舞 运动",
+  meditate: "冥想 打坐 静坐 正念 放松 呼吸",
   dumbbell: "哑铃 举铁 健身 力量 锻炼 运动",
   bike: "骑车 自行车 单车 骑行 运动",
   swim: "游泳 泳池 玩水 运动",

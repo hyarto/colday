@@ -423,7 +423,7 @@ export const MORE: Record<string, Draw> = {
 
 /** 图标选择器的分组（emoji 仅作为分组标签） */
 export const DOODLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
-  { id: "body", label: "🏃", keys: ["run", "dumbbell", "bike", "swim", "yoga", "soccer", "basketball", "tennis", "mountain", "shoe", "skip", "ball", "waves"] },
+  { id: "body", label: "🏃", keys: ["run", "walk", "dance", "meditate", "dumbbell", "bike", "swim", "yoga", "soccer", "basketball", "tennis", "mountain", "shoe", "skip", "ball", "waves"] },
   { id: "mind", label: "📚", keys: ["book", "pen", "laptop", "bulb", "glasses", "calendar", "clock", "target", "trophy", "flag", "calc", "mail", "phone", "palette", "music"] },
   { id: "health", label: "💊", keys: ["pill", "drop", "tooth", "bed", "apple", "salad", "glass", "shower", "scale", "heartbeat", "heart", "moon", "sun"] },
   { id: "home", label: "🏠", keys: ["pot", "broom", "washer", "dish", "trash", "cart", "home", "lamp", "key", "bag", "gift", "camera"] },
