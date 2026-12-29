@@ -308,7 +308,10 @@ export function Btn({
   className,
   disabled,
   type = "button",
+  label,
 }: {
+  /** 只有图标的按钮必须给 */
+  label?: string;
   children: ReactNode;
   onClick?: () => void;
   color?: string;
@@ -319,6 +322,8 @@ export function Btn({
   return (
     <button
       type={type}
+      aria-label={label}
+      title={label}
       disabled={disabled}
       onClick={onClick}
       style={{ background: color }}
@@ -341,7 +346,8 @@ export function Seg<T extends string>({
 }: {
   value: T;
   onChange: (v: T) => void;
-  options: { v: T; label?: ReactNode; icon?: IconName }[];
+  /** title:只有图标/插画的选项必须给,作可读名称 */
+  options: { v: T; label?: ReactNode; icon?: IconName; title?: string }[];
   className?: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -390,6 +396,8 @@ export function Seg<T extends string>({
             }}
             type="button"
             aria-pressed={on}
+            aria-label={o.title}
+            title={o.title}
             onClick={() => onChange(o.v)}
             className={cn(
               "relative z-[1] flex flex-1 items-center justify-center gap-0.5 rounded-[10px] border-2 px-1.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors duration-150 sm:gap-1 sm:px-3 sm:text-sm",
@@ -405,11 +413,12 @@ export function Seg<T extends string>({
   );
 }
 
-export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button
       type="button"
       role="switch"
+      aria-label={label}
       aria-checked={on}
       onClick={() => onChange(!on)}
       className={cn(

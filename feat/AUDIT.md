@@ -39,15 +39,16 @@
 5. **约定比对**：把 AGENTS.md 里写下的每条约定（网络必须有超时、根绝对路径、不提交 token、SW 只改模板）当成 checklist 去代码里找反例 → 命中 BUG-06、BUG-13。
 6. **构建/类型**：`npx next typegen && npx tsc --noEmit && npm run build`（在 M11 动工前必须再跑一遍确认基线是绿的）。
 
-## 3. 明确没查的（下轮建议补上）
+## 3. 上轮没查的(M44 已补查)
 
-- [ ] `src/app/globals.css` 全量：`doodle`/`press`/`animate-*` 自定义类、`@theme` 变量、`prefers-reduced-motion` 是否覆盖了所有动画。
-- [ ] `src/components/Charts.tsx`：`Ring/BarChart/Donut/MiniTrend` 的空数据、极值（0、负数、超大数）分支。
-- [ ] `src/views/Trends.tsx` 220 行之后的渲染细节与 `forecast` 在 1–2 个数据点时的表现。
-- [ ] `src/lib/themes.ts` 的 `patternOf`/`tint` 与 `Backdrop` 的 SVG data-URI 注入（是否有 XSS 面：用户自定义色会进 data-URI，见 F-15，**必须做转义**）。
-- [ ] **真机验证**：国内网络下部署到 CF 后的同步链路（AGENTS 已列为候选）。
-- [ ] **无障碍实测**：只做了静态审查（BUG-11/BUG-12），没跑过 axe/键盘走查。
-- [ ] `scripts/make-icons.mjs`：图标生成脚本是否还能跑（PNG 资源是它的产物）。
+- [x] `globals.css` 动画降级:全局 `prefers-reduced-motion` 规则覆盖所有 CSS 动画;JS 平滑滚动漏了 → 新增 `scroll.smoothBehavior()`。
+- [x] `Charts.tsx` 空数据/极值:空数组与 0 有保护;导入数据带负金额时甜甜圈画错 → 绘图层钳到 0(不改数据)。
+- [x] `Trends` / `forecast` 数据点少的情况:M35.1 已修(不足 2 个完整周期不预测)。
+- [x] 主题注入:`makeCustom`/`setCustomTheme` 都做十六进制校验,SVG 经 `encodeURIComponent`;prefs 不经导入/同步进入。无需改动。
+- [x] 无障碍实测(axe-core,主页/日详情/趋势/设置/编辑器):补可读名称、提高次要文字对比度、去掉天气卡头部的交互嵌套、横向滚动区可聚焦。
+      只剩 `meta-viewport`(= BUG-10,用户决定不做)。
+- [x] 图标脚本:`gen-icons.mjs` 可原样复现现有图标;`make-icons.mjs` 是旧版(运行会覆盖新图标),已删除。
+- [-] 真机(国内网络)验证:沙箱做不了,见 `TODO.md`「待用户真机确认」。
 
 ## 4. 复用这个文件的方法
 

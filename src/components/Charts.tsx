@@ -314,10 +314,11 @@ export function Donut({
   const r = (size - stroke) / 2 - 5;
   const c = 2 * Math.PI * r;
   const mid = size / 2;
-  const total = slices.reduce((s, x) => s + x.v, 0);
+  const vs = slices.map((s) => Math.max(0, s.v || 0));
+  const total = vs.reduce((s, x) => s + x, 0);
   const parts = slices.map((s, i) => {
-    const before = slices.slice(0, i).reduce((a, x) => a + x.v, 0);
-    return { ...s, start: total > 0 ? before / total : 0, len: total > 0 ? (s.v / total) * c : 0 };
+    const before = vs.slice(0, i).reduce((a, x) => a + x, 0);
+    return { ...s, start: total > 0 ? before / total : 0, len: total > 0 ? (vs[i] / total) * c : 0 };
   });
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>

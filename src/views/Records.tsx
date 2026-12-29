@@ -52,6 +52,8 @@ export default function Records() {
         <button
           type="button"
           onClick={() => setFilter(null)}
+          aria-label="全部活动"
+          aria-pressed={!filter}
           className={cn("doodle-sm press flex h-11 w-11 shrink-0 items-center justify-center", !filter && "!bg-sun")}
         >
           <Icon n="grid" size={22} />

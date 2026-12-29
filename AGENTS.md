@@ -19,6 +19,10 @@
 - 随 props 重置本地状态用 `lib/hooks.useOnChange`,别写 `useEffect(() => setX(..), [dep])`;渲染里要「现在」用 `useNow`,在线状态用 `useOnline`。
 - ref 镜像在 `useLayoutEffect` 里赋值,不要在渲染期写。确需豁免时 `eslint-disable-next-line` 后写原因。
 
+## 无障碍约定(M44)
+- 只有图标的控件必须有名称:`RoundBtn/Btn` 的 `label`、`Seg` 选项的 `title`、`Toggle` 的 `label`(必填)。次要文字用 `text-ink-soft`,不要用 `text-ink/50` 一类透明度。
+- JS 滚动用 `scroll.smoothBehavior()`,不要写死 `"smooth"`。
+
 ## M40 活动分组
 - `Activity.group?` 读取一律走 `lib/groups.groupOf`;筛选值是活动 id 或 `g:组名`(`matchFilter`)。`moveActivity` 只在组内交换;整组移动走 `moveGroupOrder`(组顺序 = 首个活动的 order),改名/解散走 `renameGroup`。
 

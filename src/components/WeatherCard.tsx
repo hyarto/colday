@@ -13,7 +13,7 @@ import {
   type ForecastDay,
 } from "@/lib/weather";
 import { patternOf, themeOf, type Theme } from "@/lib/themes";
-import { followExpand } from "@/lib/scroll";
+import { followExpand, smoothBehavior } from "@/lib/scroll";
 import { cn } from "@/utils/cn";
 import { Icon } from "./Icon";
 import { RoundBtn } from "./ui";
@@ -239,7 +239,7 @@ function ForecastChart({
     const left = el.scrollLeft;
     const right = left + el.clientWidth;
     if (x < left + 36 || x > right - 36) {
-      el.scrollTo({ left: Math.max(0, x - el.clientWidth * 0.5), behavior: "smooth" });
+      el.scrollTo({ left: Math.max(0, x - el.clientWidth * 0.5), behavior: smoothBehavior() });
     }
   }, [selectedDate, days, hiPts]);
 
@@ -265,7 +265,7 @@ function ForecastChart({
         </span>
       </div>
 
-      <div ref={scrollRef} className="no-scrollbar overflow-x-auto overscroll-x-contain px-1 [-webkit-overflow-scrolling:touch]">
+      <div ref={scrollRef} tabIndex={0} role="group" aria-label="温度走势,可左右滚动" className="no-scrollbar overflow-x-auto overscroll-x-contain px-1 [-webkit-overflow-scrolling:touch]">
         <svg width={svgW} height={H} viewBox={`0 0 ${svgW} ${H}`} className="block select-none">
           <defs>
             <linearGradient id="wxBand" x1="0" y1="0" x2="0" y2="1">
@@ -648,17 +648,9 @@ export function WeatherCard() {
   return (
     <section ref={cardRef} className="doodle overflow-hidden !p-0" style={{ background: pal.bodyTint }} aria-label="天气走势">
       {/* 主题 × 天气联动顶栏（点击展开/收起明细） */}
+      {/* 整条可点只是鼠标/触屏的便利;键盘与读屏用右侧的展开按钮(避免交互元素嵌套) */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-expanded={detailOpen}
         onClick={() => setDetailOpen((o) => !o)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setDetailOpen((o) => !o);
-          }
-        }}
         className="relative flex cursor-pointer items-center gap-2.5 border-b-[2.5px] border-ink px-3 py-2.5"
         style={{ background: pal.headerBg }}
       >
@@ -717,7 +709,6 @@ export function WeatherCard() {
         <div
           className="relative z-[1] flex shrink-0 items-center gap-1.5"
           onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
         >
           {!isToday && (
             <button
@@ -741,6 +732,7 @@ export function WeatherCard() {
           <button
             type="button"
             aria-label={detailOpen ? "收起天气明细" : "展开天气明细"}
+            aria-expanded={detailOpen}
             onClick={() => setDetailOpen((o) => !o)}
             className="flex h-7 w-7 items-center justify-center rounded-full text-ink/75"
           >

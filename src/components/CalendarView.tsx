@@ -117,8 +117,8 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
           value={mode}
           onChange={setMode}
           options={[
-            { v: "week", icon: "week" },
-            { v: "month", icon: "month" },
+            { v: "week", title: "周视图", icon: "week" },
+            { v: "month", title: "月视图", icon: "month" },
           ]}
         />
         <div className="min-w-0 flex-1 text-center text-[13px] font-black whitespace-nowrap tabular-nums sm:text-[15px]">{title}</div>

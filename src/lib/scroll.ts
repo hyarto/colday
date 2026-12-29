@@ -1,5 +1,8 @@
 import { isLiteFx } from "./platform";
 
+/** JS 触发的滚动也要尊重「减弱动态效果」(CSS 的全局降级管不到这里) */
+export const smoothBehavior = (): ScrollBehavior => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
 function findScroller(el: HTMLElement): HTMLElement | null {
   let node = el.parentElement;
   while (node) {
@@ -38,7 +41,7 @@ export function followExpand(
       const sc = getScRect();
       const head = r.top - (sc.top + pad);
       const dy = expand ? Math.max(Math.min(0, head), Math.min(r.bottom + pad - sc.bottom, head)) : Math.min(0, head);
-      if (Math.abs(dy) > 1) target.scrollBy({ top: dy, behavior: "smooth" });
+      if (Math.abs(dy) > 1) target.scrollBy({ top: dy, behavior: smoothBehavior() });
     });
     return () => cancelAnimationFrame(id);
   }

@@ -16,7 +16,7 @@ import { DataSafety } from "@/components/DataSafety";
 import { cleanImport } from "@/lib/snapshots";
 import { THEMES, patternOf, themeOf } from "@/lib/themes";
 import { playPop } from "@/lib/sound";
-import { followExpand } from "@/lib/scroll";
+import { followExpand, smoothBehavior } from "@/lib/scroll";
 import { PermPanel } from "@/components/PermPanel";
 import { Doo } from "@/components/art/Doo";
 
@@ -134,7 +134,7 @@ export default function Settings() {
       return;
     }
     if (ui.anchor === "update") {
-      const t = window.setTimeout(() => updRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
+      const t = window.setTimeout(() => updRef.current?.scrollIntoView({ behavior: smoothBehavior() }), 120);
       return () => clearTimeout(t);
     }
   }, [ui.anchor]);
@@ -343,7 +343,7 @@ export default function Settings() {
             <Doo e="🎞️" size={24} />
             <span>动态背景</span>
           </span>
-          <Toggle on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
+          <Toggle label="动态背景" on={prefs.bgAnim} onChange={(v) => s.setPrefs({ bgAnim: v })} />
         </div>
         <div className="mt-2.5 flex items-center justify-between border-t-2 border-dashed border-ink/15 pt-2.5">
           <span className="flex items-center gap-2 text-sm font-black">
@@ -351,6 +351,7 @@ export default function Settings() {
             <span>轻音效</span>
           </span>
           <Toggle
+            label="轻音效"
             on={!!prefs.sound}
             onChange={(v) => {
               s.setPrefs({ sound: v });
@@ -393,12 +394,12 @@ export default function Settings() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-black">
-              <span className={cn("doodle-sm px-2 py-1", upd.offlineReady ? "bg-mint" : "bg-white text-ink/50")}>
+              <span className={cn("doodle-sm px-2 py-1", upd.offlineReady ? "bg-mint" : "bg-white text-ink-soft")}>
                 <Icon n={upd.offlineReady ? "check" : "cloudOff"} size={14} className="mr-1 inline" />
                 离线
               </span>
               {upd.persisted !== null && (
-                <span className={cn("doodle-sm px-2 py-1", upd.persisted ? "bg-mint" : "bg-white text-ink/50")}>
+                <span className={cn("doodle-sm px-2 py-1", upd.persisted ? "bg-mint" : "bg-white text-ink-soft")}>
                   <Icon n="lock" size={14} className="mr-1 inline" />
                   {upd.persisted ? "已固定" : "未固定"}
                 </span>
@@ -406,6 +407,7 @@ export default function Settings() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Btn
+                label="检查更新"
                 color="#fff"
                 disabled={upd.phase === "checking" || upd.phase === "downloading" || upd.phase === "unsupported"}
                 onClick={() => void checkForUpdate(false)}
@@ -413,6 +415,7 @@ export default function Settings() {
                 <Icon n="refresh" size={20} className={cn((upd.phase === "checking" || upd.phase === "downloading") && "animate-[spin360_1s_linear_infinite]")} />
               </Btn>
               <Btn
+                label="立即更新"
                 color="#4ed8a8"
                 disabled={upd.phase !== "ready"}
                 onClick={() => {
@@ -456,7 +459,7 @@ export default function Settings() {
                 )}
               </div>
             ) : (
-              <span className="text-xs font-bold text-ink/55">未开启</span>
+              <span className="text-xs font-bold text-ink-soft">未开启</span>
             )
           }
         >
@@ -518,7 +521,7 @@ export default function Settings() {
                 { v: "relay", label: <><Doo e="🚀" size={15} /> 中转</> },
                 { v: "direct", label: <><Doo e="🌐" size={15} /> 直连</> },
                 { v: "mirror", label: <><Doo e="🪞" size={15} /> 镜像</> },
-                { v: "custom", label: <Doo e="✏️" size={18} /> },
+                { v: "custom", title: "自定义端点", label: <Doo e="✏️" size={18} /> },
               ]}
             />
             {cfg.endpoint === "custom" && (
@@ -538,7 +541,7 @@ export default function Settings() {
                   <Icon n="upload" size={18} />
                   <span>写入走直连</span>
                 </span>
-                <Toggle on={cfg.writeDirect} onChange={(v) => s.setSyncCfg({ writeDirect: v })} />
+                <Toggle label="写入走直连" on={cfg.writeDirect} onChange={(v) => s.setSyncCfg({ writeDirect: v })} />
               </div>
             )}
 
@@ -636,7 +639,7 @@ export default function Settings() {
         open={prefOpen}
         onToggle={() => setPrefOpen((v) => !v)}
         right={
-          <span className="text-xs font-bold text-ink/60 tabular-nums">
+          <span className="text-xs font-bold text-ink-soft tabular-nums">
             {prefs.currency}
             {prefs.budget ? ` · 预算 ${prefs.budget}` : ""}
           </span>
@@ -648,9 +651,9 @@ export default function Settings() {
             value={prefs.layout}
             onChange={(v) => s.setPrefs({ layout: v })}
             options={[
-              { v: "auto", icon: "auto" },
-              { v: "mobile", icon: "phone" },
-              { v: "wide", icon: "desktop" },
+              { v: "auto", title: "自动布局", icon: "auto" },
+              { v: "mobile", title: "手机布局", icon: "phone" },
+              { v: "wide", title: "宽屏布局", icon: "desktop" },
             ]}
           />
           <div className="flex items-center gap-2">

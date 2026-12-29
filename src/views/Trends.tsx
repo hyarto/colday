@@ -2,6 +2,7 @@ import { Crown, Illus } from "@/components/art/Illus";
 import { CatIcon } from "@/components/art/CatIcon";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
+import { smoothBehavior } from "@/lib/scroll";
 import { GROUP_PREFIX, listGroups, matchFilter } from "@/lib/groups";
 import { useUI } from "@/lib/uiCtx";
 import { catOf } from "@/lib/consts";
@@ -113,7 +114,7 @@ export default function Trends() {
   const trackRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (ui.anchor === "track") setTimeout(() => trackRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    if (ui.anchor === "track") setTimeout(() => trackRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 120);
   }, [ui.anchor]);
 
   const N = g === "week" ? 8 : 6;

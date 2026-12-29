@@ -45,6 +45,8 @@ function GroupChips({ items, value, onChange }: { items: { id: string; label: st
           key={g.id}
           type="button"
           onClick={() => onChange(i)}
+          aria-label={`分类 ${g.label}`}
+          aria-pressed={i === value}
           className={cn(
             "press h-9 min-w-11 shrink-0 rounded-full border-2 px-2 text-lg transition-all duration-150",
             i === value ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white"
@@ -254,9 +256,9 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
         value={tab}
         onChange={setTab}
         options={[
-          { v: "doodle", label: <Doo e="🎨" size={22} /> },
-          { v: "emoji", label: <Doo e="😀" size={22} /> },
-          { v: "img", label: <Doo e="🖼️" size={22} /> },
+          { v: "doodle", title: "涂鸦图标", label: <Doo e="🎨" size={22} /> },
+          { v: "emoji", title: "表情图标", label: <Doo e="😀" size={22} /> },
+          { v: "img", title: "图片图标", label: <Doo e="🖼️" size={22} /> },
         ]}
       />
       {(tab === "doodle" || tab === "emoji") && (
@@ -295,6 +297,8 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
                     key={k}
                     type="button"
                     onClick={() => setIcon({ t: "doodle", v: k })}
+                    aria-label={DOODLE_ALIASES[k]?.split(" ")[0] ?? k}
+                    aria-pressed={on}
                     className={cn(
                       "flex aspect-square items-center justify-center rounded-xl border-2 bg-white transition-all duration-150",
                       on ? "scale-105 border-ink bg-sun/60 shadow-hard-sm" : "border-ink/15 hover:border-ink/40"
@@ -321,6 +325,8 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
                   <button
                     key={e}
                     type="button"
+                    aria-label={e}
+                    aria-pressed={on}
                     onClick={() => {
                       setIcon({ t: "emoji", v: e });
                       setCustom("");
@@ -355,6 +361,7 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
+            aria-label="上传图片图标"
             className="doodle-flat checker press flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden border-dashed"
           >
             {icon.t === "img" ? (

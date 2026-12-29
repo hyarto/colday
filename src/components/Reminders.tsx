@@ -71,7 +71,7 @@ export function Reminders({ grid }: { grid?: boolean }) {
               <div className="truncate text-sm font-black">
                 {budgetPct >= 100 ? "本月支出已超预算" : `本月预算已用 ${budgetPct}%`}
               </div>
-              <div className="truncate text-xs font-bold text-ink/60 tabular-nums">
+              <div className="truncate text-xs font-bold text-ink-soft tabular-nums">
                 {currency}
                 {Math.round(monthSpent)} / {currency}
                 {Math.round(budget)}
@@ -82,7 +82,7 @@ export function Reminders({ grid }: { grid?: boolean }) {
             type="button"
             aria-label="忽略"
             onClick={() => dismiss("budget-month")}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink/45 active:bg-white/60"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-soft active:bg-white/60"
           >
             <Icon n="x" size={16} />
           </button>
@@ -128,7 +128,7 @@ export function Reminders({ grid }: { grid?: boolean }) {
             </div>
             <div className="min-w-0 flex-1 leading-tight">
               <div className="truncate text-sm font-black">{title}</div>
-              <div className="truncate text-xs font-bold text-ink/60">{sub}</div>
+              <div className="truncate text-xs font-bold text-ink-soft">{sub}</div>
             </div>
             {(r.kind === "due" || r.kind === "gap") && (
               <RoundBtn
@@ -146,7 +146,7 @@ export function Reminders({ grid }: { grid?: boolean }) {
               type="button"
               aria-label="忽略"
               onClick={() => dismiss(r.id)}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink/45 active:bg-white/60"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-soft active:bg-white/60"
             >
               <Icon n="x" size={16} />
             </button>

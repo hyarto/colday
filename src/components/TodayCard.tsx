@@ -31,7 +31,7 @@ export function TodayCard() {
           className="flex min-w-0 flex-[1_1_8rem] cursor-pointer items-center gap-2.5 text-left sm:gap-3"
         >
           <div className="doodle-sm w-[56px] shrink-0 overflow-hidden bg-white text-center !p-0 sm:w-[62px]">
-            <div className="bg-coral py-0.5 text-[11px] font-black text-white">{Number(today.slice(5, 7))}月</div>
+            <div className="bg-coral py-0.5 text-[11px] font-black text-ink">{Number(today.slice(5, 7))}月</div>
             <div className="text-[30px] leading-[1.05] font-black sm:text-[32px]">{dom(today)}</div>
             <div className="pb-0.5 text-[11px] font-bold text-ink-soft">{weekdayLabel(today)}</div>
           </div>

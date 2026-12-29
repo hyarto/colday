@@ -336,7 +336,7 @@ function BottomNav() {
                   <Icon n={t.icon} size={24} duo={on} />
                 </span>
               </span>
-              <span className={cn("text-[10.5px] font-black transition-colors duration-150", on ? "text-ink" : "text-ink/50")}>{t.label}</span>
+              <span className={cn("text-[10.5px] font-black transition-colors duration-150", on ? "text-ink" : "text-ink-soft")}>{t.label}</span>
             </button>
           );
         })}
