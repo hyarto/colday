@@ -2,6 +2,7 @@ import { Crown, Illus } from "@/components/art/Illus";
 import { CatIcon } from "@/components/art/CatIcon";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
+import { GROUP_PREFIX, listGroups, matchFilter } from "@/lib/groups";
 import { useUI } from "@/lib/uiCtx";
 import { catOf } from "@/lib/consts";
 import { diffDays, wd, WEEK_CN } from "@/lib/date";
@@ -140,8 +141,8 @@ export default function Trends() {
     });
   }, [idx, starts, g, N, frac]);
 
-  const picked = sel && idx.histActs.some((a) => a.id === sel) ? sel : null;
-  const shown = actData.filter((d) => !picked || d.act.id === picked);
+  const picked = sel && idx.histActs.some((a) => matchFilter(a, sel)) ? sel : null;
+  const shown = actData.filter((d) => matchFilter(d.act, picked));
   const predictable = shown.filter((d) => d.can);
   const freqBars: BarItem[] = [
     ...starts.map((s, i) => ({
@@ -248,6 +249,17 @@ export default function Trends() {
         {hasFreq ? (
           <>
             <div className="no-scrollbar -mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 py-1">
+              {listGroups(idx.histActs).map((g) => (
+                <button
+                  key={GROUP_PREFIX + g}
+                  type="button"
+                  aria-pressed={picked === GROUP_PREFIX + g}
+                  onClick={() => setSel(picked === GROUP_PREFIX + g ? null : GROUP_PREFIX + g)}
+                  className={cn("h-9 shrink-0 rounded-full border-2 px-2.5 text-xs font-black", picked === GROUP_PREFIX + g ? "border-ink bg-sun shadow-hard-sm" : "border-ink bg-white")}
+                >
+                  {g}
+                </button>
+              ))}
               {idx.histActs.map((a) => (
                 <button
                   key={a.id}
@@ -256,9 +268,9 @@ export default function Trends() {
                   className={cn(
                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all",
                     a.archived && "border-dashed",
-                    picked === a.id ? "scale-110 border-ink shadow-hard-sm" : picked ? "border-ink/15 opacity-50" : "border-ink"
+                    picked === a.id ? "scale-110 border-ink shadow-hard-sm" : !matchFilter(a, picked) ? "border-ink/15 opacity-50" : "border-ink"
                   )}
-                  style={{ background: picked === a.id || !picked ? a.color + "55" : "#fff" }}
+                  style={{ background: matchFilter(a, picked) ? a.color + "55" : "#fff" }}
                 >
                   <ActivityIcon icon={a.icon} color={a.color} size={22} />
                 </button>

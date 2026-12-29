@@ -18,6 +18,7 @@ import { emptyDB } from "./seed";
 import { errText, mergeDB, syncWithTimeout, type SyncStats } from "./sync";
 import { fixActivityColors, sanitizeCustomColors } from "./palette";
 import { migrateNotes } from "./notes";
+import { groupOf } from "./groups";
 import { KEYS, readJSON, safeGet, safeRemove, safeSet, writeJSON } from "./storage";
 
 const WIPE_UNDO_MS = 24 * 3600 * 1000;
@@ -355,8 +356,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .filter((a) => !a.deleted)
           .sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
         const i = list.findIndex((a) => a.id === id);
-        const j = i + dir;
-        if (i < 0 || j < 0 || j >= list.length) return;
+        if (i < 0) return;
+        // 列表按组分节展示,所以只和同组的相邻项交换
+        let j = i + dir;
+        while (list[j] && groupOf(list[j]) !== groupOf(list[i])) j += dir;
+        if (!list[j]) return;
         [list[i], list[j]] = [list[j], list[i]];
         list.forEach((a, n) => {
           if (a.order !== n) d.activities[a.id] = { ...a, order: n, updatedAt: now };

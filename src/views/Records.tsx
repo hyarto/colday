@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { diffDays } from "@/lib/date";
+import { GROUP_PREFIX, listGroups, matchFilter } from "@/lib/groups";
 import { countOn, paceOf, streakOf } from "@/lib/stats";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
@@ -24,8 +25,11 @@ function Stat({ icon, value, label, color }: { icon: IconName; value: string; la
 /** 主页:每日卡片(打卡 + 记账) + 提醒 + 整体追踪 + 活动日历。新增活动在「设置」里完成。 */
 export default function Records() {
   const { idx, today, layout } = useStore();
-  const [filter, setFilter] = useState<string | null>(null);
+  const [picked, setFilter] = useState<string | null>(null);
   const wide = layout === "wide";
+
+  // 选中的活动/分组被删掉或改名后,自动回到「全部」
+  const filter = picked && idx.histActs.some((a) => matchFilter(a, picked)) ? picked : null;
 
   const act = filter ? idx.byId.get(filter) : undefined;
   let stats: { total: number; streak: number; avg: string; last: string } | null = null;
@@ -52,6 +56,17 @@ export default function Records() {
         >
           <Icon n="grid" size={22} />
         </button>
+        {listGroups(idx.histActs).map((g) => (
+          <button
+            key={g}
+            type="button"
+            aria-pressed={filter === GROUP_PREFIX + g}
+            onClick={() => setFilter(filter === GROUP_PREFIX + g ? null : GROUP_PREFIX + g)}
+            className={cn("doodle-sm press h-11 shrink-0 px-3 text-sm font-black", filter === GROUP_PREFIX + g && "!bg-sun")}
+          >
+            {g}
+          </button>
+        ))}
         {idx.histActs.map((a) => (
           <button
             key={a.id}

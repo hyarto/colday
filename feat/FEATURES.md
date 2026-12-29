@@ -88,7 +88,7 @@
 - **做什么**：活动可选一个 `group`（如「宠物」「健康」「学习」，颜色沿用 `COLORS`）；快捷区与「更多」弹层按组分节；筛选 chips 首位加组 chip；设置页列表按组折叠。**注意同步兼容**：新字段可选，`loadDB` 不需要迁移。
 - **涉及**：`src/types.ts`、`src/lib/store.tsx`、`src/components/QuickTiles.tsx`、`src/views/Records.tsx`、`src/components/ActivityEditor.tsx`
 - **工作量**：`L` ｜ **里程碑建议**：`M13`
-- **状态**：`[ ]`
+- **状态**：`[x]` M40（`lib/groups.ts`;上移/下移改为组内）
 
 ### F-11 · 图标选择器搜索（100+ doodle 只能翻分组）
 - **为什么**：`DOODLE_KEYS` 已过百，用户记得「有个遛狗的图标」却要一个分组翻。

@@ -1,3 +1,4 @@
+import { matchFilter } from "@/lib/groups";
 import { MoodFace } from "@/components/art/MoodFace";
 import { WxIcon } from "@/components/art/WeatherArt";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -102,7 +103,7 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
   const doneOn = (d: string) =>
     (idx.logsByDate.get(d) ?? [])
       .map((l) => idx.byId.get(l.activityId)!)
-      .filter((a) => a && (!filterId || a.id === filterId))
+      .filter((a) => a && matchFilter(a, filterId ?? null))
       .sort((a, b) => a.order - b.order);
 
   const inRange = days.filter((d) => mode === "week" || d.slice(0, 7) === cursor.slice(0, 7));

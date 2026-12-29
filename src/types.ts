@@ -24,6 +24,8 @@ export interface Activity extends Stamped {
   /** @deprecated 已移除“一天多次”，仅为兼容旧数据/旧同步文件保留 */
   multi?: boolean;
   order: number;
+  /** 可选分组名(F-10);旧数据没有 */
+  group?: string;
   archived?: boolean;
   createdAt: string; // YYYY-MM-DD
 }

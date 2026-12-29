@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DB, EndpointKind } from "@/types";
 import { useStore, wipeSnapshotAt } from "@/lib/store";
+import { groupActs } from "@/lib/groups";
 import { useUI } from "@/lib/uiCtx";
 import { scheduleShort } from "@/lib/stats";
 import { buildExpensesCSV, buildLogsCSV, downloadText } from "@/lib/export";
@@ -220,7 +221,13 @@ export default function Settings() {
         right={<RoundBtn icon="plus" color="#ffd23f" size={34} onClick={() => ui.openEditor("new")} label="新活动" />}
       >
         <div className="space-y-2">
-          {idx.all.map((a, i) => (
+          {groupActs(idx.all).map((g, _, all) => (
+            <details key={g.name} open className="space-y-2">
+              {/* 只有一节(没分组)时不显示组头 */}
+              <summary className={cn("cursor-pointer text-sm font-black text-ink-soft", all.length < 2 && "hidden")}>
+                {g.name || "其他"} · {g.items.length}
+              </summary>
+              {g.items.map((a, i) => (
             <div
               key={a.id}
               className={cn("flex items-center gap-2 rounded-2xl border-2 border-ink/15 bg-white py-1.5 pr-1.5 pl-2", a.archived && "opacity-50")}
@@ -254,7 +261,7 @@ export default function Settings() {
                 </button>
                 <button
                   type="button"
-                  disabled={i === idx.all.length - 1}
+                  disabled={i === g.items.length - 1}
                   onClick={() => s.moveActivity(a.id, 1)}
                   className="flex h-6 w-8 items-center justify-center rounded-lg border-2 border-ink/20 disabled:opacity-25"
                   aria-label="下移"
@@ -263,6 +270,8 @@ export default function Settings() {
                 </button>
               </div>
             </div>
+              ))}
+            </details>
           ))}
           {idx.all.length === 0 && (
             <button type="button" onClick={() => ui.openEditor("new")} className="doodle press flex w-full items-center justify-center bg-sun py-5">

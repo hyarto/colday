@@ -9,6 +9,9 @@
 - 预测只在 `fitSeries(...).ready`(≥2 个完整周期,剔除不完整首周期)且活动未归档时给出,否则显示提示,**不要用 0 兜底**。
 - 视觉审计:`next start -p 3111` 后 `node scripts/shots.mjs <new|full|year> <宽> <高> <主页|趋势|设置> <名> <主题>`。
 
+## M40 活动分组
+- `Activity.group?` 读取一律走 `lib/groups.groupOf`;筛选值是活动 id 或 `g:组名`(`matchFilter`)。`moveActivity` 只在组内交换。
+
 ## M37 数据安全约定
 - 主库读写只走 `parseDB`(解析)/`snapshots.persistDB`(写);解析失败**绝不能**静默当空库(会被持久化覆盖)。
 - 多开靠 `storage` 事件 + `mergeDB` 收敛;新增顶层表时同步改 `parseDB.TABLES`、`mergeDB`、`snapshots.TABLES`。

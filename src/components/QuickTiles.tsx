@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import type { Activity } from "@/types";
 import { useStore } from "@/lib/store";
+import { groupActs } from "@/lib/groups";
 import { useUI } from "@/lib/uiCtx";
 import { ActivityTile } from "./ActivityTile";
 import { Icon } from "./Icon";
@@ -115,11 +116,16 @@ export function QuickTiles({ date }: { date: string }) {
           <span className="flex-1 text-lg font-black">全部 · {idx.acts.length}</span>
           <RoundBtn icon="x" color="#ffd9d4" onClick={close} label="关闭" />
         </div>
-        <div className="grid gap-3 pt-2 pb-2" style={gridStyle}>
-          {idx.acts.map((a) => (
-            <ActivityTile key={a.id} act={a} date={date} />
-          ))}
-        </div>
+        {groupActs(idx.acts).map((g, _, all) => (
+          <section key={g.name}>
+            {all.length > 1 && <h3 className="pt-2 text-sm font-black text-ink-soft">{g.name || "其他"}</h3>}
+            <div className="grid gap-3 pt-2 pb-2" style={gridStyle}>
+              {g.items.map((a) => (
+                <ActivityTile key={a.id} act={a} date={date} />
+              ))}
+            </div>
+          </section>
+        ))}
       </Sheet>
     </>
   );

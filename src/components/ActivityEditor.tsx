@@ -6,6 +6,7 @@ import { DEFAULT_COLOR, PALETTE, addCustomColor, normHex, pickUnusedColor, usedC
 import { DOODLE_GROUPS } from "@/lib/doodles";
 import { DOODLE_ALIASES, EMOJI_GROUP_KEYWORDS } from "@/lib/iconAliases";
 import { WEEK_CN } from "@/lib/date";
+import { GROUP_MAX, GROUP_SUGGESTIONS, groupOf, listGroups } from "@/lib/groups";
 import { PET_PRESETS, type Preset } from "@/lib/petPresets";
 import { LEISURE_PRESETS } from "@/lib/leisurePresets";
 import { CLEAN_PRESETS, CARE_PRESETS } from "@/lib/carePresets";
@@ -92,6 +93,8 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
     editing?.icon.t === "emoji" && !EMOJI_GROUPS.some((g) => g.list.includes(editing.icon.v)) ? editing.icon.v : ""
   );
   const [confirmDel, setConfirmDel] = useState(false);
+  const [group, setGroup] = useState(() => (editing ? groupOf(editing) : ""));
+  const groupChips = useMemo(() => [...new Set([...listGroups(idx.all), ...GROUP_SUGGESTIONS])], [idx.all]);
   const [iconQ, setIconQ] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -174,7 +177,7 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
   };
 
   const save = () => {
-    saveActivity({ id: editing?.id, name: name.trim() || "新活动", color, icon, schedule: buildSchedule() });
+    saveActivity({ id: editing?.id, name: name.trim() || "新活动", color, icon, schedule: buildSchedule(), group: groupOf({ group }) || undefined });
     // 自定义色自动收藏到「我的颜色」(预设色不收藏)
     if (!PALETTE.includes(color)) {
       const next = addCustomColor(prefs.customColors ?? [], color);
@@ -378,6 +381,30 @@ export function ActivityEditor({ id, onClose, open = true }: { id: string | "new
           />
         </div>
       )}
+      </div>
+
+      {/* 分组(可选,F-10) */}
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <span className="text-sm font-black">分组</span>
+        {["", ...groupChips].map((g) => (
+          <button
+            key={g}
+            type="button"
+            aria-pressed={groupOf({ group }) === g}
+            onClick={() => setGroup(g)}
+            className={cn("press rounded-full border-2 px-2.5 py-1 text-xs font-black", groupOf({ group }) === g ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white")}
+          >
+            {g || "无"}
+          </button>
+        ))}
+        <input
+          className="field !w-28 !py-1 !text-sm"
+          aria-label="自定义分组"
+          placeholder="自定义…"
+          maxLength={GROUP_MAX}
+          value={groupChips.includes(group) ? "" : group}
+          onChange={(e) => setGroup(e.target.value)}
+        />
       </div>
 
       {/* 颜色:默认折叠,点圆点展开调色板;🎲 重新随机一个没用过的颜色 */}
