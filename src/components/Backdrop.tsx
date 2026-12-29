@@ -43,8 +43,8 @@ function applyTheme(t: Theme) {
       links.forEach((l) => l.setAttribute("href", href));
     }
   };
-  setLink("icon", `/icons/fav-${t.id}.png`);
-  setLink("apple-touch-icon", `/icons/apple-${t.id}.png`);
+  setLink("icon", `/icons/fav-${t.icon ?? t.id}.png`);
+  setLink("apple-touch-icon", `/icons/apple-${t.icon ?? t.id}.png`);
 }
 
 /** 轻手绘 SVG 漂浮粒子（替代高饱和系统 Emoji，与全站手绘风统一且不抢前景卡片） */

@@ -3,6 +3,12 @@ export type Scene = "none" | "waves" | "hills" | "sun" | "moon" | "rainbow" | "b
 export type Pattern = "polka" | "waves" | "leaves" | "stripes" | "petals" | "stars";
 export type ParticleKind = "candy" | "ocean" | "forest" | "sunset" | "sakura" | "night";
 
+export interface CustomThemeCfg {
+  color: string;
+  base: string;
+  v: string[];
+}
+
 export interface Theme {
   id: string;
   name: string;
@@ -18,6 +24,8 @@ export interface Theme {
   particle: ParticleKind;
   scene: Scene;
   count: number;
+  /** 自定义主题借用哪套内置图标 */
+  icon?: string;
 }
 
 export const THEMES: Theme[] = [
@@ -65,7 +73,31 @@ export const THEMES: Theme[] = [
   },
 ];
 
-export const themeOf = (id: string): Theme => THEMES.find((t) => t.id === id) ?? THEMES[0];
+const HEX = /^#[0-9a-f]{6}$/i;
+const mix = (a: string, b: string, w: number) =>
+  "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - w) + parseInt(b.slice(i, i + 2), 16) * w).toString(16).padStart(2, "0")).join("");
+
+/** 由应援色推出整套浅色调;深色会自动提亮,保证黑字可读。v = [paper, cream, bar, dot, tint](layout.tsx 首帧脚本直接读) */
+export function makeCustom(color: string, base: string): CustomThemeCfg {
+  const c = HEX.test(color) ? color.toLowerCase() : "#2ec4b6";
+  const lum = [1, 3, 5].reduce((s, i, k) => s + parseInt(c.slice(i, i + 2), 16) * [0.299, 0.587, 0.114][k], 0);
+  const bar = lum < 140 ? mix(c, "#ffffff", Math.min(0.65, (140 - lum) / 140 + 0.15)) : c;
+  return { color: c, base, v: [mix("#ffffff", bar, 0.07), mix("#ffffff", bar, 0.2), bar, mix("#ffffff", bar, 0.42), mix("#ffffff", bar, 0.25)] };
+}
+
+let custom: CustomThemeCfg | undefined;
+let customTheme: Theme | undefined;
+export function setCustomTheme(cfg: CustomThemeCfg | undefined) {
+  if (cfg === custom) return;
+  custom = cfg;
+  customTheme = undefined;
+  if (!cfg || !Array.isArray(cfg.v) || cfg.v.length !== 5 || !cfg.v.every((x) => HEX.test(x))) return;
+  const b = THEMES.find((t) => t.id === cfg.base) ?? THEMES[0];
+  const [paper, cream, bar, dot, tint] = cfg.v;
+  customTheme = { ...b, id: "custom", name: "我的", paper, cream, bar, dot, tint, icon: b.id, blobs: [mix("#ffffff", bar, 0.45), mix("#ffffff", bar, 0.3), dot] };
+}
+
+export const themeOf = (id: string): Theme => (id === "custom" && customTheme) || (THEMES.find((t) => t.id === id) ?? THEMES[0]);
 
 /* ───────── 底纹：每个主题一张细腻轻印 SVG 平铺图（颜色取自主题） ───────── */
 

@@ -10,6 +10,7 @@ import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
 import { Btn, RoundBtn, Seg, Sheet, Toggle } from "@/components/ui";
+import { CustomTheme } from "@/components/CustomTheme";
 import { DataSafety } from "@/components/DataSafety";
 import { cleanImport } from "@/lib/snapshots";
 import { THEMES, patternOf, themeOf } from "@/lib/themes";
@@ -341,6 +342,7 @@ export default function Settings() {
             }}
           />
         </div>
+        <CustomTheme />
       </Panel>
 
       {/* 应用更新 / 离线 */}
@@ -811,7 +813,7 @@ export default function Settings() {
         <div className="doodle-sm mb-3 flex items-center gap-3 bg-white p-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/icons/apple-${themeOf(prefs.theme).id}.png`}
+            src={`/icons/apple-${themeOf(prefs.theme).icon ?? themeOf(prefs.theme).id}.png`}
             alt="当前主题桌面图标预览"
             width={52}
             height={52}

@@ -455,7 +455,7 @@ function ForecastChart({
 export function WeatherCard() {
   const { db, today, toast, prefs } = useStore();
   const ui = useUI();
-  const theme = useMemo(() => themeOf(prefs.theme), [prefs.theme]);
+  const theme = useMemo(() => themeOf(prefs.theme), [prefs.theme, prefs.custom]) // eslint-disable-line react-hooks/exhaustive-deps;
   const pat = useMemo(() => patternOf(theme), [theme]);
 
   const [data, setData] = useState<ForecastData | null>(() => readCachedForecast());

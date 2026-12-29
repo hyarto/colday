@@ -113,6 +113,8 @@ export interface Prefs {
   currency: string;
   welcomed: boolean;
   theme: string;
+  /** theme === "custom" 时生效(F-15) */
+  custom?: { color: string; base: string; v: string[] };
   bgAnim: boolean;
   /** 极简 WebAudio 轻音效开关(默认关闭) */
   sound?: boolean;

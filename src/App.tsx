@@ -35,7 +35,7 @@ function Logo({ compact }: { compact?: boolean }) {
     <div role="button" aria-label="换主题" onClick={next} className="press flex cursor-pointer items-center gap-2">
       <img
         key={cur.id}
-        src={`/icons/fav-${cur.id}.png`}
+        src={`/icons/fav-${cur.icon ?? cur.id}.png`}
         alt=""
         width={34}
         height={34}

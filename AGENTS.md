@@ -2,12 +2,17 @@
 
 > 新对话开始时先读本文件和 `TODO.md`。每完成一小步就 commit + push,并更新 TODO.md 里程碑。
 
-## 进行中:M35 图表升级 → M36 遗留项(见 `TODO.md`,按子项勾选续做)
+## 最近完成:M35 图表升级、M36 遗留项;下一步见 `TODO.md`「下一步」(F-10 起)
 
 ## 图表约定(M35)
 - 图表全在 `components/Charts.tsx`(Bar/Donut/MiniTrend/Ring/Weekday)+ `WeatherCard`;按容器实宽作图(`useWidth`),不要靠 viewBox 整体缩放。
 - 预测只在 `fitSeries(...).ready`(≥2 个完整周期,剔除不完整首周期)且活动未归档时给出,否则显示提示,**不要用 0 兜底**。
 - 视觉审计:`next start -p 3111` 后 `node scripts/shots.mjs <new|full|year> <宽> <高> <主页|趋势|设置> <名> <主题>`。
+
+## M36 约定
+- 快照/导入校验在 `lib/snapshots.ts`;`replaceDB` 会忽略传入数据的删除标记。
+- 自定义主题:`themes.makeCustom` 生成 `prefs.custom.v`(layout.tsx 首帧脚本直接读);取内置图标用 `theme.icon ?? theme.id`。
+- 对用户可见的改动在 `lib/changelog.ts` 加一条;提交前跑 `node scripts/check-arch.mjs`。
 
 ## 项目是什么
 PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多视觉引导。移动竖屏 + 横版/宽屏两种布局。

@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { setCustomTheme } from "./themes";
 import { takeSnapshot } from "./snapshots";
 import type { Activity, Checkin, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/types";
 import { todayStr, uid } from "./date";
@@ -157,6 +158,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [syncSt, setSyncSt] = useState<{ status: SyncStatus; error?: string }>({ status: "idle" });
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [syncInfo, setSyncInfo] = useState<(SyncStats & { at: number }) | null>(null);
+
+  setCustomTheme(prefs.custom); // 子组件 themeOf() 之前登记
 
   const dbRef = useRef(db);
   dbRef.current = db;
