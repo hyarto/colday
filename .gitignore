@@ -11,3 +11,4 @@ next-env.d.ts
 public/sw.js
 .preview
 .pv
+drizzle.config.json

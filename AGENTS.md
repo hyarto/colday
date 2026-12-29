@@ -9,6 +9,11 @@
 - 预测只在 `fitSeries(...).ready`(≥2 个完整周期,剔除不完整首周期)且活动未归档时给出,否则显示提示,**不要用 0 兜底**。
 - 视觉审计:`next start -p 3111` 后 `node scripts/shots.mjs <new|full|year> <宽> <高> <主页|趋势|设置> <名> <主题>`。
 
+## M37 数据安全约定
+- 主库读写只走 `parseDB`(解析)/`snapshots.persistDB`(写);解析失败**绝不能**静默当空库(会被持久化覆盖)。
+- 多开靠 `storage` 事件 + `mergeDB` 收敛;新增顶层表时同步改 `parseDB.TABLES`、`mergeDB`、`snapshots.TABLES`。
+- 自测 `node scripts/test-safety.mjs`。工作目录 `/app` 即仓库;沙箱自带的 `.env`/`drizzle.config.json` 不入库。
+
 ## M36 约定
 - 快照/导入校验在 `lib/snapshots.ts`;`replaceDB` 会忽略传入数据的删除标记。
 - 自定义主题:`themes.makeCustom` 生成 `prefs.custom.v`(layout.tsx 首帧脚本直接读);取内置图标用 `theme.icon ?? theme.id`。

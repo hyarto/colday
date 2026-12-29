@@ -11,6 +11,8 @@ export const KEYS = {
   snap: "colday:snap:v1", // 清空前的快照(撤销用)
   dismiss: "colday:dismiss",
   snaps: "colday:snaps:v1", // 滚动快照(F-01)
+  corrupt: "colday:corrupt:v1", // 解析失败的主库原文(BUG-21),供用户导出
+  lost: "colday:lost:v1", // 检测到数据丢失、尚未处理(F-04)
   calMode: "colday:calmode",
   updateChecked: "colday:update-checked:v1",
   lastPos: "colday:lastpos:v1", // 最近一次成功的位置(2 位小数),定位失败时兜底

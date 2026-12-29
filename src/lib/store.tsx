@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { setCustomTheme } from "./themes";
-import { takeSnapshot } from "./snapshots";
+import { persistDB, readSnaps, takeSnapshot, totalEntries } from "./snapshots";
+import { parseDB } from "./parseDB";
 import type { Activity, Checkin, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/types";
 import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
@@ -59,25 +60,34 @@ const defaultPrefs = (): Prefs => ({
 });
 
 function loadDB(): DB {
+  const raw = safeGet(KEYS.db);
+  if (!raw) return emptyDB();
   try {
-    const raw = safeGet(KEYS.db);
-    if (raw) {
-      const o = JSON.parse(raw) as Partial<DB>;
-      const db: DB = { ...emptyDB(), ...o, v: 1 };
-      db.activities = fixActivityColors(db.activities ?? {}); // M17:颜色统一成 #rrggbb(旧数据/外来数据防御)
-      db.checkins = db.checkins ?? {}; // M19:旧数据没有该字段
-      // 清理过期墓碑
-      const cutoff = Date.now() - 120 * 864e5;
-      for (const k of ["activities", "logs", "expenses", "days", "checkins"] as const) {
-        const m = db[k] as Record<string, { deleted?: boolean; updatedAt: number }>;
-        for (const id in m) if (m[id].deleted && m[id].updatedAt < cutoff) delete m[id];
-      }
-      return db;
+    const db = parseDB(raw);
+    db.activities = fixActivityColors(db.activities); // M17:颜色统一成 #rrggbb(旧数据/外来数据防御)
+    // 清理过期墓碑
+    const cutoff = Date.now() - 120 * 864e5;
+    for (const k of ["activities", "logs", "expenses", "days", "checkins"] as const) {
+      const m = db[k] as Record<string, { deleted?: boolean; updatedAt: number }>;
+      for (const id in m) if (m[id].deleted && m[id].updatedAt < cutoff) delete m[id];
     }
+    return db;
   } catch {
-    /* ignore */
+    // BUG-21:解析失败时,持久化 effect 会用空库覆盖原文 → 先把原文另存;空间不够就丢掉清空快照腾地方
+    if (!safeSet(KEYS.corrupt, raw)) {
+      safeRemove(KEYS.snap);
+      safeSet(KEYS.corrupt, raw);
+    }
+    safeSet(KEYS.lost, "1");
+    return emptyDB();
   }
-  return emptyDB();
+}
+
+/** F-04:主库整个不见了,但本机还留着快照或「曾经有数据」的标记 */
+function detectLost(): void {
+  if (safeGet(KEYS.db) != null) return;
+  const p = readJSON<Partial<Prefs> | null>(KEYS.prefs, null);
+  if (p?.hadData || readSnaps().length) safeSet(KEYS.lost, "1");
 }
 
 function loadPrefs(): Prefs {
@@ -150,7 +160,10 @@ export const useStore = () => {
 };
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [db, setDB] = useState<DB>(loadDB);
+  const [db, setDB] = useState<DB>(() => {
+    detectLost();
+    return loadDB();
+  });
   const [prefs, setPrefsState] = useState<Prefs>(loadPrefs);
   const [today, setToday] = useState(todayStr());
   const [vp, setVp] = useState(() => ({ w: typeof window === "undefined" ? 1024 : window.innerWidth, h: typeof window === "undefined" ? 768 : window.innerHeight }));
@@ -170,13 +183,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   /* 持久化 */
   useEffect(() => {
-    // 写不进去(配额满/隐私模式)必须让用户知道,否则关掉页面就丢了
-    if (!writeJSON(KEYS.db, db)) toastRef.current("存储写入失败,请尽快导出备份", "⚠️");
-    else takeSnapshot(db);
+    if (!persistDB(db)) toastRef.current("存储写入失败,请尽快导出备份", "⚠️");
+    else {
+      takeSnapshot(db);
+      if (totalEntries(db) > 0) setPrefsState((p) => (p.hadData ? p : { ...p, hadData: true }));
+    }
   }, [db]);
   useEffect(() => {
     writeJSON(KEYS.prefs, prefs);
   }, [prefs]);
+
+  /* BUG-22:多开(标签页 + 桌面 PWA)时合并对方的写入,否则后写的一方会整库覆盖先写的 */
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (!e.newValue) return;
+      if (e.key === KEYS.prefs) return setPrefsState(loadPrefs());
+      if (e.key !== KEYS.db) return;
+      try {
+        const other = parseDB(e.newValue);
+        setDB((cur) => mergeDB(cur, other)); // 对方没有更新的内容时返回原引用,不会来回写
+      } catch {
+        /* 对方写坏了:保留本窗口数据 */
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   /* 日期滚动 + 视口 */
   useEffect(() => {

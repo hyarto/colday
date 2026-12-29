@@ -124,6 +124,8 @@ export interface Prefs {
   customColors?: string[];
   /** 最近一次「清空」的时间戳;24h 内可在设置页撤销(BUG-18) */
   wipedAt?: number;
+  /** 本机曾经有过记录(F-04:用来识别「数据不见了」) */
+  hadData?: boolean;
   sync: SyncConfig;
 }
 

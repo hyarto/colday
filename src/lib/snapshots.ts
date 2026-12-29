@@ -1,5 +1,5 @@
 import type { DB } from "@/types";
-import { KEYS, readJSON, safeSet } from "./storage";
+import { KEYS, readJSON, safeRemove, safeSet } from "./storage";
 
 /** F-01:本地滚动快照(最多 5 份);F-03:导入前的结构校验 */
 export interface Snap {
@@ -18,13 +18,30 @@ export const readSnaps = (): Snap[] => {
 
 export function countDB(db: DB) {
   const live = (m: Record<string, { deleted?: boolean }> | undefined) => Object.values(m ?? {}).filter((x) => !x.deleted).length;
-  return { acts: live(db.activities), logs: live(db.logs), expenses: live(db.expenses), notes: live(db.days) };
+  return { acts: live(db.activities), logs: live(db.logs), expenses: live(db.expenses), notes: live(db.days), checkins: live(db.checkins) };
+}
+
+/** 未删除条目总数(含只有天气打卡的情况,BUG-24) */
+export const totalEntries = (db: DB) => Object.values(countDB(db)).reduce((a, b) => a + b, 0);
+
+/** BUG-23:写主库;配额不够时从最旧的快照开始让位 —— 快照绝不能挤占主数据 */
+export function persistDB(db: DB): boolean {
+  const body = JSON.stringify(db);
+  if (safeSet(KEYS.db, body)) return true;
+  const list = readSnaps();
+  while (list.length) {
+    list.pop();
+    if (list.length) safeSet(KEYS.snaps, JSON.stringify(list));
+    else safeRemove(KEYS.snaps);
+    if (safeSet(KEYS.db, body)) return true;
+  }
+  return false;
 }
 
 /** 空库不存(避免把好快照挤掉);默认 6 小时最多一份,force 用于导入/恢复之前 */
 export function takeSnapshot(db: DB, force = false) {
   const c = countDB(db);
-  if (c.acts + c.logs + c.expenses + c.notes === 0) return;
+  if (totalEntries(db) === 0) return;
   const list = readSnaps();
   if (!force && list.length && Date.now() - list[0].at < GAP) return;
   if (list.length && JSON.stringify(list[0].db) === JSON.stringify(db)) return;

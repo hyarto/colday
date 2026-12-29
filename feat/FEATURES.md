@@ -34,7 +34,7 @@
 - **做什么**：启动时若 `idx.all.length === 0` 且 prefs 里有 `lastHadData: true`，弹「检测到数据不见了」→ 引导从快照（F-01）/ HF 同步/JSON 文件恢复；用 `navigator.storage.estimate()` 显示已用空间，>80% 时提醒。
 - **涉及**：`src/lib/store.tsx`、`src/lib/pwa.ts`、`src/views/Settings.tsx`
 - **工作量**：`M` ｜ **里程碑建议**：`M11.1`
-- **状态**：`[~]`（M36:写入失败提醒+占用显示;「数据不见了」自动引导未做）
+- **状态**：`[x]`（M36 写入提醒+占用;M37 `RecoverBanner` 丢失引导;>80% 配额提醒未做,浏览器不给 localStorage 配额数值）
 
 ---
 
