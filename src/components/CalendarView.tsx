@@ -7,7 +7,7 @@ import { isLiteFx } from "@/lib/platform";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { addDays, addMonths, dom, fmtYM, monthStart, weekStart, WEEK_CN } from "@/lib/date";
-import { monthGrid } from "@/lib/stats";
+import { countOn, monthGrid } from "@/lib/stats";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "./ActivityIcon";
 import { Icon } from "./Icon";
@@ -166,6 +166,16 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
           const ck = db.checkins?.[d] && !db.checkins[d].deleted ? db.checkins[d] : undefined;
           const ckIcon = ck ? ck.weather ? <WxIcon code={ck.weather.code} size={big ? 20 : 15} /> : <Doo e="📷" size={15} /> : null;
 
+          // 热力:完成的活动越多底色越暖;当天全部做完贴一颗星
+          const ratio = idx.acts.length ? idx.acts.filter((a) => countOn(idx, a.id, d) > 0).length / idx.acts.length : 0;
+          const full = idx.acts.length >= 2 && ratio >= 1;
+          const heat = !isToday && acts.length > 0 ? `color-mix(in srgb, var(--color-sun) ${Math.round(12 + Math.max(ratio, 1 / Math.max(1, idx.acts.length)) * 46)}%, #fff)` : undefined;
+          const star = full ? (
+            <svg aria-label="全部完成" className="pointer-events-none absolute -top-1.5 -left-1.5 z-[1]" width={big ? 20 : 16} height={big ? 20 : 16} viewBox="0 0 18 18">
+              <path d="M9 1.200l2.300 4.900 5.300.7-3.900 3.700 1 5.300L9 13.200l-4.7 2.600 1-5.300L1.400 6.800l5.300-.7z" fill="#ffd23f" stroke="#2b2a33" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+          ) : null;
+
           if (mode === "week") {
             return (
               <button
@@ -173,11 +183,13 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
                 type="button"
                 onClick={() => ui.openDay(d)}
                 className={cn(
-                  "doodle-sm press flex min-w-0 flex-col items-center gap-1 px-0.5 pt-1.5 pb-1.5",
+                  "doodle-sm press relative flex min-w-0 flex-col items-center gap-1 px-0.5 pt-1.5 pb-1.5",
                   big ? "min-h-[170px]" : "min-h-[128px]",
                   isToday ? "!bg-sun" : future ? "!bg-white/60" : ""
                 )}
+                style={heat ? { background: heat } : undefined}
               >
+                {star}
                 <span className={cn("text-[10.5px] font-bold", isToday ? "text-ink/80" : "text-ink-soft")}>周{WEEK_CN[i]}</span>
                 <span className={cn("text-lg leading-none font-black", isToday && "underline decoration-coral decoration-[3px] underline-offset-2")}>
                   {dom(d)}
@@ -216,7 +228,9 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
                 out && "opacity-35",
                 future && !isToday && "bg-white/50"
               )}
+              style={heat ? { background: heat } : undefined}
             >
+              {!out && star}
               <span className="text-[12px] leading-none font-black">{dom(d)}</span>
               {(ckIcon || hasNote) && (
                 <span className="absolute top-0.5 right-0.5 flex items-center gap-[1px] text-[9px] leading-none">
@@ -241,7 +255,19 @@ export function CalendarView({ filterId }: { filterId?: string | null }) {
         })}
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-5 text-sm font-black">
+      {idx.acts.length >= 2 && (
+        <div className="mt-2 flex items-center justify-center gap-1 text-[10px] font-bold text-ink-soft">
+          少
+          {[18, 34, 48, 58].map((n) => (
+            <span key={n} className="h-3 w-3 rounded border border-ink/40" style={{ background: `color-mix(in srgb, var(--color-sun) ${n}%, #fff)` }} />
+          ))}
+          多 · <svg aria-hidden width={12} height={12} viewBox="0 0 18 18">
+            <path d="M9 1.200l2.300 4.900 5.300.7-3.900 3.700 1 5.300L9 13.200l-4.7 2.600 1-5.300L1.400 6.800l5.300-.7z" fill="#ffd23f" stroke="#2b2a33" strokeWidth="1.800" strokeLinejoin="round" />
+          </svg>
+          全部完成
+        </div>
+      )}
+      <div className="mt-2 flex items-center justify-center gap-5 text-sm font-black">
         <span className="flex items-center gap-1.5">
           <Icon n="check" size={18} sw={3} className="rounded-full border-2 border-ink bg-mint p-0.5" />
           {totalDone}

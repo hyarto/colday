@@ -4,6 +4,11 @@
 
 ## 进行中:M35 图表升级 → M36 遗留项(见 `TODO.md`,按子项勾选续做)
 
+## 图表约定(M35)
+- 图表全在 `components/Charts.tsx`(Bar/Donut/MiniTrend/Ring/Weekday)+ `WeatherCard`;按容器实宽作图(`useWidth`),不要靠 viewBox 整体缩放。
+- 预测只在 `fitSeries(...).ready`(≥2 个完整周期,剔除不完整首周期)且活动未归档时给出,否则显示提示,**不要用 0 兜底**。
+- 视觉审计:`next start -p 3111` 后 `node scripts/shots.mjs <new|full|year> <宽> <高> <主页|趋势|设置> <名> <主题>`。
+
 ## 项目是什么
 PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多视觉引导。移动竖屏 + 横版/宽屏两种布局。
 - 活动类型可自定义(图标:涂鸦 doodle / emoji / 上传 PNG 半透明图;颜色:24 色预设 + 自定义调色板,新建自动分配没用过的色,见「活动颜色(M17)」)
