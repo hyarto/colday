@@ -2,7 +2,13 @@
 
 > 新对话开始时先读本文件和 `TODO.md`。每完成一小步就 commit + push,并更新 TODO.md 里程碑。
 
-## 最近完成:M35 图表升级、M36 遗留项;下一步见 `TODO.md`「下一步」(F-10 起)
+## 最近完成:M37–M41(数据安全 / 分组 / 冒烟);下一步见 `TODO.md`「下一步」
+
+## 验证清单(M41)
+- `npm test` → `npx next typegen && npx tsc --noEmit && npm run build`。
+- 浏览器冒烟(沙箱可跑):`mkdir -p /tmp/pw && cd /tmp/pw && npm init -y && npm i playwright && npx playwright install chromium`;
+  回项目 `npx next start -p 3111 &` 后 `PW_DIR=/tmp/pw node scripts/smoke.mjs [截图目录]`(CF 路径用 `wrangler dev` + `BASE=`)。
+- 重新构建前先杀旧服务(`ps … next-server`),否则分块不匹配页面起不来。
 
 ## 图表约定(M35)
 - 图表全在 `components/Charts.tsx`(Bar/Donut/MiniTrend/Ring/Weekday)+ `WeatherCard`;按容器实宽作图(`useWidth`),不要靠 viewBox 整体缩放。

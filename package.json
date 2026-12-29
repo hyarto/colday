@@ -7,7 +7,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "postbuild": "node scripts/gen-sw.mjs"
+    "postbuild": "node scripts/gen-sw.mjs",
+    "test": "node scripts/check-arch.mjs && for t in scripts/test-*.mjs; do node --experimental-strip-types --no-warnings $t || exit 1; done",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@huggingface/hub": "^2.18.1",

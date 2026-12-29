@@ -264,6 +264,8 @@ export default function Trends() {
                 <button
                   key={a.id}
                   type="button"
+                  aria-label={a.name}
+                  aria-pressed={picked === a.id}
                   onClick={() => setSel(picked === a.id ? null : a.id)}
                   className={cn(
                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all",

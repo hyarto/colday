@@ -63,7 +63,7 @@
 - **做什么**：一个 `npm run smoke` 脚本：起 `next start` → 装 SW → 断网重载 → 打卡/记账/切主题/切页 → 断言 localStorage 数据在 → 输出 PASS/FAIL 与截图；缺 Chromium 时自动 `apt-get download + dpkg-deb -x` 到 `/tmp/libs` 并设 `LD_LIBRARY_PATH`（把 AGENTS 里的经验代码化）。
 - **涉及**：新建 `scripts/smoke.mjs`、`package.json`（只加 script，不改依赖版本）
 - **工作量**：`L` ｜ **里程碑建议**：`M11.4`（做完之后每个里程碑都能跑）
-- **状态**：`[~]`（M35 scripts/shots.mjs 截图审计;断网/SW 断言未做）
+- **状态**：`[x]`（M35 截图审计 + M41 `scripts/smoke.mjs`,含断网断言）
 
 ### F-08 · 静态检查：禁止裸 `localStorage`、禁止无超时 `fetch`
 - **为什么**：AGENTS 明确写了「网络相关代码必须有超时」，但没有任何机制阻止下次手滑写一个裸 `fetch`（BUG-06 就是这么来的）。

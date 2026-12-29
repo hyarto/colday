@@ -29,7 +29,13 @@
 - [x] M40.1 数据字段 + 纯函数 + 单测 + 编辑器
 - [x] M40.2 设置列表 / 「更多」弹层分节 / 日历与趋势按组筛选
 
-## 🔲 M41 — F-07 浏览器冒烟脚本 + test-geo 修复 + 全量验证
+## ✅ M41 — F-07 浏览器冒烟脚本 + test-geo 修复 + 全量验证
+- `npm test`(架构检查 + 8 组单测;`esbuild` 已补进 devDependencies) · `scripts/smoke.mjs`(8 项,Node 与 `wrangler dev` 均通过)
+- 已知未处理:`eslint` 有历史告警(React Compiler 规则,约 27 条),不影响构建
+
+## 🔲 下一步(候选,尚未排期)
+- [ ] 分组支持改名 / 整组排序;CSV 导出带分组列
+- [ ] 清理 eslint 历史告警(集中在 store.tsx 的 ref/effect 写法)
 
 ## 待用户真机确认(沙箱做不了)
 - M35 图表点按/天气图小图标(iOS Safari 嵌套 svg)、撒花流畅度;M32–M34 旧待确认项

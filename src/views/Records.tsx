@@ -71,6 +71,7 @@ export default function Records() {
           <button
             key={a.id}
             type="button"
+            aria-label={`筛选 ${a.name}`}
             onClick={() => setFilter(a.id === filter ? null : a.id)}
             className={cn("doodle-sm press flex h-11 w-11 shrink-0 items-center justify-center", a.archived && "opacity-60")}
             style={{ background: filter === a.id ? a.color : "#fff" }}
