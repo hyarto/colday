@@ -10,6 +10,7 @@ export const KEYS = {
   prefs: "colday:prefs:v1",
   snap: "colday:snap:v1", // 清空前的快照(撤销用)
   dismiss: "colday:dismiss",
+  snaps: "colday:snaps:v1", // 滚动快照(F-01)
   calMode: "colday:calmode",
   updateChecked: "colday:update-checked:v1",
   lastPos: "colday:lastpos:v1", // 最近一次成功的位置(2 位小数),定位失败时兜底

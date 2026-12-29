@@ -1,3 +1,4 @@
+import { Celebrate } from "@/components/Celebrate";
 import { Illus } from "@/components/art/Illus";
 import { useLayoutEffect, useRef, useState } from "react";
 import { StoreProvider, useStore } from "@/lib/store";
@@ -354,7 +355,8 @@ function Shell() {
   return (
     <>
     <MediaSync />
-    <Backdrop />
+    <Celebrate />
+      <Backdrop />
     <div
       className={cn("app-shell fixed inset-0 z-[1] flex overflow-hidden", wide ? "flex-row" : "flex-col")}
       style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: wide ? "env(safe-area-inset-left)" : 0 }}

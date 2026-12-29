@@ -345,6 +345,8 @@ export async function syncOnce(cfg: SyncConfig, local: DB): Promise<{ merged: DB
 export interface DiagStep {
   id: "net" | "token" | "bucket" | "read";
   ok: boolean;
+  /** 这一步耗时(毫秒) */
+  ms?: number;
   /** 简短说明（失败原因 / 结果） */
   note: string;
 }
@@ -354,44 +356,49 @@ async function probe(cfg: SyncConfig, base = ""): Promise<DiagStep[]> {
   const { read } = hubs(cfg);
   const steps: DiagStep[] = [];
   let me = "";
+  let t0 = Date.now();
+  const add = (st: DiagStep) => {
+    steps.push({ ...st, ms: Date.now() - t0 });
+    t0 = Date.now();
+  };
 
   try {
     const r = await f(`${read}/api/whoami-v2`, { headers: auth(cfg), cache: "no-store" });
     if (r.status === 401 || r.status === 403) {
-      steps.push({ id: "net", ok: true, note: "已连通" });
-      steps.push({ id: "token", ok: false, note: "Token 无效或没有权限" });
+      add({ id: "net", ok: true, note: "已连通" });
+      add({ id: "token", ok: false, note: "Token 无效或没有权限" });
       return steps;
     }
     if (!r.ok) {
-      steps.push({ id: "net", ok: false, note: `服务器返回 ${r.status}` });
+      add({ id: "net", ok: false, note: `服务器返回 ${r.status}` });
       return steps;
     }
-    steps.push({ id: "net", ok: true, note: "已连通" });
+    add({ id: "net", ok: true, note: "已连通" });
     me = String((await r.json())?.name ?? "");
-    steps.push({ id: "token", ok: !!me, note: me ? `账号 ${me}` : "无法识别账号" });
+    add({ id: "token", ok: !!me, note: me ? `账号 ${me}` : "无法识别账号" });
   } catch (e) {
-    steps.push({ id: "net", ok: false, note: errText(e) });
+    add({ id: "net", ok: false, note: errText(e) });
     return steps;
   }
 
   try {
     const api = cfg.kind === "bucket" ? "buckets" : "datasets";
     const r = await f(`${read}/api/${api}/${cfg.owner || me}/${cfg.bucket}`, { headers: auth(cfg), cache: "no-store" });
-    steps.push({
+    add({
       id: "bucket",
       ok: r.ok,
       note: r.ok ? `${cfg.owner || me}/${cfg.bucket}` : r.status === 404 ? "桶不存在（首次同步会自动创建）" : `服务器返回 ${r.status}`,
     });
   } catch (e) {
-    steps.push({ id: "bucket", ok: false, note: errText(e) });
+    add({ id: "bucket", ok: false, note: errText(e) });
     return steps;
   }
 
   try {
     const db = await pullRaw({ ...cfg, owner: cfg.owner || me });
-    steps.push({ id: "read", ok: true, note: db ? `云端有 ${Object.keys(db.activities).length} 个活动` : "云端还没有数据" });
+    add({ id: "read", ok: true, note: db ? `云端有 ${Object.keys(db.activities).length} 个活动` : "云端还没有数据" });
   } catch (e) {
-    steps.push({ id: "read", ok: false, note: errText(e) });
+    add({ id: "read", ok: false, note: errText(e) });
   }
   return steps;
 }

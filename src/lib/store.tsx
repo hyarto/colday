@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { takeSnapshot } from "./snapshots";
 import type { Activity, Checkin, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/types";
 import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
@@ -162,9 +163,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
 
+  const toastRef = useRef<(text: string, emoji?: string) => void>(() => {});
+
   /* 持久化 */
   useEffect(() => {
-    writeJSON(KEYS.db, db); // 配额满时静默失败,内存里的数据照常可用
+    // 写不进去(配额满/隐私模式)必须让用户知道,否则关掉页面就丢了
+    if (!writeJSON(KEYS.db, db)) toastRef.current("存储写入失败,请尽快导出备份", "⚠️");
+    else takeSnapshot(db);
   }, [db]);
   useEffect(() => {
     writeJSON(KEYS.prefs, prefs);
@@ -385,9 +390,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const replaceDB = useCallback((next: DB) => {
     // 导入：按条目合并（导入的当作较新）
     const now = Date.now();
+    takeSnapshot(dbRef.current, true);
     const stamp = <T extends { updatedAt: number }>(m: Record<string, T>) => {
       const o: Record<string, T> = {};
-      for (const k in m) o[k] = { ...m[k], updatedAt: now };
+      // 备份里的删除标记不参与:否则重新盖章后会把现在还在的记录删掉
+      for (const k in m) if (!(m[k] as { deleted?: boolean }).deleted) o[k] = { ...m[k], updatedAt: now };
       return o;
     };
     setDB((prev) =>
@@ -445,7 +452,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /* ───── 同步 ───── */
-  const toastRef = useRef<(text: string, emoji?: string) => void>(() => {});
   const busy = useRef(false);
   const again = useRef(false);
   const lastRun = useRef(0);

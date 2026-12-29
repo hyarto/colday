@@ -508,3 +508,11 @@ html[data-overlay] main :is(.animate-floaty, .animate-pulse, .wx-spin, .wx-pulse
   0%, 100% { transform: scale(0.85); opacity: 0.55; }
   50% { transform: scale(1.25); opacity: 1; }
 }
+
+/* F-09:全勤撒花(元素 2.4s 后卸载) */
+@keyframes confettiFall {
+  from { transform: translateY(-4vh) rotate(0deg); }
+  to { transform: translateY(108vh) rotate(540deg); }
+}
+.confetti { animation: confettiFall 1.9s cubic-bezier(0.3, 0.4, 0.6, 1) both; }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }

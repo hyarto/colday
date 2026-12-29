@@ -255,6 +255,7 @@ export default function Trends() {
                   onClick={() => setSel(picked === a.id ? null : a.id)}
                   className={cn(
                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all",
+                    a.archived && "border-dashed",
                     picked === a.id ? "scale-110 border-ink shadow-hard-sm" : picked ? "border-ink/15 opacity-50" : "border-ink"
                   )}
                   style={{ background: picked === a.id || !picked ? a.color + "55" : "#fff" }}

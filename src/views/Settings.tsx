@@ -10,6 +10,8 @@ import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
 import { Icon, type IconName } from "@/components/Icon";
 import { Btn, RoundBtn, Seg, Sheet, Toggle } from "@/components/ui";
+import { DataSafety } from "@/components/DataSafety";
+import { cleanImport } from "@/lib/snapshots";
 import { THEMES, patternOf, themeOf } from "@/lib/themes";
 import { playPop } from "@/lib/sound";
 import { followExpand } from "@/lib/scroll";
@@ -195,10 +197,10 @@ export default function Settings() {
   const importJSON = async (f?: File) => {
     if (!f) return;
     try {
-      const o = JSON.parse(await f.text()) as DB;
-      if (!o.activities || !o.logs) throw new Error("bad");
-      replaceDB(o);
-      toast("OK", "📥");
+      const res = cleanImport(JSON.parse(await f.text()));
+      if (!res) throw new Error("bad");
+      replaceDB(res.db);
+      toast(res.skipped ? `已导入,跳过 ${res.skipped} 条损坏记录` : "导入成功", "📥");
     } catch {
       toast("文件不对", "🙈");
     }
@@ -510,7 +512,7 @@ export default function Settings() {
               />
             )}
             {cfg.endpoint === "mirror" && cfg.kind === "bucket" && (
-              <div className="rounded-xl bg-cream px-3 py-2 text-sm font-black">⚠️ 🪞 ✗ 🪣 → 🚀</div>
+              <div className="rounded-xl bg-cream px-3 py-2 text-sm font-black">镜像站不支持 Bucket,建议改用「中转」</div>
             )}
             {cfg.endpoint === "mirror" && (
               <div className="flex items-center justify-between rounded-xl bg-cream px-3 py-2">
@@ -530,10 +532,13 @@ export default function Settings() {
                     className={cn("flex items-center gap-1.5 rounded-lg border-2 border-ink px-2 py-1", st.ok ? "bg-mint" : "bg-[#ffe1dd]")}
                   >
                     <Doo e={{ net: "🌐", token: "🔑", bucket: "🪣", read: "📥" }[st.id]} size={18} />
-                    <span className="min-w-0 break-words">{st.note}</span>
+                    <span className="min-w-0 break-words">
+                      {st.note}
+                      {st.ms != null && st.ms >= 20 && <span className="ml-1 text-[10px] text-ink-soft tabular-nums">{st.ms}ms</span>}
+                    </span>
                   </div>
                 ))}
-                {diag.usedDirect && <div className="col-span-2 text-center">🚀 ✗ → 🌐</div>}
+                {diag.usedDirect && <div className="col-span-2 text-center">中转不可用,以上为直连结果</div>}
               </div>
             )}
 
@@ -676,6 +681,7 @@ export default function Settings() {
           <div className="text-[11px] font-bold text-ink-soft">
             ℹ️ JSON 备份仅含文字、打卡与记账数据，不含本地穿搭照片（照片请通过云同步备份）。
           </div>
+          <DataSafety />
           {/* BUG-07/16:固定两个等宽格子 —— 左「安装 / 添加到主屏幕」,右「清空」 */}
           <div className="grid grid-cols-2 gap-2">
             {installable ? (
