@@ -15,6 +15,51 @@ const SKY = "#bfe9ff";
 
 /* ───────────── 日常清洁 ───────────── */
 const CLEAN: Record<string, Draw> = {
+  /** 体温计：斜放玻璃管 + 红色液柱 */
+  thermometer: (c) => (
+    <g transform="rotate(45 24 24)">
+      <path d="M19.5 9a4.5 4.5 0 0 1 9 0v21.5a8 8 0 1 1-9 0z" fill={W} />
+      <circle cx="24" cy="37" r="4.2" fill={c} />
+      <path d="M24 34V17" stroke={c} strokeWidth="3.6" />
+      <path d="M28.5 13h-3M28.5 19h-3M28.5 25h-3" />
+    </g>
+  ),
+
+  /** 纸巾盒：盒子 + 抽出的纸 */
+  tissue: (c) => (
+    <>
+      <path d="M17 22c-2-7 1-12 6-14 0 4 3 5 7 4-1 3 2 6 1 10" fill={W} />
+      <rect x="6" y="22" width="36" height="19" rx="6" fill={c} />
+      <path d="M15 22c3 4 15 4 18 0" fill={W} />
+      <circle cx="17" cy="33" r="1.4" fill={INK} stroke="none" />
+      <circle cx="31" cy="33" r="1.4" fill={INK} stroke="none" />
+      <path d="M22 34q2 2 4 0" />
+    </>
+  ),
+
+  /** 指甲钳：两片钳身 + 压柄 */
+  nailclip: (c) => (
+    <g transform="rotate(-30 24 24)">
+      <path d="M6 27h32l4 3-4 3H6a3 3 0 0 1 0-6z" fill={W} />
+      <path d="M9 27 36 15a4 4 0 0 1 4 7L13 27z" fill={c} />
+      <path d="M33 17v10M42 27v6" />
+      <circle cx="10" cy="30" r="1.4" fill={INK} stroke="none" />
+    </g>
+  ),
+
+  /** 卫生巾：独立包装 + 小花 */
+  pad: (c) => (
+    <>
+      <rect x="10" y="7" width="28" height="34" rx="9" fill={c} />
+      <path d="M10 17c8 5 20 5 28 0" fill="none" />
+      <circle cx="24" cy="30" r="3" fill={SUN} />
+      <circle cx="24" cy="24.5" r="2.4" fill={W} />
+      <circle cx="29" cy="30" r="2.4" fill={W} />
+      <circle cx="24" cy="35.5" r="2.4" fill={W} />
+      <circle cx="19" cy="30" r="2.4" fill={W} />
+    </>
+  ),
+
   /** 拖把：长杆 + 拖布条 + 泡泡 */
   mop: (c) => (
     <>

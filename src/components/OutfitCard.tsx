@@ -1,3 +1,4 @@
+import { ShareBtn } from "./ShareBtn";
 import { WxIcon } from "@/components/art/WeatherArt";
 import { MoodFace } from "@/components/art/MoodFace";
 import { useStore } from "@/lib/store";
@@ -118,6 +119,7 @@ export function OutfitViewer({ c, caption, onClose, onShuffle, open = true }: { 
         <WeatherDetail c={c} />
       </div>
       <DayFacts date={c.date} />
+      <ShareBtn c={c} />
       <button
         type="button"
         onClick={() => {

@@ -1,6 +1,7 @@
+import { isStandalone } from "@/lib/pwa";
 import { Celebrate } from "@/components/Celebrate";
 import { Illus } from "@/components/art/Illus";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useEffect } from "react";
 import { StoreProvider, useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { UIProvider } from "@/components/Overlays";
@@ -356,6 +357,7 @@ function Shell() {
   return (
     <>
     <MediaSync />
+      <StandaloneTip />
     <Celebrate />
       <Backdrop />
     <div
@@ -424,4 +426,16 @@ export default function App() {
       </UIProvider>
     </StoreProvider>
   );
+}
+
+/** 首次以安装版打开时提示一次:数据在本机,记得备份(F-17 余项) */
+function StandaloneTip() {
+  const { prefs, setPrefs, toast } = useStore();
+  const need = !prefs.standaloneTip && !prefs.sync.enabled;
+  useEffect(() => {
+    if (!need || !isStandalone()) return;
+    setPrefs({ standaloneTip: true });
+    toast("数据只存在这台设备,记得开同步或导出备份", "💾");
+  }, [need, setPrefs, toast]);
+  return null;
 }

@@ -1,3 +1,4 @@
+import { BackfillBtn } from "./BackfillBtn";
 import { useOnChange } from "@/lib/hooks";
 import { WxIcon } from "@/components/art/WeatherArt";
 import { MoodFace, MOOD_NAMES } from "@/components/art/MoodFace";
@@ -184,6 +185,8 @@ export function DayDetail({ date, onClose, onDate, open = true }: { date: string
           </div>
           <Icon n="right" size={20} />
         </button>
+      ) : date < s.today ? (
+        <BackfillBtn date={date} />
       ) : (
         isToday && (
           <button

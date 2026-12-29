@@ -3,6 +3,11 @@ export const DOODLE_ALIASES: Record<string, string> = {
   // 运动
   run: "跑步 慢跑 运动 锻炼 健身",
   walk: "散步 走路 步行 健走 遛弯",
+  luggagetag: "行李牌 托运 旅行 出差 行李",
+  nailclip: "指甲钳 剪指甲 指甲刀 护理",
+  thermometer: "体温计 量体温 发烧 健康",
+  tissue: "纸巾 抽纸 纸巾盒 清洁",
+  pad: "卫生巾 经期 生理期 例假",
   dance: "跳舞 舞蹈 广场舞 运动",
   meditate: "冥想 打坐 静坐 正念 放松 呼吸",
   dumbbell: "哑铃 举铁 健身 力量 锻炼 运动",

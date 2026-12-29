@@ -50,3 +50,14 @@ assert.ok(lp && lp.loose);
 assert.equal(pickOutfit(W(0, -10), only), null);
 assert.equal(pickOutfit(today, []), null);
 console.log("ootd ok");
+
+{
+  const { inBand } = await import("../src/lib/ootd.ts");
+  const w = (t, code = 0, pop) => ({ code, temp: t, pop });
+  assert.deepEqual(["cold", "cool", "warm", "hot"].map((b) => inBand(w(10), b)), [false, true, false, false]);
+  assert.equal(inBand(w(26), "hot"), true);
+  assert.equal(inBand(w(20, 61), "wet"), true);
+  assert.equal(inBand(w(-2, 73), "wet"), true);
+  assert.equal(inBand(w(20), "wet"), false);
+  assert.equal(inBand(undefined, "cold"), false);
+}

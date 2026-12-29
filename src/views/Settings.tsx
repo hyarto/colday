@@ -646,6 +646,18 @@ export default function Settings() {
         }
       >
         <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-black">穿搭推荐的「天气接近」</span>
+            <Seg<"2" | "4" | "6">
+              value={String(prefs.outfitRange ?? 4) as "2" | "4" | "6"}
+              onChange={(v) => s.setPrefs({ outfitRange: Number(v) })}
+              options={[
+                { v: "2", label: "严" },
+                { v: "4", label: "中" },
+                { v: "6", label: "宽" },
+              ]}
+            />
+          </div>
           <Seg<"auto" | "mobile" | "wide">
             className="w-full"
             value={prefs.layout}

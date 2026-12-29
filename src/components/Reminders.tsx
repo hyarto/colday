@@ -1,3 +1,4 @@
+import { addDays } from "@/lib/date";
 import { useOnChange } from "@/lib/hooks";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
@@ -23,7 +24,7 @@ const TONE: Record<ReminderKind, { bg: string; badge: string; icon: IconName }> 
 };
 
 export function Reminders({ grid }: { grid?: boolean }) {
-  const { reminders, overall, idx, prefs, currency, today, tap, toast } = useStore();
+  const { db, reminders, overall, idx, prefs, currency, today, tap, toast } = useStore();
   const ui = useUI();
   const [hidden, setHidden] = useState<string[]>(() => loadDismiss(today));
   useOnChange(today, () => setHidden(loadDismiss(today)));
@@ -40,7 +41,10 @@ export function Reminders({ grid }: { grid?: boolean }) {
   const showBudget = budget > 0 && budgetPct >= 80 && !hidden.includes("budget-month");
 
   const list = reminders.filter((r) => !hidden.includes(r.id));
-  if (!list.length && !showBudget) return null;
+  // 最近两周用过天气打卡、今天还没打:提醒一下(没用过这个功能的人不打扰)
+  const since = addDays(today, -14);
+  const showWx = !hidden.includes("wx-checkin") && !db.checkins?.[today] && Object.values(db.checkins ?? {}).some((c) => !c.deleted && c.date >= since && c.date < today);
+  if (!list.length && !showBudget && !showWx) return null;
 
   return (
     <div
@@ -50,6 +54,22 @@ export function Reminders({ grid }: { grid?: boolean }) {
           : "no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pt-1 pb-2"
       )}
     >
+      {showWx && (
+        <div className={cn("doodle-sm flex min-w-0 shrink-0 items-center gap-2.5 py-2 pr-2 pl-2.5", grid ? "w-full" : "w-[268px]")} style={{ background: "#d9efff" }}>
+          <button type="button" onClick={() => ui.openCheckin()} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white/85">
+              <Icon n="camera" size={26} />
+            </span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-sm font-black">今天还没记穿搭</span>
+              <span className="block truncate text-xs font-bold text-ink-soft">点一下拍张天气打卡</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => dismiss("wx-checkin")} aria-label="今天不提醒穿搭" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-soft active:bg-white/60">
+            <Icon n="x" size={15} />
+          </button>
+        </div>
+      )}
       {showBudget && (
         <div
           className={cn("doodle-sm flex min-w-0 shrink-0 items-center gap-2.5 py-2 pr-2 pl-2.5", grid ? "w-full" : "w-[268px]")}

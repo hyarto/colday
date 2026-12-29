@@ -1,3 +1,5 @@
+import { inBand, WX_BANDS, type WxBand } from "@/lib/ootd";
+import { ShareBtn } from "./ShareBtn";
 import { useOnChange } from "@/lib/hooks";
 import { WxIcon } from "@/components/art/WeatherArt";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -95,6 +97,7 @@ function Viewer({ list, date, onDate, onBack, onClose }: { list: Checkin[]; date
         <WeatherDetail c={c} />
       </div>
       <DayFacts date={c.date} />
+      <ShareBtn c={c} />
       {hasPhoto && !c.up && <div className="mb-2 text-center text-xs font-bold text-ink-soft"><Doo e="☁️" size={16} /> 照片还没上传到 bucket{s.prefs.sync.enabled ? "(稍后自动上传)" : "(开启同步后自动上传)"}</div>}
 
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -153,6 +156,9 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
         .sort((a, b) => b.date.localeCompare(a.date)),
     [s.db.checkins]
   );
+  const [band, setBand] = useState<WxBand | null>(null);
+  const bands = WX_BANDS.filter((b) => list.some((c) => inBand(c.weather, b.v)));
+  const view = band ? list.filter((c) => inBand(c.weather, band)) : list;
   const [sel, setSel] = useState<string | null>(date && list.some((c) => c.date === date) ? date : null);
   const [dir, setDir] = useState<-1 | 0 | 1>(0);
   const selOk = sel && list.some((c) => c.date === sel) ? sel : null; // 条目被同步删掉时回到网格
@@ -228,15 +234,33 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
         className={dir > 0 ? "animate-from-right" : dir < 0 ? "animate-from-left" : moved ? "animate-swap" : undefined}
       >
       {selOk ? (
-        <Viewer list={list} date={selOk} onDate={(d, nd) => openDate(d, nd ?? 0)} onBack={() => openDate(null, 0)} onClose={onClose} />
+        <Viewer list={view.some((c) => c.date === selOk) ? view : list} date={selOk} onDate={(d, nd) => openDate(d, nd ?? 0)} onBack={() => openDate(null, 0)} onClose={onClose} />
       ) : (
         <>
           {list.length === 0 ? (
             <Empty emoji="📷">还没有打卡,点右上角相机开始</Empty>
           ) : (
             <>
+              {(bands.length > 1 || band) && (
+                <div className="no-scrollbar mb-2 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="按天气筛选">
+                  {[{ v: null, label: "全部" }, ...bands].map((b) => (
+                    <button
+                      key={b.v ?? "all"}
+                      type="button"
+                      aria-pressed={band === b.v}
+                      onClick={() => {
+                        setBand(b.v);
+                        setShown(PAGE);
+                      }}
+                      className={`press shrink-0 rounded-full border-2 px-3 py-1 text-xs font-black ${band === b.v ? "border-ink bg-sun shadow-hard-sm" : "border-ink/20 bg-white"}`}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-4 lg:grid-cols-5">
-                {list.slice(0, shown).map((c) => {
+                {view.slice(0, shown).map((c) => {
                   return (
                     <button key={c.id} type="button" onClick={() => openDate(c.date, 0)} className="doodle-sm press relative aspect-[3/4] overflow-hidden bg-white !p-0" aria-label={`${c.date} 的打卡`}>
                       {c.file ? <PhotoImg c={c} className="absolute inset-0" /> : <div className="flex h-full w-full items-center justify-center bg-sky/30 text-4xl">{c.weather ? <WxIcon code={c.weather.code} size={48} /> : <Doo e="🌡️" size={44} />}</div>}
@@ -250,9 +274,9 @@ export function CheckinGallery({ date, onClose, open = true }: { date?: string; 
                   );
                 })}
               </div>
-              {shown < list.length && (
+              {shown < view.length && (
                 <button type="button" onClick={() => setShown((n) => n + PAGE)} className="doodle-sm press mx-auto my-2 block bg-white px-4 py-2 text-sm font-black">
-                  更多 ({list.length - shown})
+                  更多 ({view.length - shown})
                 </button>
               )}
             </>

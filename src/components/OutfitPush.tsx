@@ -28,19 +28,19 @@ const LOOSE = 8;
  * 按今天的天气推一张历史相近天气的 OOTD 卡片(主页自动出现)。
  * 今天的天气来源:今日打卡 → 缓存/静默取(不弹权限窗)。同一天内推荐稳定(存 localStorage),「换一个」随机另一张。
  */
-function choose(w: Weather, list: Checkin[], today: string, fresh: boolean): Chosen | null {
+function choose(w: Weather, list: Checkin[], today: string, fresh: boolean, near: number): Chosen | null {
   const saved = readJSON<Saved | null>(KEYS.ootdPush, null);
   const sameDay = saved?.day === today ? saved : null;
   if (!fresh && sameDay) {
     const ranked = rank(w, list);
     const hit = ranked.find((m) => m.c.date === sameDay.date);
-    if (hit && hit.dist <= LOOSE) {
-      const pool = ranked.filter((m) => m.dist <= 4).length;
-      return { c: hit.c, pool, loose: hit.dist > 4, dismissed: !!sameDay.dismissed };
+    if (hit && hit.dist <= Math.max(LOOSE, near + 4)) {
+      const pool = ranked.filter((m) => m.dist <= near).length;
+      return { c: hit.c, pool, loose: hit.dist > near, dismissed: !!sameDay.dismissed };
     }
   }
   const shown = sameDay?.shown ?? [];
-  const p = pickOutfit(w, list, { exclude: shown });
+  const p = pickOutfit(w, list, { maxDist: near, looseDist: near + 4, exclude: shown });
   if (!p) return null;
   const next: Saved = { day: today, date: p.match.c.date, shown: [...new Set([...shown, p.match.c.date])].slice(-30), dismissed: sameDay?.dismissed };
   writeJSON(KEYS.ootdPush, next);
@@ -48,7 +48,7 @@ function choose(w: Weather, list: Checkin[], today: string, fresh: boolean): Cho
 }
 
 export function OutfitPush() {
-  const { db, today } = useStore();
+  const { db, today, prefs } = useStore();
   const todayCk = db.checkins?.[today];
   const ckW = todayCk && !todayCk.deleted ? todayCk.weather : undefined;
   const [quiet, setQuiet] = useState<{ weather: Weather; place?: string } | null>(null);
@@ -71,14 +71,14 @@ export function OutfitPush() {
   const wKey = w ? `${w.code}|${Math.round(w.temp)}|${Math.round(w.hi ?? -99)}|${Math.round(w.lo ?? -99)}` : "";
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const chosen = useMemo(() => (w && list.length ? choose(w, list, today, false) : null), [wKey, list, today, nonce]);
+  const chosen = useMemo(() => (w && list.length ? choose(w, list, today, false, prefs.outfitRange ?? 4) : null), [wKey, list, today, nonce, prefs.outfitRange]);
 
   if (!w || !chosen || chosen.dismissed) return null;
 
   const m = wmo(w.code);
   const caption = `今天 ${m.emoji} ${fmtTemp(w.temp)}${place ? ` · ${place}` : ""} → ${whyText(w, chosen.c, chosen.loose)}`;
   const shuffle = () => {
-    choose(w, list, today, true);
+    choose(w, list, today, true, prefs.outfitRange ?? 4);
     setNonce((n) => n + 1);
   };
   const dismiss = () => {

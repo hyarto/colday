@@ -272,7 +272,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
       aria-label="天气打卡与穿搭拍照"
     >
       {/* 顶栏:关闭 + 天气 */}
-      <div className="relative z-10 flex items-center gap-3 px-3 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}>
+      <div className="relative z-10 flex items-center gap-3 px-3 pb-2 land:mr-28" style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}>
         <RoundBtn icon="x" size={40} color="#fff" onClick={onClose} label="关闭" />
         <div className="min-w-0 flex-1 rounded-full bg-black/55 px-3 py-1.5">
           <WeatherLine w={loc?.weather} place={loc?.place} loading={loading} className="text-white" />
@@ -286,7 +286,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
       </div>
 
       {/* 取景 / 预览 */}
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 land:mr-28">
         <video
           ref={videoRef}
           playsInline
@@ -351,7 +351,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
 
       {/* 延迟拍摄档位:关 / 3s / 5s / 10s */}
       {phase === "live" && countdown === null && (
-        <div className="relative z-10 flex justify-center pt-2">
+        <div className="relative z-10 flex justify-center pt-2 land:mr-28 land:pb-2">
           <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/55 p-1">
             <span className="pl-2 pr-0.5 text-xs leading-none" aria-hidden>
               ⏱️
@@ -378,7 +378,7 @@ export function CheckinSheet({ onClose, open = true }: { onClose: () => void; op
       )}
 
       {/* 底栏:相册 / 快门 / 切换镜头 或 重拍+保存 */}
-      <div className="relative z-10 flex items-center justify-center gap-8 px-6 pt-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.25rem)" }}>
+      <div className="relative z-10 flex items-center justify-center gap-8 px-6 pt-3 land:absolute land:inset-y-0 land:right-[env(safe-area-inset-right)] land:w-28 land:flex-col-reverse land:gap-5 land:!p-2" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.25rem)" }}>
         {phase === "shot" ? (
           <>
             <button type="button" onClick={retake} disabled={saving} className="doodle-sm press flex h-14 items-center gap-1.5 bg-white px-5 font-black text-ink disabled:opacity-50">

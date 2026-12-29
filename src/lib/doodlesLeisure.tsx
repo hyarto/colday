@@ -191,6 +191,17 @@ const SHOP: Record<string, Draw> = {
   ),
 
   /** 折扣价签 */
+  /** 行李牌：皮绳 + 牌子 */
+  luggagetag: (c) => (
+    <>
+      <path d="M20 15C14 11 12 4 18 4s8 6 7 11" fill="none" />
+      <path d="M15 17l9-6 9 6v23a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3z" fill={c} />
+      <circle cx="24" cy="18" r="2.6" fill="#fff" />
+      <rect x="19" y="25" width="10" height="12" rx="2" fill="#fff" />
+      <path d="M21.5 29h5M21.5 33h5" />
+    </>
+  ),
+
   tag: (c) => (
     <>
       <path d="M24 5h16a3 3 0 0 1 3 3v16a3 3 0 0 1-1 2L26 42a3 3 0 0 1-4 0L6 26a3 3 0 0 1 0-4L22 6a3 3 0 0 1 2-1z" fill={c} />

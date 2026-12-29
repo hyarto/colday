@@ -432,10 +432,10 @@ export const DOODLE_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: "pet", label: "🐾", keys: ["petbrush", "catbrush", "dogbrush", "petbath", "yarn", "bone", "frisbee", "leash", "bowl", "litter", "comb", "clipper", "vet", "paw", "cat", "dog", "fish", "bird"] },
   { id: "fun", label: "🎮", keys: ["game", "movie", "headphones", "guitar", "dice", "puzzle", "balloon", "mic"] },
   { id: "go", label: "✈️", keys: ["plane", "car", "bus", "tent", "suitcase", "coin", "wallet", "piggy"] },
-  { id: "travel", label: "🧳", keys: ["passport", "map", "globe", "beach", "hotel", "ticket", "train", "ship", "campfire", "museum", "panda", "plane", "car", "bus", "suitcase", "tent", "camera", "mountain"] },
+  { id: "travel", label: "🧳", keys: ["passport", "map", "globe", "beach", "hotel", "ticket", "train", "ship", "campfire", "museum", "panda", "plane", "car", "bus", "suitcase", "tent", "camera", "mountain", "luggagetag"] },
   { id: "shop", label: "🛍️", keys: ["shopping", "shopbag", "mall", "handbag", "dress", "tag", "lipstick", "sunglasses", "shoe", "cart", "gift", "wallet"] },
   { id: "leisure", label: "🎡", keys: ["ferris", "popcorn", "movie", "game", "arcade", "bowling", "billiards", "theater", "mic", "kite", "spa", "bbq", "hotpot", "picnic", "fishing", "guitar", "dice"] },
   { id: "clean", label: "🧹", keys: ["mop", "vacuum", "bucket", "spray", "sponge", "gloves", "laundry", "iron", "duster", "toilet", "broom", "washer", "dish", "trash"] },
   { id: "wash", label: "🪥", keys: ["toothbrush", "toothpaste", "soap", "bathtub", "faucet", "towel", "handwash", "shampoo", "razor", "floss", "shower", "tooth", "drop"] },
-  { id: "care", label: "🧴", keys: ["cream", "lotion", "facemask", "sunscreen", "nailpolish", "hairdryer", "perfume", "lipbalm", "eyedrops", "makeupbrush", "cottonswab", "hairbrush", "handmirror", "lipstick", "pill", "clipper"] },
+  { id: "care", label: "🧴", keys: ["cream", "lotion", "facemask", "sunscreen", "nailpolish", "hairdryer", "perfume", "lipbalm", "eyedrops", "makeupbrush", "cottonswab", "hairbrush", "handmirror", "nailclip", "thermometer", "tissue", "pad", "lipstick", "pill", "clipper"] },
 ];

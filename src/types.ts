@@ -122,6 +122,10 @@ export interface Prefs {
   sound?: boolean;
   /** 每月消费预算(空/≤0 表示不启用) */
   budget?: number;
+  /** 穿搭推荐「天气接近」的阈值(≈℃),缺省 4 */
+  outfitRange?: number;
+  /** 已提示过「安装版的数据存在 App 里」 */
+  standaloneTip?: boolean;
   /** 收藏的自定义活动颜色(#rrggbb,最多 12 个)。M17 新增,可选:旧数据没有该字段 */
   customColors?: string[];
   /** 最近一次「清空」的时间戳;24h 内可在设置页撤销(BUG-18) */

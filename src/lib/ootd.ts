@@ -105,3 +105,19 @@ export function whyText(today: Weather, c: Checkin, loose: boolean): string {
   const t = dt === 0 ? "温度差不多" : dt > 0 ? `那天高 ${dt}°` : `那天低 ${-dt}°`;
   return loose ? `天气不算很像(${t})` : `天气接近 · ${t}`;
 }
+
+/** 回看页按穿衣温度筛选 */
+export type WxBand = "cold" | "cool" | "warm" | "hot" | "wet";
+export const WX_BANDS: { v: WxBand; label: string }[] = [
+  { v: "cold", label: "冷 <10°" },
+  { v: "cool", label: "凉 10–18°" },
+  { v: "warm", label: "暖 18–26°" },
+  { v: "hot", label: "热 ≥26°" },
+  { v: "wet", label: "雨雪" },
+];
+export function inBand(w: Weather | undefined, b: WxBand): boolean {
+  if (!w) return false;
+  if (b === "wet") return wet(w) || wxKind(w.code) === "snow";
+  const t = refTemp(w);
+  return b === "cold" ? t < 10 : b === "cool" ? t >= 10 && t < 18 : b === "warm" ? t >= 18 && t < 26 : t >= 26;
+}
