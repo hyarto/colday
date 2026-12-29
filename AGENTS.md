@@ -2,7 +2,10 @@
 
 > 新对话开始时先读本文件和 `TODO.md`。每完成一小步就 commit + push,并更新 TODO.md 里程碑。
 
-## 最近完成:M37–M41(数据安全 / 分组 / 冒烟);下一步见 `TODO.md`「下一步」
+## 当前状态:M0–M46 全部完成,无排期任务
+- `TODO.md` = 现行待办 / 待真机确认 / 否决与搁置(先看,别重复提);历史记录在 `docs/TODO-archive.md`。下一个里程碑 M47。
+- M45 新增:`lib/shareCard.ts`(分享图,**刻意不带地名**)、`components/BackfillBtn`(过去日期补穿搭)、`ootd.inBand`、`prefs.outfitRange`、CSS 变体 `land:`(横屏矮屏)。
+- 浏览器验证:沙箱缺系统库时 `apt-get -o Dir::State::Lists=/tmp/apt/lists -o Dir::Cache=/tmp/apt/cache download` + `dpkg-deb -x` 到 /tmp/libs;沙箱默认不装 devDependencies,用 `npm ci --include=dev`。
 
 ## 验证清单(M41)
 - `npm test` → `npx next typegen && npx tsc --noEmit && npm run build`。
@@ -48,7 +51,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 数据本地 localStorage(`colday:db:v1`, `colday:prefs:v1`),可经 Hugging Face bucket 同步(token + 直连/hf-mirror)
 
 ## 最近完成:M34(图标/绘图检查升级)
-- 进度看 `TODO.md` M34。画作总览:`npm i --no-save esbuild && node scripts/preview-art.mjs`(输出 `.preview/`,含越界/缺图检查)。
+- 过程见 `docs/TODO-archive.md` M34。画作总览:`npm i --no-save esbuild && node scripts/preview-art.mjs`(输出 `.preview/`,含越界/缺图检查)。
 - **画风规矩**:界面装饰图标不要直接写系统 emoji,用 `<Doo e="📝" />`(`components/art/Doo.tsx`,按字符映射手绘图;新字符先在里面补画)。
   placeholder 只能放字符串 → 写文字。新增涂鸦跑一次总览脚本,必须 `clipped=无 overlap=无`。
   同名涂鸦只在一个库里定义(M34 删掉了 doodles.tsx 里被 REFINED 覆盖的死代码)。
@@ -56,7 +59,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   中文/emoji 字体(fonts-noto-cjk)拷到 `~/.fonts`;往 localStorage 灌 `colday:db:v1` 测试数据后对 `next start` 截图。
 
 ## 最近完成:M33(动画审计 / 安卓闪屏 / OOTD 显示)
-- 已推送;**安卓真机效果尚未确认**,见 `TODO.md` M33「待真机确认」。
+- 已推送;**安卓真机效果尚未确认**,见 `TODO.md`「待用户真机确认」。
 - **动画规矩(新增动画时遵守)**:
   - 一次性入场动画用 `backwards`,不要 `both/forwards`(播完图层常驻 → 安卓合成层爆炸);前提是元素静止样式 = 动画终点。
   - 安卓降级开关 `html.lite-fx`(`layout.tsx` 首帧脚本 + `lib/platform.ts`);不做逐帧高度动画(折叠面板加 `fold` / `fold-open` 类;JS 高度动画先判 `isLiteFx()`)。
@@ -66,7 +69,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - **本地复现法**:Playwright + Chromium 装在 /tmp;缺系统库时 `apt-get -o Dir::State::Lists=/tmp/apt/lists -o Dir::Cache=/tmp/apt/cache update && ... download <pkg>` 后 `dpkg-deb -x` 到 /tmp/libs;用 CDP `LayerTree` 数合成层。
 
 ## 最近完成:M32(安卓渲染修复 + 绘图 polish)
-- 代码已完成并推送;**安卓真机效果尚未确认**,见 `TODO.md` M32 的「待真机确认」。
+- 代码已完成并推送;**安卓真机效果尚未确认**,见 `TODO.md`「待用户真机确认」。
 
 ## feat/ 提案与缺陷台账(跨对话工作台,优先读)
 - **新对话开始的读取顺序**:`AGENTS.md`(本文件) → `TODO.md` → `feat/README.md` → 需要时再进 `feat/BUGS.md` / `feat/FEATURES.md` / `feat/AUDIT.md`。
@@ -87,7 +90,7 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - **hf-mirror 不支持 Bucket 且会 308 回主站**;国内用户请用 relay。bucket 写入走 xet(CAS 另一个域名),所以必须把
   *所有* HF 域名都经 `makeFetch` 改写,不能只改 hubUrl。
 - Node: `route.node.ts`(仅非静态构建);CF: `src/worker.ts`。二者共用 `src/lib/hfProxy.ts`。
-- 验证脚本思路:`next start` 后用 `node --experimental-strip-types` 跑 `syncOnce`(见 TODO M6),测完务必删掉写进用户 bucket 的测试数据。
+- 验证脚本思路:`next start` 后用 `node --experimental-strip-types` 跑 `syncOnce`(见 docs/TODO-archive.md M6),测完务必删掉写进用户 bucket 的测试数据。
 - 用户的 HF 账号/桶:owner 来自 token(whoami),默认桶 `owner/colday`,文件 `colday.json`。
 
 ## PWA 更新 / 离线(M7,重要)
@@ -167,9 +170,9 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
 - 清空 = 先写快照 `colday:snap:v1` + 瘦墓碑 + `prefs.wipedAt`,设置页 24h 内可撤销(`undoWipe`)。墓碑可能缺 name/icon 等字段:读取已删除条目时别假设字段存在。
 - 同步:`syncOnce` 返回 `stats{pulled,pushed,overwritten}`,store 里 `syncInfo` 暴露给设置页;覆盖判定 = 本地 `updatedAt > lastSync` 且云端更新。
 - iOS 没有 `beforeinstallprompt`:设置页用 `isIOS()` 显示两步图解弹层。
-- M12(休闲图标)已完成;待办的下一批是 `TODO.md` 的 M13(功能提案)。台账缺陷已清零,新缺陷从 BUG-21 编号。
+- 台账缺陷已清零,编号规则见 `feat/README.md`。
 
-## 每日综合备注 + 天气打卡/OOTD(M19,已完成,详见 TODO.md)
+## 每日综合备注 + 天气打卡/OOTD(M19,已完成,详见 docs/TODO-archive.md)
 - **备注只有每日综合备注** `DayMeta.note`。`Log.note` 已废弃(类型里保留仅为迁移):`src/lib/notes.ts` 的 `migrateNotes` 把「活动名:备注」追加到当天综合备注并清掉 log.note;
   store 里有 effect 在 db 变化时自动跑(幂等,同步下来旧客户端数据也会被再次合并)。自测:`node --experimental-strip-types scripts/test-notes.mjs`。
 - 日详情的已做活动是 chips(图标+名+✕),没有备注输入条;综合备注 `DayNote` textarea 7 行、可拉伸、无字数限制。
@@ -184,10 +187,10 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   `Permissions-Policy` 头:Node 走 next.config headers,静态导出走 `public/_headers`。
 - 「webm」说明:用户原话是 960p webm;实现按**静态图 WebP**(同一 VP8/WebP 家族,可 `<img>` 显示)。想改格式只动 `media.ts` 的 `encodeFrame/QUALITY/MAX_SIDE`。
 - 测试经验:沙箱没有浏览器(无 root,装不了系统库)。组件交互测试用 jsdom(装在 /tmp/jt)+ esbuild 打包(`--platform=node --external:@huggingface/hub --alias:@=./src`),
-  mock `navigator.mediaDevices/geolocation` 与 `fetch`,入口放 `/app/.pv`(用完删)。已验证流程见 TODO M19.7。
+  mock `navigator.mediaDevices/geolocation` 与 `fetch`,入口放 `/app/.pv`(用完删)。已验证流程见 docs/TODO-archive.md M19.7。
 - 已知限制:删除/重拍会尽力删 bucket 里的旧文件(失败不重试,可能留孤儿);`wipe` 不清 bucket 照片(只清本地孤儿,下次启动 gc);经纬度只存 2 位小数。
 
-## iOS 定位修复 + 穿搭卡片/相似天气推送(M20,已完成,详见 TODO.md)
+## iOS 定位修复 + 穿搭卡片/相似天气推送(M20,已完成,详见 docs/TODO-archive.md)
 - **定位(`weather.ts`)**:`getPosition` 三步重试(低精度可缓存 → 高精度 maximumAge 0 → watchPosition),真被拒时浏览器立即失败不弹窗,所以全试一遍无代价;
   只有三步都失败**且** Permissions API 确认 denied 才抛 `denied`(iOS 给设置路径文案 `geoText`),其余抛 `unavailable/timeout`(带 `sawDenied`)。成功位置存 `colday:lastpos:v1`(2 位小数)。
   `locateWeather(allowFallback=true)` 失败时回退:上次位置 → IP 大致位置(BigDataCloud 无参数反查),返回 `src: gps|last|ip` + 说明性 `error`(天气仍可用)。
@@ -199,50 +202,50 @@ PWA 活动打卡 + 每日记账应用。多彩卡通/简笔画风,少文字多�
   `OutfitPush.tsx` 挂在 Records 的 TodayCard 之后:当天推荐存 `colday:ootd-push:v1`(同一天稳定,「换一个」重新抽,「✕」今天不再推荐)。回看 `CheckinGallery` 的 Viewer 也显示 `DayFacts`。
 - 「自动推送」= 应用内自动出现的卡片(PWA 无服务端,无法做真正的系统推送)。测试:`node scripts/test-geo.mjs`(esbuild 打包 weather.ts + mock geolocation/fetch)。
 
-## 弹层 app 化(M21,已完成,详见 TODO.md)
+## 弹层 app 化(M21,已完成,详见 docs/TODO-archive.md)
 - `Sheet`(`components/ui.tsx`)可选 `tall`(统一高度,顶部间距固定:`.sheet-tall` 在 `globals.css`,宽屏 `min(860px,100dvh-2rem)`)+ `header`(固定头部,只有下方内容区滚动)。
   目前只有 `DayDetail`(点日历某天/今天)使用;新的大弹层想要同样的 app 手感,传这两个 prop 即可,别再自己在 children 里手写 sticky。
 - 遮罩层 `touch-none`,防止拖动遮罩时背后页面滚动;内容区 `overscroll-contain`。
 
-## 体验打磨批(M22,已完成,详见 TODO.md)
+## 体验打磨批(M22,已完成,详见 docs/TODO-archive.md)
 - **追踪**:主页 `TrackCard` 无追踪数据时隐藏;`overallPace` 以 `expectedY` 为分母、`actual` 为分子避免清晨/周一掉 0%;`paceOf` 允许周一/1 号起步的首周期计入;趋势页补 `🌱` 说明。
 - **拍照与日历**:`CheckinSheet` 支持前后摄切换与相册选图(`media.ts` `encodeImageFile`);`CalendarView` 周/月格显示天气打卡与备注角标。
 - **轻搜索 / 记账 / 图标搜索**:顶栏/侧栏新增 `SearchSheet`(搜备注/记账/天气打卡);`ExpensePad` 支持物理键盘与同分类常用金额;支持月预算(`prefs.budget`,设置页配置 + 主页提醒 + 趋势进度条);`ActivityEditor` 新增涂鸦/emoji 搜索(`iconAliases.ts`)。
 - **导出与依赖清理**:设置页新增 UTF-8 BOM CSV 导出(`export.ts`)与 JSON 备份范围说明;移除 `src/db/*`、`drizzle.config.json` 与未使用的 Postgres/Drizzle 依赖。
 
-## UI 质感与手感打磨(M23,已完成,详见 TODO.md)
+## UI 质感与手感打磨(M23,已完成,详见 docs/TODO-archive.md)
 - **主题与可读性**:设置页主题图标改为 `spark`;`palette.ts` 新增 `isDarkColor` 自动给深色磁贴切白字;焦点光圈与图表轨道跟随主题变量;`html` 设 `color-scheme: light`。
 - **弹层手势与固定头部**:`Sheet` 移动端抓手/头部支持下拉关闭;`ActivityEditor` / `CheckinGallery` 改用 `tall` + `header`;`DayDetail` 支持左右滑切日。
 - **微动效与窄屏排版**:`ActivityTile` 打卡彩点迸发;`TodayCard` 全清 `👑` 与窄屏防挤压;桌面端 `.press` hover 轻浮;`PhotoImg` fade-in;`Seg` 与 `CalendarView` 适配 360px 不折行不遮挡。
 
-## 选项卡与图表动效(M24,已完成,详见 TODO.md)
+## 选项卡与图表动效(M24,已完成,详见 docs/TODO-archive.md)
 - **滑动高亮胶囊**:`Seg`(`ui.tsx`)用 `offsetLeft`/`offsetWidth` + `ResizeObserver` 驱动 190ms 滑动胶囊,避免 `getBoundingClientRect` 受弹层 `transform` 影响。
 - **利落切换动效**:`globals.css` 定义 `animate-swap`(180ms 轻抬 5px + 淡入)覆盖全站选项/分页/日期/调色板切换;注意同级多个重挂动画容器必须用不同 key(如 `spend-${g}` / `cats-${g}`)。
 - **图表入场动效**:`BarChart` 错峰向上生长、`Ring`/`Donut` 纯 CSS `stroke-dasharray` 扫入(单项 100% 闭合无缺口)、`MiniTrend` `pathLength=100` 描线、预算/分类/星期柱状图错峰入场,全部受 `prefers-reduced-motion` 自动关闭。
 
-## 拍照延迟倒计时(M25,已完成,详见 TODO.md)
+## 拍照延迟倒计时(M25,已完成,详见 docs/TODO-archive.md)
 - `CheckinSheet` 支持 `关 / 3s / 5s / 10s` 延迟拍摄:全屏大号倒计时(`animate-pop`)、倒计时期间点快门或按 Esc 可取消、拍照瞬间快门闪白 + 轻震动。
 
-## 空间流水转场与闭环质感(M26,已完成,详见 TODO.md)
+## 空间流水转场与闭环质感(M26,已完成,详见 docs/TODO-archive.md)
 - **方向感转场**:`Overlays.tsx` 维护 `tabDir`(-1/0/1) 驱动主页面左右滑入;`App.tsx` 的 `SideNav` / `BottomNav` 带滑动胶囊;`CalendarView` / `DayDetail` / `CheckinGallery` 翻页均按方向左右滑入。
 - **弹层对称退场**:`Sheet` 在 `open=false` 后保留 155ms 播完 `animate-sheet-out` + `animate-fade-out`(配 `backdrop-blur-[2px]` 与 `pointer-events-none`);`Overlays.tsx` 用 `useSheetSlot` 配合 170ms 延迟卸载。
 - **触感与省电**:Toast 移到移动顶栏下方并带退场淡出;`ExpensePad`/`TodayCard` 金额 `animate-num-pop`;`ActivityTile` 支持右键/长按 450ms 编辑且不误触打卡;`Backdrop` 在 `ui.camOpen` 时暂停动画。
 
-## 主题视觉精修(M27,已完成,详见 TODO.md)
+## 主题视觉精修(M27,已完成,详见 docs/TODO-archive.md)
 - **手绘轻粒子与插画**:`themes.ts` 用 `particle` 替代 `glyphs`,底纹轻印降噪;`Backdrop.tsx` 的 `ParticleArt` 渲染同色系低透明度手绘 SVG 粒子(0 原生 Emoji),`SceneArt` 重绘 6 套柔和角落/底部插画(星夜为弯月+云雾+星座连线)并全部带缓动呼吸(受 `bgAnim && !camOpen` 控制)。
 - **实景主题卡与顺滑换肤**:`Settings.tsx` 主题卡直接铺入真实 `patternOf(t)` + 渐变与迷你顶栏预览,补上 `动态背景` 标签;`body`/顶栏/侧栏带 200~260ms 变色过渡。
 
-## 收尾细节抛光(M28,已完成,详见 TODO.md)
+## 收尾细节抛光(M28,已完成,详见 docs/TODO-archive.md)
 - **冷启动零闪烁**:`layout.tsx` `<head>` 内联同步脚本在首帧前读取 `colday:prefs:v1` 写入主题 CSS 变量与 `theme-color`(与 `themes.ts` 同步维护)。
 - **焦点与键盘**:`Sheet` 延迟 170ms(且仅当 `sheetStack.length === 0`)归还焦点,彻底避免 `Enter` 尾事件重新触发背后打开按钮;`ExpensePad` 支持 capture 阶段 `Enter` 保存关闭与长按 `⌫` 清零。
 - **GitHub 式清空确认 & 设置折叠 & 自动滚入视口 & 轻音效**:`Settings.tsx` 清空数据改为输入 `确认清空` 才解锁危险按钮的确认弹层;「云同步」移至「偏好与数据」上方且二者默认折叠(`grid-template-rows` 220ms 展开/180ms 收起,`anchor="sync"` 时自动展开);`src/lib/scroll.ts` (`scrollIntoViewSoft`) 在设置折叠卡、日历周↔月平滑高度过渡、调色板展开超出视口时自动平滑滚入视野;新增纯 WebAudio `src/lib/sound.ts` 及 `prefs.sound` 开关(默认关)。
 - **其他抛光**:`CalendarView` 今日周几 `text-ink/80`;`Records` 筛选统计条带标签与 `animate-swap`;`CheckinGallery` 大图支持左右滑页;`OutfitViewer`/`CheckinSheet` 补全对称退场;`PermPanel` 文案更新。
 
-## 趋势页天气走势卡(M30,已完成,详见 TODO.md)
+## 趋势页天气走势卡(M30,已完成,详见 docs/TODO-archive.md)
 - **数据层(`weather.ts` / `storage.ts`)**:新增 `fetchForecast` / `loadForecast` / `readCachedForecast` / `readWeatherHistory` 与 `KEYS.wxForecast`(30 分钟缓存)、`KEYS.wxHistory`(自动归档过往每日天气,最多 365 天),使用免费免 Key 的 Open-Meteo `forecast` API(`past_days=3&forecast_days=6`)拉取实时 + 过往 3 天 + 今天 + 未来 5 天,并同步写入 `KEYS.wxCache` 供穿搭推荐复用。
 - **UI(`WeatherCard.tsx` / `Trends.tsx` / `Records.tsx`)**:移除主页原 `TrackCard`,将 `WeatherCard` 整体置于趋势页顶部;合并 `db.checkins`(OOTD 历史天气)+ `KEYS.wxHistory` + 实时预报构成完整时间轴,默认展示「主题×天气联动顶栏(混色渐变+主题底纹+迷你手绘动效天气)+ 可持续向左滑动直至最早历史记录的温差降雨双曲线图(断档处虚线桥接)」,点击平滑展开明细抽屉(`followExpand` 帧同步跟滚,含 7 套天气手绘 SVG 动效、4 项指标、全历史逐日条与当日穿搭直达),曲线/天空/标签配色实时联动天气状态与 `prefs.theme`。
 
-## 元气笑脸小日历 PWA 图标与 6 套主题联动(M31,已完成,详见 TODO.md)
+## 元气笑脸小日历 PWA 图标与 6 套主题联动(M31,已完成,详见 docs/TODO-archive.md)
 - **图标生成(`scripts/gen-icons.mjs`)**:用 `sharp` 从统一手绘矢量模板生成默认主图标(`public/favicon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`)以及 6 套主题专属图标(`public/icons/apple-<id>.png`、`fav-<id>.png`),全部自动纳入 `gen-sw.mjs` 离线预缓存。
 - **主题联动(`App.tsx` / `Backdrop.tsx` / `layout.tsx` / `Settings.tsx`)**:顶栏 `Logo` 与 `<link rel="icon">` / `<link rel="apple-touch-icon">` 随 `prefs.theme` 实时及冷启动首帧同步切换,Safari 切好主题再添加到主屏幕即可获得对应主题桌面图标。
 
