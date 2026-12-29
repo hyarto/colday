@@ -341,6 +341,14 @@ export function seriesFor(
   return { vals, skip };
 }
 
+/** 预测拟合用的序列:首条记录落在周期中途时,该不完整周期会把趋势拉偏,剔除;至少 2 个完整周期才预测 */
+export function fitSeries(completed: number[], first: string | null, g: Gran, windowStart: string) {
+  // 首周期早于图表窗口时,completed 里第一项本来就是完整周期,不能剔
+  const partial = !!first && pStart(first, g) !== first && pStart(first, g) >= windowStart;
+  const fit = partial ? completed.slice(1) : completed;
+  return { fit, ready: fit.length >= 2 };
+}
+
 export function weekdayTotals(idx: Index, today: string, weeks = 12) {
   const from = addDays(weekStart(today), -7 * (weeks - 1));
   const out = Array(7).fill(0) as number[];

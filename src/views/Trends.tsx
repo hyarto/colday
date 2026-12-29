@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { useUI } from "@/lib/uiCtx";
 import { catOf } from "@/lib/consts";
-import { diffDays, WEEK_CN } from "@/lib/date";
+import { diffDays, wd, WEEK_CN } from "@/lib/date";
 import {
+  fitSeries,
   forecast,
   pAdd,
   pEnd,
@@ -22,7 +23,7 @@ import {
 } from "@/lib/stats";
 import { cn } from "@/utils/cn";
 import { ActivityIcon } from "@/components/ActivityIcon";
-import { BarChart, Donut, MiniTrend, Ring, type BarItem } from "@/components/Charts";
+import { BarChart, Donut, MiniTrend, Ring, WeekdayChart, type BarItem } from "@/components/Charts";
 import { Icon, type IconName } from "@/components/Icon";
 import { Seg } from "@/components/ui";
 import { WeatherCard } from "@/components/WeatherCard";
@@ -86,9 +87,9 @@ function PaceRow({ p }: { p: Pace }) {
           <div className="absolute -top-0.5 -bottom-0.5 w-0 border-l-2 border-dashed border-ink/50" style={{ left: `${Math.min(99, (p.avg / max) * 100)}%` }} />
         </div>
         <div className="mt-0.5 flex justify-between text-[10.5px] font-bold text-ink-soft tabular-nums">
-          <span>{p.act.name}</span>
-          <span>
-            {p.actual}/{p.avg.toFixed(1)} {p.g === "week" ? "周" : "月"}
+          <span className="truncate text-ink">{p.act.name}</span>
+          <span className="shrink-0">
+            {p.g === "week" ? "本周" : "本月"} <b className="text-ink">{p.actual}</b> 次 · 往常 {p.avg.toFixed(1)}
           </span>
         </div>
       </div>
@@ -127,35 +128,41 @@ export default function Trends() {
       const { vals, skip } = seriesFor(starts, first, g, (f, t) => rangeCount(idx, a.id, f, t));
       const completed = vals.slice(skip, N - 1);
       const actual = vals[N - 1];
-      const base = completed.length >= 2 ? forecast(completed, 1)[0] : completed.length === 1 ? completed[0] : 0;
-      const remain = completed.length ? Math.max(0, base * (1 - frac)) : 0;
+      // 归档的活动不再预测;数据不足 2 个完整周期也不预测(否则会显示成「下周 0 / ↓100%」)
+      const { fit, ready } = fitSeries(completed, first, g, starts[0]);
+      const can = ready && !a.archived;
+      const remain = can ? Math.max(0, forecast(fit, 1)[0] * (1 - frac)) : 0;
       const proj = actual + remain;
-      const fc = completed.length >= 2 ? forecast([...completed, proj], 2) : [0, 0];
-      const recent = completed.slice(-3);
+      const fc = can ? forecast([...fit, proj], 2) : [];
+      const recent = fit.slice(-3);
       const recentAvg = recent.length ? recent.reduce((x, y) => x + y, 0) / recent.length : 0;
-      return { act: a, vals, skip, completed, actual, remain, proj, fc, recentAvg };
+      return { act: a, vals, skip, completed, fit, can, actual, remain, proj, fc, recentAvg };
     });
   }, [idx, starts, g, N, frac]);
 
-  const shown = actData.filter((d) => !sel || d.act.id === sel);
+  const picked = sel && idx.histActs.some((a) => a.id === sel) ? sel : null;
+  const shown = actData.filter((d) => !picked || d.act.id === picked);
+  const predictable = shown.filter((d) => d.can);
   const freqBars: BarItem[] = [
     ...starts.map((s, i) => ({
       label: pLabel(s, g),
       cur: i === N - 1,
       segs: [
-        ...shown.map((d) => ({ v: i >= d.skip ? d.vals[i] : 0, color: d.act.color })),
-        ...(i === N - 1 ? shown.map((d) => ({ v: d.remain, color: d.act.color, ghost: true })) : []),
+        ...shown.map((d) => ({ name: d.act.name, v: i >= d.skip ? d.vals[i] : 0, color: d.act.color })),
+        ...(i === N - 1 ? shown.map((d) => ({ name: d.act.name, v: d.remain, color: d.act.color, ghost: true })) : []),
       ],
     })),
-    ...[0, 1].map((k) => ({
+    ...(predictable.length ? [0, 1] : []).map((k) => ({
       label: nextLabels[k],
       fc: true,
-      segs: shown.map((d) => ({ v: d.fc[k], color: d.act.color })),
+      segs: predictable.map((d) => ({ name: d.act.name, v: d.fc[k], color: d.act.color })),
     })),
   ];
-  const nextTotal = shown.reduce((s, d) => s + d.fc[0], 0);
-  const lastTotal = shown.reduce((s, d) => s + (d.completed.length ? d.completed[d.completed.length - 1] : 0), 0);
+  const nextTotal = predictable.reduce((s, d) => s + d.fc[0], 0);
+  const lastTotal = predictable.reduce((s, d) => s + d.completed[d.completed.length - 1], 0);
+  const curTotal = shown.reduce((s, d) => s + d.actual, 0);
   const hasFreq = idx.histActs.length > 0 && actData.some((d) => d.vals.some((v) => v > 0));
+  const periodName = g === "week" ? "周" : "月";
 
   /* ───── 支出 + 预测 ───── */
   const spend = useMemo(() => {
@@ -164,10 +171,10 @@ export default function Trends() {
     const { vals, skip } = seriesFor(starts, first, g, (f, t) => rangeSpend(idx, f, t > today ? today : t));
     const completed = vals.slice(skip, N - 1);
     const actual = vals[N - 1];
-    const base = completed.length >= 2 ? forecast(completed, 1)[0] : completed.length === 1 ? completed[0] : 0;
-    const remain = completed.length ? Math.max(0, base * (1 - frac)) : 0;
+    const { fit, ready } = fitSeries(completed, first, g, starts[0]);
+    const remain = ready ? Math.max(0, forecast(fit, 1)[0] * (1 - frac)) : 0;
     const proj = actual + remain;
-    const fc = completed.length >= 2 ? forecast([...completed, proj], 2) : [0, 0];
+    const fc = ready ? forecast([...fit, proj], 2) : [];
     // 分类占比：本周期，空则取上一周期
     let from = curStart;
     let to = today;
@@ -177,7 +184,7 @@ export default function Trends() {
       to = pEnd(from, g);
       cats = rangeCatSpend(idx, from, to);
     }
-    return { vals, skip, completed, actual, remain, proj, fc, cats };
+    return { vals, skip, completed, ready, actual, remain, proj, fc, cats, catsPrev: from !== curStart };
   }, [idx, starts, g, N, frac, today, curStart]);
 
   const spendBars: BarItem[] = [
@@ -185,11 +192,11 @@ export default function Trends() {
       label: pLabel(s, g),
       cur: i === N - 1,
       segs: [
-        { v: i >= spend.skip ? spend.vals[i] : 0, color: "#ff9f43" },
-        ...(i === N - 1 ? [{ v: spend.remain, color: "#ff9f43", ghost: true }] : []),
+        { name: "支出", v: i >= spend.skip ? spend.vals[i] : 0, color: "#ff9f43" },
+        ...(i === N - 1 ? [{ name: "支出", v: spend.remain, color: "#ff9f43", ghost: true }] : []),
       ],
     })),
-    ...[0, 1].map((k) => ({ label: nextLabels[k], fc: true, segs: [{ v: spend.fc[k], color: "#ff9f43" }] })),
+    ...spend.fc.map((v, k) => ({ label: nextLabels[k], fc: true, segs: [{ name: "支出", v, color: "#ff9f43" }] })),
   ];
   const catList = [...spend.cats.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const catTotal = catList.reduce((s, [, v]) => s + v, 0);
@@ -201,8 +208,9 @@ export default function Trends() {
 
   /* ───── 星期分布 ───── */
   const wk = weekdayTotals(idx, today, 12);
-  const wkMax = Math.max(1, ...wk);
-  const wkTop = wk.indexOf(Math.max(...wk));
+  const [cat, setCat] = useState<string | null>(null);
+  const catIdx = catList.findIndex(([c]) => c === cat);
+  const toggleCat = (c: string) => setCat((cur) => (cur === c ? null : c));
 
   const pct = Math.round(overall.ratio * 100);
   const ringColor = overall.tracked.length === 0 ? "#d9d2bd" : pct >= 90 ? "#4ed8a8" : pct >= 65 ? "#ffd23f" : "#ff7a70";
@@ -221,9 +229,9 @@ export default function Trends() {
         title={
           <span className="flex items-center gap-1.5">
             <span className="text-sm">频率</span>
-            <span className="text-2xl tabular-nums">{Math.round(nextTotal)}</span>
-            <span className="text-[11px] font-bold text-ink-soft">预计</span>
-            <Delta now={nextTotal} base={lastTotal} />
+            <span className="text-2xl tabular-nums">{Math.round(predictable.length ? nextTotal : curTotal)}</span>
+            <span className="text-[11px] font-bold text-ink-soft">{predictable.length ? `下${periodName}预计` : `本${periodName}`}</span>
+            {predictable.length > 0 && <Delta now={nextTotal} base={lastTotal} />}
           </span>
         }
         right={
@@ -244,19 +252,24 @@ export default function Trends() {
                 <button
                   key={a.id}
                   type="button"
-                  onClick={() => setSel(sel === a.id ? null : a.id)}
+                  onClick={() => setSel(picked === a.id ? null : a.id)}
                   className={cn(
                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all",
-                    sel === a.id ? "scale-110 border-ink shadow-hard-sm" : sel ? "border-ink/15 opacity-50" : "border-ink"
+                    picked === a.id ? "scale-110 border-ink shadow-hard-sm" : picked ? "border-ink/15 opacity-50" : "border-ink"
                   )}
-                  style={{ background: sel === a.id || !sel ? a.color + "55" : "#fff" }}
+                  style={{ background: picked === a.id || !picked ? a.color + "55" : "#fff" }}
                 >
                   <ActivityIcon icon={a.icon} color={a.color} size={22} />
                 </button>
               ))}
             </div>
             <div key={`${g}-${sel ?? "all"}`} className="animate-swap">
-              <BarChart bars={freqBars} height={wide ? 200 : 180} />
+              <BarChart key={g} bars={freqBars} height={wide ? 210 : 188} />
+            {!predictable.length && (
+              <div className="mt-1 flex items-center justify-center gap-1.5 text-[11px] font-bold text-ink-soft">
+                <Doo e="🌱" size={18} /> 记满 2 个完整{periodName}就能看到预测啦
+              </div>
+            )}
             </div>
           </>
         ) : (
@@ -275,8 +288,8 @@ export default function Trends() {
               {currency}
               {fmtMoney(spend.proj)}
             </span>
-            <span className="text-[11px] font-bold text-ink-soft">预计</span>
-            <Delta now={spend.proj} base={lastSpend} />
+            <span className="text-[11px] font-bold text-ink-soft">{spend.ready ? `本${periodName}预计` : `本${periodName}`}</span>
+            {spend.ready && <Delta now={spend.proj} base={lastSpend} />}
           </span>
         }
         right={<span className="rounded-full border-2 border-ink bg-white px-2 text-xs font-black">{g === "week" ? "周" : "月"}</span>}
@@ -305,28 +318,40 @@ export default function Trends() {
               </div>
             )}
             <div key={`spend-${g}`} className="animate-swap">
-              <BarChart bars={spendBars} height={wide ? 200 : 180} format={fmtMoney} />
+              <BarChart key={g} bars={spendBars} height={wide ? 210 : 188} format={fmtMoney} />
             </div>
             {catList.length > 0 && (
               <div key={`cats-${g}`} className="mt-3 flex items-center gap-4 border-t-2 border-dashed border-ink/15 pt-3">
-                <Donut slices={catList.map(([c, v]) => ({ v, color: catOf(c).color }))} size={128}>
-                  <span className="text-[11px] font-bold text-ink-soft">{currency}</span>
-                  <span className="text-lg leading-none font-black tabular-nums">{fmtMoney(catTotal)}</span>
+                <Donut slices={catList.map(([c, v]) => ({ v, color: catOf(c).color }))} size={124} active={catIdx >= 0 ? catIdx : null} onPick={(i) => toggleCat(catList[i][0])}>
+                  <span className="text-[10.5px] font-bold text-ink-soft">{catIdx >= 0 ? catOf(cat as string).name : `${spend.catsPrev ? "上" : "本"}${periodName}`}</span>
+                  <span className="text-lg leading-none font-black tabular-nums">
+                    <small className="mr-0.5 text-[11px]">{currency}</small>
+                    {fmtMoney(catIdx >= 0 ? catList[catIdx][1] : catTotal)}
+                  </span>
                 </Donut>
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  {catList.slice(0, 5).map(([c, v], idxCat) => {
+                <div className="min-w-0 flex-1 space-y-1">
+                  {catList.map(([c, v], idxCat) => {
                     const ct = catOf(c);
                     return (
-                      <div key={c} className="flex items-center gap-2">
+                      <button
+                        key={c}
+                        type="button"
+                        aria-pressed={cat === c}
+                        onClick={() => toggleCat(c)}
+                        className={cn("flex w-full items-center gap-1.5 rounded-xl border-2 px-1 py-0.5 text-left", cat === c ? "border-ink bg-cream" : "border-transparent")}
+                      >
                         <CatIcon id={ct.id} size={22} />
-                        <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-cream">
-                          <div
-                            className="chart-bar-right h-full"
-                            style={{ width: `${(v / catTotal) * 100}%`, background: ct.color, animationDelay: `${idxCat * 40}ms` }}
-                          />
-                        </div>
-                        <span className="w-9 text-right text-xs font-black tabular-nums">{Math.round((v / catTotal) * 100)}%</span>
-                      </div>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex justify-between gap-1 text-[10.5px] leading-tight font-black tabular-nums">
+                            <span className="truncate">{ct.name}</span>
+                            <span className="text-ink-soft">{fmtMoney(v)}</span>
+                          </span>
+                          <span className="mt-0.5 block h-2 overflow-hidden rounded-full border-[1.5px] border-ink bg-cream">
+                            <span className="chart-bar-right block h-full" style={{ width: `${(v / catTotal) * 100}%`, background: ct.color, animationDelay: `${idxCat * 40}ms` }} />
+                          </span>
+                        </span>
+                        <span className="w-8 text-right text-[11px] font-black tabular-nums">{Math.round((v / catTotal) * 100)}%</span>
+                      </button>
                     );
                   })}
                 </div>
@@ -366,12 +391,31 @@ export default function Trends() {
           </span>
         }
         right={
-          <Ring value={Math.min(overall.ratio, 1)} size={52} stroke={7} color={ringColor}>
-            <span className="text-sm font-black tabular-nums">{overall.tracked.length ? pct : <Doo e="🌱" size={24} />}</span>
+          <Ring value={overall.tracked.length ? Math.min(overall.ratio, 1) : 0} size={52} stroke={7} color={ringColor}>
+            {overall.tracked.length ? (
+              <span className="text-[13px] font-black tabular-nums">
+                {pct}
+                <small className="text-[9px]">%</small>
+              </span>
+            ) : (
+              <Doo e="🌱" size={24} />
+            )}
           </Ring>
         }
       >
         <div className="space-y-2">
+          {overall.tracked.length > 0 && (
+            <div className="flex flex-wrap items-center justify-end gap-x-3 text-[10.5px] font-bold text-ink-soft">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-3 w-[3px] rounded bg-ink" />
+                今天该到这儿
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-3 border-l-2 border-dashed border-ink/50" />
+                往常整期
+              </span>
+            </div>
+          )}
           {[...overall.tracked]
             .sort((a, b) => (a.status === "behind" ? 0 : 1) - (b.status === "behind" ? 0 : 1))
             .map((p) => (
@@ -400,8 +444,7 @@ export default function Trends() {
       <Card icon="trend" color="#e6dcff" title={<span className="text-sm">预测 · {g === "week" ? "下周" : "下月"}</span>}>
         <div className="space-y-2">
           {actData.map((d) => {
-            const pts = d.vals.slice(Math.max(d.skip, 0)).slice(-N);
-            if (pts.length < 2) {
+            if (!d.can) {
               return (
                 <div key={d.act.id} className="flex items-center gap-3 rounded-2xl border-2 border-ink/10 px-2 py-1.5 opacity-65">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-ink/40">
@@ -409,7 +452,7 @@ export default function Trends() {
                   </span>
                   <div className="min-w-0 flex-1 text-xs font-bold text-ink-soft">
                     <span className="mr-1 font-black text-ink">{d.act.name}</span>
-                    <Doo e="🌱" size={16} /> 满 2 个{g === "week" ? "周" : "月"}后开启预测
+                    <Doo e={d.act.archived ? "📦" : "🌱"} size={16} /> {d.act.archived ? "已归档,不再预测" : `记满 2 个完整${periodName}后开启预测`}
                   </div>
                 </div>
               );
@@ -421,7 +464,7 @@ export default function Trends() {
                   <ActivityIcon icon={d.act.icon} color={d.act.color} size={26} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <MiniTrend vals={[...d.completed.slice(-6), d.proj]} fc={d.fc} color={d.act.color} />
+                  <MiniTrend vals={d.fit.slice(-6)} proj={d.proj} fc={d.fc} color={d.act.color} />
                 </div>
                 <div className="flex w-14 shrink-0 flex-col items-end gap-0.5">
                   <span className="text-lg leading-none font-black tabular-nums">{next.toFixed(next < 10 ? 1 : 0)}</span>
@@ -435,26 +478,8 @@ export default function Trends() {
       </Card>
 
       {/* 星期分布 */}
-      <Card icon="calendar" color="#fff0b8" title={<span className="text-sm">星期</span>}>
-        <div className="flex items-end justify-between gap-2 px-1 pt-5">
-          {wk.map((v, i) => (
-            <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <span className="relative text-[11px] font-black tabular-nums">
-                {i === wkTop && v > 0 && <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-base leading-none"><Crown size={20} /></span>}
-                {v || ""}
-              </span>
-              <div
-                className="bar-shine w-full origin-bottom rounded-t-xl border-2 border-ink"
-                style={{
-                  height: Math.max(Math.round((v / wkMax) * 96), 6),
-                  background: i === wkTop && v > 0 ? "#ffd23f" : i >= 5 ? "#ff8fc7" : "#55b8ff",
-                  animation: `barUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms backwards`,
-                }}
-              />
-              <span className="text-xs font-black">{WEEK_CN[i]}</span>
-            </div>
-          ))}
-        </div>
+      <Card icon="calendar" color="#fff0b8" title={<span className="text-sm">星期 · 近 12 周打卡</span>}>
+        <WeekdayChart values={wk} labels={WEEK_CN} today={wd(today)} crown={<Crown size={20} />} />
       </Card>
     </>
   );
