@@ -71,7 +71,7 @@ try {
     assert.equal(await page.getByRole("button", { name: "运动", exact: true }).getAttribute("aria-pressed"), "true");
     await nav(page, "设置");
     await page.locator("summary", { hasText: "运动 · 2" }).waitFor();
-    await page.getByRole("button", { name: "下移" }).first().click();
+    await page.getByRole("button", { name: "下移", exact: true }).first().click();
     await page.waitForTimeout(300);
     const a = (await db(page)).activities;
     assert.ok(a.c.order < a.a.order, "组内下移应越过别组活动");

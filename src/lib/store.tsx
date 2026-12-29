@@ -18,7 +18,7 @@ import { emptyDB } from "./seed";
 import { errText, mergeDB, syncWithTimeout, type SyncStats } from "./sync";
 import { fixActivityColors, sanitizeCustomColors } from "./palette";
 import { migrateNotes } from "./notes";
-import { groupOf } from "./groups";
+import { groupOf, moveGroupOrder } from "./groups";
 import { KEYS, readJSON, safeGet, safeRemove, safeSet, writeJSON } from "./storage";
 
 const WIPE_UNDO_MS = 24 * 3600 * 1000;
@@ -133,6 +133,9 @@ export interface Store {
   setArchived: (id: string, archived: boolean) => void;
   deleteActivity: (id: string) => void;
   moveActivity: (id: string, dir: -1 | 1) => void;
+  moveGroup: (name: string, dir: -1 | 1) => void;
+  /** 改组名;空串 = 解散该组;改成已有组名 = 合并 */
+  renameGroup: (from: string, to: string) => void;
   addExpense: (e: Pick<Expense, "date" | "amount" | "cat" | "note">) => void;
   updateExpense: (id: string, patch: Partial<Pick<Expense, "amount" | "cat" | "note" | "date">>) => void;
   removeExpense: (id: string) => void;
@@ -365,6 +368,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         list.forEach((a, n) => {
           if (a.order !== n) d.activities[a.id] = { ...a, order: n, updatedAt: now };
         });
+      }),
+    [mutate]
+  );
+
+  const moveGroup = useCallback(
+    (name: string, dir: -1 | 1) =>
+      mutate((d, now) => {
+        const list = Object.values(d.activities)
+          .filter((a) => !a.deleted)
+          .sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
+        moveGroupOrder(list, name, dir)?.forEach((a, n) => {
+          if (a.order !== n) d.activities[a.id] = { ...a, order: n, updatedAt: now };
+        });
+      }),
+    [mutate]
+  );
+
+  const renameGroup = useCallback(
+    (from: string, to: string) =>
+      mutate((d, now) => {
+        const next = groupOf({ group: to }) || undefined;
+        if (!from || next === from) return;
+        for (const a of Object.values(d.activities)) {
+          if (!a.deleted && groupOf(a) === from) d.activities[a.id] = { ...a, group: next, updatedAt: now };
+        }
       }),
     [mutate]
   );
@@ -605,6 +633,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setArchived,
     deleteActivity,
     moveActivity,
+    moveGroup,
+    renameGroup,
     addExpense,
     updateExpense,
     removeExpense,

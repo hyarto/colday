@@ -21,3 +21,13 @@ export function groupActs<T extends Grouped>(acts: T[]): { name: string; items: 
 
 export const matchFilter = (a: Grouped & { id: string }, filter: string | null): boolean =>
   !filter || (filter.startsWith(GROUP_PREFIX) ? groupOf(a) === filter.slice(GROUP_PREFIX.length) : a.id === filter);
+
+/** 整组前移/后移:返回重排后的完整列表(组内顺序不变,未分组仍垫底);移不动时返回 null。组顺序 = 首个活动的顺序,所以只需重编 order */
+export function moveGroupOrder<T extends Grouped>(acts: T[], name: string, dir: -1 | 1): T[] | null {
+  const sections = groupActs(acts);
+  const i = sections.findIndex((s) => s.name === name);
+  const j = i + dir;
+  if (!name || i < 0 || !sections[j]?.name) return null;
+  [sections[i], sections[j]] = [sections[j], sections[i]];
+  return sections.flatMap((s) => s.items);
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DB, EndpointKind } from "@/types";
 import { useStore, wipeSnapshotAt } from "@/lib/store";
-import { groupActs } from "@/lib/groups";
+import { GROUP_MAX, groupActs } from "@/lib/groups";
 import { useUI } from "@/lib/uiCtx";
 import { scheduleShort } from "@/lib/stats";
 import { buildExpensesCSV, buildLogsCSV, downloadText } from "@/lib/export";
@@ -227,6 +227,13 @@ export default function Settings() {
               <summary className={cn("cursor-pointer text-sm font-black text-ink-soft", all.length < 2 && "hidden")}>
                 {g.name || "其他"} · {g.items.length}
               </summary>
+              {g.name && all.length > 0 && (
+                <GroupTools
+                  name={g.name}
+                  first={all[0].name === g.name}
+                  last={!all[all.findIndex((x) => x.name === g.name) + 1]?.name}
+                />
+              )}
               {g.items.map((a, i) => (
             <div
               key={a.id}
@@ -887,5 +894,54 @@ export default function Settings() {
       </div>
       {modals}
     </>
+  );
+}
+
+/** 组头下方的小工具条:改名 / 整组上下移(不放进 summary,避免交互元素嵌套) */
+function GroupTools({ name, first, last }: { name: string; first: boolean; last: boolean }) {
+  const s = useStore();
+  const [draft, setDraft] = useState<string | null>(null);
+  const btn = "flex h-7 items-center justify-center gap-1 rounded-lg border-2 border-ink/20 bg-white px-2 text-xs font-black disabled:opacity-25";
+
+  if (draft !== null) {
+    return (
+      <form
+        className="flex items-center gap-1.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          s.renameGroup(name, draft);
+          setDraft(null);
+        }}
+      >
+        <input
+          autoFocus
+          value={draft}
+          onChange={(e) => setDraft(Array.from(e.target.value).slice(0, GROUP_MAX).join(""))}
+          onKeyDown={(e) => e.key === "Escape" && setDraft(null)}
+          aria-label="组名(留空则解散该组)"
+          placeholder="留空 = 解散该组"
+          className="h-7 min-w-0 flex-1 rounded-lg border-2 border-ink bg-white px-2 text-sm font-black"
+        />
+        <button type="submit" className={cn(btn, "border-ink bg-sun")}>
+          好
+        </button>
+        <button type="button" className={btn} onClick={() => setDraft(null)}>
+          取消
+        </button>
+      </form>
+    );
+  }
+  return (
+    <div className="flex justify-end gap-1.5">
+      <button type="button" className={btn} onClick={() => setDraft(name)}>
+        <Icon n="edit" size={12} /> 改组名
+      </button>
+      <button type="button" className={btn} disabled={first} onClick={() => s.moveGroup(name, -1)} aria-label={`整组上移:${name}`}>
+        <Icon n="up" size={12} sw={3} /> 整组
+      </button>
+      <button type="button" className={btn} disabled={last} onClick={() => s.moveGroup(name, 1)} aria-label={`整组下移:${name}`}>
+        <Icon n="down" size={12} sw={3} /> 整组
+      </button>
+    </div>
   );
 }

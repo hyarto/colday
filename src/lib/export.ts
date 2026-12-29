@@ -1,5 +1,6 @@
 import type { DB } from "@/types";
 import { catOf, MOODS } from "./consts";
+import { groupOf } from "./groups";
 import { scheduleShort, type Index } from "./stats";
 
 const BOM = "\uFEFF";
@@ -26,10 +27,10 @@ export function buildLogsCSV(idx: Index): string {
       .filter((a): a is NonNullable<typeof a> => !!a)
       .sort((a, b) => a.order - b.order);
     for (const a of logs) {
-      rows.push([date, a.name, scheduleShort(a), mood, note]);
+      rows.push([date, a.name, groupOf(a), scheduleShort(a), mood, note]);
     }
   }
-  return toCSV(["日期", "活动", "频率", "心情", "当日备注"], rows);
+  return toCSV(["日期", "活动", "分组", "频率", "心情", "当日备注"], rows);
 }
 
 /** 导出记账明细 CSV(UTF-8 BOM) */

@@ -16,7 +16,7 @@
 - 视觉审计:`next start -p 3111` 后 `node scripts/shots.mjs <new|full|year> <宽> <高> <主页|趋势|设置> <名> <主题>`。
 
 ## M40 活动分组
-- `Activity.group?` 读取一律走 `lib/groups.groupOf`;筛选值是活动 id 或 `g:组名`(`matchFilter`)。`moveActivity` 只在组内交换。
+- `Activity.group?` 读取一律走 `lib/groups.groupOf`;筛选值是活动 id 或 `g:组名`(`matchFilter`)。`moveActivity` 只在组内交换;整组移动走 `moveGroupOrder`(组顺序 = 首个活动的 order),改名/解散走 `renameGroup`。
 
 ## M37 数据安全约定
 - 主库读写只走 `parseDB`(解析)/`snapshots.persistDB`(写);解析失败**绝不能**静默当空库(会被持久化覆盖)。
