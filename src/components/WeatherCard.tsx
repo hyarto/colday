@@ -68,15 +68,15 @@ function buildPalette(kind: SkyKind, theme: Theme) {
     pastTint: mixHex(theme.cream, theme.blobs[0], 0.28),
     pastSelected: mixHex(theme.tint, theme.blobs[2], 0.36),
     futureSelected: mixHex(w.a, theme.bar, 0.3),
-    todayBg: mixHex(theme.bar, "#ffd23f", 0.3),
+    todayBg: mixHex("#ffd23f", theme.bar, 0.08),
     todaySoft: mixHex(theme.bar, "#ffffff", 0.65),
-    hiLine: mixHex(w.hi, theme.bar, 0.22),
+    hiLine: mixHex(w.hi, theme.bar, 0.05),
     loLine: mixHex(w.lo, theme.blobs[2], 0.18),
     rainBar: mixHex(w.rain, theme.blobs[2], 0.16),
     accent: theme.bar,
     pastZone: theme.dot,
-    sunCore: mixHex("#ffd23f", theme.bar, 0.24),
-    moonCore: mixHex("#ffd966", theme.bar, 0.2),
+    sunCore: mixHex("#ffd23f", theme.bar, 0.08),
+    moonCore: mixHex("#ffd966", theme.bar, 0.08),
     cloudBack: mixHex("#dce8f8", theme.tint, 0.45),
   };
 }
@@ -148,11 +148,11 @@ function ForecastChart({
   const scrollRef = useRef<HTMLDivElement>(null);
   const initScrolled = useRef(false);
 
-  const H = 144;
-  const topY = 28;
-  const botY = 90;
-  const rainBaseY = 119;
-  const rainMaxH = 20;
+  const H = 178;
+  const topY = 57;
+  const botY = 111;
+  const rainBaseY = 151;
+  const rainMaxH = 16;
   // M32:宽屏/Pad 上数据少时曲线铺满卡片,不留半截空白
   const [boxW, setBoxW] = useState(0);
   useLayoutEffect(() => {
@@ -382,6 +382,7 @@ function ForecastChart({
             return (
               <g key={d.date} className="cursor-pointer" onClick={() => onSelect(d.date)}>
                 <rect x={hx - CHART_STEP / 2} y={6} width={CHART_STEP} height={H - 8} fill="transparent" />
+                {sel && <rect x={hx - 17} y={19} width={34} height={H - 20} rx={10} fill={todayColor} fillOpacity="0.2" pointerEvents="none" />}
                 {sel && (
                   <line
                     x1={hx}
@@ -415,6 +416,15 @@ function ForecastChart({
                 <text x={hx} y={hy - 7.5} textAnchor="middle" fontSize="9.2" fontWeight={sel || isT ? "900" : "800"} fill="#2b2a33">
                   {Math.round(d.hi)}°
                 </text>
+                {/* 当天天气小图标 */}
+                <svg x={hx - 10} y={21} width={20} height={20} overflow="visible" className="wx-still">
+                  <WeatherScene kind={skyKind(d.code, true)} size={20} />
+                </svg>
+                {rainBars[i].has && (
+                  <text x={hx} y={rainBaseY - rainBars[i].h - 3} textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#2f7fd0">
+                    {(d.rain ?? 0) >= 0.1 ? `${(d.rain as number) >= 10 ? Math.round(d.rain as number) : (d.rain as number).toFixed(1)}mm` : `${Math.round(d.pop ?? 0)}%`}
+                  </text>
+                )}
                 {!sameT && (
                   <text x={lx} y={ly + 12.5} textAnchor="middle" fontSize="8.6" fontWeight="800" fill="#6b6878">
                     {Math.round(d.lo)}°
