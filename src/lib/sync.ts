@@ -297,13 +297,28 @@ export interface SyncStats {
   pushed: number; // 本地较新、需上传的条目数
   /** 本地有「上次同步之后」的改动、却被云端更新的版本覆盖了的条目(给人看的名称) */
   overwritten: string[];
+  /** 与 overwritten 一一对应的本地版本,用于「用本地版本盖回去」(F-02) */
+  lost: LostItem[];
 }
+
+export interface LostItem {
+  table: keyof Omit<DB, "v">;
+  key: string;
+  label: string;
+  item: Stamped;
+}
+
+/** 除 updatedAt 外内容是否一致(一致就不算「被覆盖」,避免噪音) */
+const sameContent = (a: Stamped, b: Stamped) => {
+  const strip = (x: Stamped) => JSON.stringify(Object.entries(x).filter(([k]) => k !== "updatedAt").sort(([p], [q]) => p.localeCompare(q)));
+  return strip(a) === strip(b);
+};
 
 type AnyMap = Record<string, Stamped & { deleted?: boolean }>;
 
 /** 对比本地与云端,统计谁赢了;lastSync 之后的本地改动被云端覆盖才算「被覆盖」 */
 export function diffStats(local: DB, remote: DB | null, lastSync = 0): SyncStats {
-  const st: SyncStats = { pulled: 0, pushed: 0, overwritten: [] };
+  const st: SyncStats = { pulled: 0, pushed: 0, overwritten: [], lost: [] };
   const actName = (id: string) => (local.activities[id] as { name?: string } | undefined)?.name || "";
   const cols: { key: keyof Omit<DB, "v">; label: (x: Record<string, unknown>) => string }[] = [
     { key: "activities", label: (x) => `活动 ${x.name ?? ""}`.trim() },
@@ -319,7 +334,11 @@ export function diffStats(local: DB, remote: DB | null, lastSync = 0): SyncStats
     for (const k in r) {
       if (l[k] && l[k].updatedAt >= r[k].updatedAt) continue;
       st.pulled++;
-      if (lastSync > 0 && l[k] && l[k].updatedAt > lastSync && !l[k].deleted) st.overwritten.push(label(l[k] as unknown as Record<string, unknown>));
+      if (lastSync > 0 && l[k] && l[k].updatedAt > lastSync && !l[k].deleted && !sameContent(l[k], r[k])) {
+        const text = label(l[k] as unknown as Record<string, unknown>);
+        st.overwritten.push(text);
+        st.lost.push({ table: key, key: k, label: text, item: l[k] });
+      }
     }
   }
   return st;

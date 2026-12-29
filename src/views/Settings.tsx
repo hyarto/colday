@@ -572,6 +572,15 @@ export default function Settings() {
                     {syncInfo.overwritten.length > 30 && <li>…+{syncInfo.overwritten.length - 30}</li>}
                   </ul>
                 )}
+                {syncInfo.lost.length > 0 && (
+                  <button
+                    type="button"
+                    className="press mt-1.5 rounded-full border-2 border-ink bg-mint px-3 py-1 font-black text-ink"
+                    onClick={() => toast(`已恢复本地版本 ${s.restoreLost()} 条`, "↩️")}
+                  >
+                    用我的本地版本盖回去
+                  </button>
+                )}
               </div>
             )}
 

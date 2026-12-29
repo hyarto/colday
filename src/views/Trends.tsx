@@ -104,7 +104,7 @@ function PaceRow({ p }: { p: Pace }) {
 }
 
 export default function Trends() {
-  const { idx, today, currency, overall, layout, prefs } = useStore();
+  const { idx, today, currency, overall, layout, prefs, setArchived, toast } = useStore();
   const ui = useUI();
   const wide = layout === "wide";
   const [g, setG] = useState<Gran>("week");
@@ -264,6 +264,21 @@ export default function Trends() {
                 </button>
               ))}
             </div>
+            {picked && idx.byId.get(picked)?.archived && (
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border-2 border-dashed border-ink/30 px-3 py-1.5 text-xs font-bold text-ink-soft">
+                <span className="truncate">「{idx.byId.get(picked)?.name}」已归档</span>
+                <button
+                  type="button"
+                  className="press shrink-0 rounded-full border-2 border-ink bg-mint px-3 py-1 font-black text-ink"
+                  onClick={() => {
+                    setArchived(picked, false);
+                    toast("已恢复显示", "👀");
+                  }}
+                >
+                  恢复
+                </button>
+              </div>
+            )}
             <div key={`${g}-${sel ?? "all"}`} className="animate-swap">
               <BarChart key={g} bars={freqBars} height={wide ? 210 : 188} />
             {!predictable.length && (

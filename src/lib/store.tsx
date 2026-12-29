@@ -11,7 +11,7 @@ import {
 import { setCustomTheme } from "./themes";
 import { persistDB, readSnaps, takeSnapshot, totalEntries } from "./snapshots";
 import { parseDB } from "./parseDB";
-import type { Activity, Checkin, DB, DayMeta, Expense, Log, Prefs, SyncConfig } from "@/types";
+import type { Activity, Checkin, DB, DayMeta, Expense, Log, Prefs, Stamped, SyncConfig } from "@/types";
 import { todayStr, uid } from "./date";
 import { buildIndex, buildReminders, overallPace, type Index, type Overall, type Reminder } from "./stats";
 import { emptyDB } from "./seed";
@@ -147,6 +147,8 @@ export interface Store {
   undoWipe: () => boolean;
   /** 最近一次同步的摘要(上传/下载/被云端覆盖) */
   syncInfo: (SyncStats & { at: number }) | null;
+  /** F-02:把被云端覆盖掉的本地版本盖回去(随后自动推送);返回条数 */
+  restoreLost: () => number;
   sync: { status: SyncStatus; error?: string; run: () => Promise<void> };
   toast: (text: string, emoji?: string) => void;
   toasts: Toast[];
@@ -474,6 +476,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [replaceDB]);
 
+  const restoreLost = useCallback(() => {
+    const list = syncInfo?.lost ?? [];
+    if (!list.length) return 0;
+    takeSnapshot(dbRef.current, true);
+    mutate((d, now) => {
+      for (const { table, key, item } of list) (d[table] as Record<string, Stamped>)[key] = { ...item, updatedAt: now };
+    });
+    setSyncInfo((p) => (p ? { ...p, lost: [], overwritten: [] } : p));
+    return list.length;
+  }, [syncInfo, mutate]);
+
   // M19:历史活动备注 → 每日综合备注(有活动备注才会动;同步下来旧数据时也会再跑一次)
   useEffect(() => {
     if (!migrateNotes(db, 0)) return;
@@ -505,16 +518,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
     busy.current = true;
-    lastRun.current = Date.now();
+    const startedAt = Date.now();
+    lastRun.current = startedAt;
     // 后台自动同步不转圈（已有状态保持不变）；手动点击或首次/出错后才显示「同步中」
     setSyncSt((cur) => (manual || cur.status !== "ok" ? { status: "syncing" } : cur));
     try {
       const { merged, stats } = await syncWithTimeout(c, dbRef.current);
       setDB((cur) => mergeDB(cur, merged));
-      setSyncInfo({ ...stats, at: Date.now() });
+      // 被覆盖清单跨轮累积,否则两分钟后的后台同步就把它刷没了
+      setSyncInfo((prev) => {
+        const fresh = new Set(stats.lost.map((x) => `${x.table}|${x.key}`));
+        const lost = [...(prev?.lost ?? []).filter((x) => !fresh.has(`${x.table}|${x.key}`)), ...stats.lost];
+        return { ...stats, lost, overwritten: lost.map((x) => x.label), at: Date.now() };
+      });
       // BUG-19:本地未同步的改动被云端较新的版本覆盖时,明确告诉用户
       if (stats.overwritten.length > 0) toastRef.current(`${stats.overwritten.length} 条改动被云端更新覆盖(设置 → 同步可查看)`, "⚠️");
-      setPrefsState((s) => ({ ...s, sync: { ...s.sync, lastSync: Date.now() } }));
+      setPrefsState((s) => ({ ...s, sync: { ...s.sync, lastSync: startedAt } }));
       setSyncSt({ status: "ok" });
     } catch (e) {
       setSyncSt({ status: "error", error: errText(e) });
@@ -593,6 +612,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     wipe,
     undoWipe,
     syncInfo,
+    restoreLost,
     sync: { status: syncOn ? syncSt.status : "off", error: syncSt.error, run: runManual },
     toast,
     toasts,
