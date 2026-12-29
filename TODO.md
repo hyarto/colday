@@ -33,6 +33,14 @@
 - `npm test`(架构检查 + 8 组单测;`esbuild` 已补进 devDependencies) · `scripts/smoke.mjs`(8 项,Node 与 `wrangler dev` 均通过)
 - 已知未处理:`eslint` 有历史告警(React Compiler 规则,约 27 条),不影响构建
 
+## 🔲 M42–M46 — 扫完 TODO + 归档(当前批次)
+> 用户需求:把 TODO 里能做的都做掉,然后把已完成的旧记录归档到 `docs/`。每个里程碑做完立即 commit + push。
+- [ ] M42 分组改名 / 整组排序;CSV 导出带分组列
+- [ ] M43 清理 eslint 历史告警
+- [ ] M44 审查遗留(`feat/AUDIT.md` 第 3 节):动画降级、图表极值、主题注入、无障碍实测、图标脚本
+- [ ] M45 零散「后续想法」:逐条分拣,能做的做,不做的写理由
+- [ ] M46 归档旧记录到 `docs/`,精简 TODO.md / AGENTS.md
+
 ## 🔲 下一步(候选,尚未排期)
 - [ ] 分组支持改名 / 整组排序;CSV 导出带分组列
 - [ ] 清理 eslint 历史告警(集中在 store.tsx 的 ref/effect 写法)
