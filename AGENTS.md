@@ -2,7 +2,7 @@
 
 > 新对话开始时先读本文件和 `TODO.md`。每完成一小步就 commit + push,并更新 TODO.md 里程碑。
 
-## 当前状态:M0–M46 完成;M47(日历左右滑动)进行中,进度见 TODO.md
+## 当前状态:M0–M47 全部完成,无排期任务
 - `TODO.md` = 现行待办 / 待真机确认 / 否决与搁置(先看,别重复提);历史记录在 `docs/TODO-archive.md`。下一个里程碑 M48。
 - M45 新增:`lib/shareCard.ts`(分享图,**刻意不带地名**)、`components/BackfillBtn`(过去日期补穿搭)、`ootd.inBand`、`prefs.outfitRange`、CSS 变体 `land:`(横屏矮屏)。
 - 浏览器验证:沙箱缺系统库时 `apt-get -o Dir::State::Lists=/tmp/apt/lists -o Dir::Cache=/tmp/apt/cache download` + `dpkg-deb -x` 到 /tmp/libs;沙箱默认不装 devDependencies,用 `npm ci --include=dev`。
@@ -14,6 +14,7 @@
 - 坑:测触摸手势用 CDP `Input.dispatchTouchEvent`(走真实手势管线,`touch-action` 生效);合成 `TouchEvent` 测不出滚动冲突。
 
 ## 验证清单(M41)
+- `build_and_start` 若报 `Another next build process is already running`:确认无残留 `next` 进程后直接重试。
 - `npm test` → `npx next typegen && npx tsc --noEmit && npm run build`。
 - 浏览器冒烟(沙箱可跑):`mkdir -p /tmp/pw && cd /tmp/pw && npm init -y && npm i playwright && npx playwright install chromium`;
   回项目 `npx next start -p 3111 &` 后 `PW_DIR=/tmp/pw node scripts/smoke.mjs [截图目录]`(CF 路径用 `wrangler dev` + `BASE=`)。
