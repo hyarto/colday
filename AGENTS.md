@@ -7,6 +7,12 @@
 - M45 新增:`lib/shareCard.ts`(分享图,**刻意不带地名**)、`components/BackfillBtn`(过去日期补穿搭)、`ootd.inBand`、`prefs.outfitRange`、CSS 变体 `land:`(横屏矮屏)。
 - 浏览器验证:沙箱缺系统库时 `apt-get -o Dir::State::Lists=/tmp/apt/lists -o Dir::Cache=/tmp/apt/cache download` + `dpkg-deb -x` 到 /tmp/libs;沙箱默认不装 devDependencies,用 `npm ci --include=dev`。
 
+## 左右滑动翻页(M47)
+- 手势在 `lib/useSwipePager.ts`,阈值/方向判定在 `lib/swipe.ts`(纯函数,`scripts/test-swipe.mjs`)。目前只有主页 `CalendarView` 用。
+- 结构:视口(`touch-pan-y overflow-hidden`,绑 `bind`)> `trackRef` > `data-page=-1/0/1`。邻页只在滑动时渲染且 `inert`;页的 React key 用周期(周一日期 / 年月),换页时邻页 DOM 直接升为当前页,所以手势换页后**不能**再播入场动画(`dir=null`)。
+- 拖动时直接写 `style.transform`,不要改成逐帧 setState。
+- 坑:测触摸手势用 CDP `Input.dispatchTouchEvent`(走真实手势管线,`touch-action` 生效);合成 `TouchEvent` 测不出滚动冲突。
+
 ## 验证清单(M41)
 - `npm test` → `npx next typegen && npx tsc --noEmit && npm run build`。
 - 浏览器冒烟(沙箱可跑):`mkdir -p /tmp/pw && cd /tmp/pw && npm init -y && npm i playwright && npx playwright install chromium`;

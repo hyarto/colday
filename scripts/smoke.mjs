@@ -134,6 +134,91 @@ try {
     ok(step);
     await ctx.close();
   }
+  {
+    step = "日历左右滑动切周/月(M47)";
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "zh-CN", hasTouch: true, isMobile: true });
+    await ctx.addInitScript((seed) => {
+      if (localStorage.getItem("colday:prefs:v1")) return;
+      localStorage.setItem("colday:db:v1", JSON.stringify(seed));
+      localStorage.setItem("colday:prefs:v1", JSON.stringify({ welcomed: true }));
+    }, SEED);
+    const page = await open(ctx);
+    const cdp = await ctx.newCDPSession(page);
+    const cal = page.locator("section").filter({ has: page.getByRole("button", { name: "下一页" }) });
+    const title = () => cal.locator("div.flex-1.tabular-nums").innerText();
+    const pages = cal.locator("[data-page]");
+    const dayBtn = () => cal.locator('[data-page="0"] button').nth(3);
+    const center = async () => {
+      await dayBtn().evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await page.waitForTimeout(300);
+      const b = await dayBtn().boundingBox();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const swipe = async (dx, dy = 0, { steps = 8, pause = 16, mid, settle = 450 } = {}) => {
+      const { x, y } = await center();
+      await touch("touchStart", x, y);
+      for (let i = 1; i <= steps; i++) {
+        await touch("touchMove", x + (dx * i) / steps, y + (dy * i) / steps);
+        await page.waitForTimeout(pause);
+      }
+      await mid?.();
+      await touch("touchEnd");
+      await page.waitForTimeout(settle);
+    };
+    const noDialog = async () => assert.equal(await page.getByRole("button", { name: "前一天" }).count(), 0, "滑动不应打开日详情");
+
+    for (const mode of ["周视图", "月视图"]) {
+      await cal.getByTitle(mode).or(cal.getByRole("button", { name: mode })).first().click();
+      await page.waitForTimeout(400);
+      const now = await title();
+      await swipe(-170, 0, { mid: async () => assert.equal(await pages.count(), 3, "拖动中应露出相邻页") });
+      const next = await title();
+      assert.notEqual(next, now, `${mode} 左滑应到下一页`);
+      assert.equal(await pages.count(), 1);
+      await swipe(170);
+      assert.equal(await title(), now, `${mode} 右滑应回来`);
+      await swipe(170);
+      assert.notEqual(await title(), now);
+      assert.notEqual(await title(), next, `${mode} 右滑应到上一页`);
+      await swipe(-170);
+      assert.equal(await title(), now);
+      await swipe(-40, 0, { pause: 80 });
+      assert.equal(await title(), now, `${mode} 慢速短拖应回弹`);
+      // 连续快滑:上一次归位动画没播完就开始下一次,两页都要算数
+      await swipe(-170, 0, { settle: 40 });
+      await swipe(-170);
+      await swipe(170);
+      assert.equal(await title(), next, `${mode} 连续快滑不丢页`);
+      await swipe(170);
+      await noDialog();
+    }
+
+    const top = () => dayBtn().evaluate((el) => el.getBoundingClientRect().top);
+    await center();
+    const before = [await title(), await top()];
+    await swipe(10, 220);
+    assert.equal(await title(), before[0], "竖向滑动不翻页");
+    assert.ok(Math.abs((await top()) - before[1]) > 40, "从日历上竖滑应能滚动页面");
+
+    // 鼠标拖动(平板接鼠标 / 桌面),拖完不能顺带打开日详情
+    const m = await center();
+    const t0 = await title();
+    await page.mouse.move(m.x, m.y);
+    await page.mouse.down();
+    await page.mouse.move(m.x - 180, m.y, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(450);
+    assert.notEqual(await title(), t0, "鼠标拖动应翻页");
+    await noDialog();
+    await shot(page, "swipe-month");
+
+    const p = await center();
+    await page.touchscreen.tap(p.x, p.y);
+    await page.getByRole("button", { name: "前一天" }).waitFor();
+    ok(step);
+    await ctx.close();
+  }
   assert.deepEqual(errors, []);
   console.log("SMOKE PASS");
 } catch (e) {

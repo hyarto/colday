@@ -1,7 +1,7 @@
 /** 左右滑动翻页的纯判定逻辑(M47),自测 scripts/test-swipe.mjs */
 
 /** 手指移动超过这么多像素才判定方向,之前按「点击」对待 */
-export const SLOP = 8;
+export const SLOP = 10;
 
 export type Axis = "x" | "y" | null;
 
